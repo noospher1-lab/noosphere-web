@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noosphere — License</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Saira:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #03050a;
+  --blue: #5fa8ff;
+  --bg-elevated: #11171f;
+  --text: #e8e2d6;
+  --text-muted: #8a93a0;
+  --text-faint: #4b5562;
+  --accent: #d8af6e;
+  --border: #1c232c;
+  --max-width: 680px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(20,32,58,0.55), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(40,28,12,0.35), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-size: 19px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: var(--bg); }
+
+header.top-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 32px;
+  background: rgba(3,5,10,0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+  pointer-events: none;
+}
+header.top-bar > * { pointer-events: auto; }
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text); text-decoration: none;
+}
+.logo-canvas { width: 36px; height: 36px; display: block; }
+.logo-word {
+  font-family: 'Saira', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase;
+  background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (max-width: 520px) { .logo-word { display: none; } }
+
+.lang-select-wrap { position: relative; }
+.lang-select {
+  appearance: none; -webkit-appearance: none;
+  background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
+  padding: 8px 30px 8px 14px; border-radius: 3px; cursor: pointer; outline: none;
+}
+.lang-select:focus { border-color: var(--accent); }
+.lang-select-wrap::after {
+  content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--accent); font-size: 10px; pointer-events: none;
+}
+
+/* top-right nav row (matches manifesto / greypaper) */
+.top-right { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.nav-menu { display: flex; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.nav-menu a { color: var(--text-muted); text-decoration: none; text-align: center; padding: 8px 13px; border: 1px solid var(--border); border-radius: 3px; background: rgba(17,23,31,0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: color 0.25s, border-color 0.25s, background 0.25s; }
+.nav-menu a:hover { color: var(--text); border-color: var(--accent); background: rgba(17,23,31,0.9); }
+.nav-menu a.active { color: var(--accent); border-color: var(--accent); }
+.nav-toggle { display: none; }
+
+main {
+  max-width: var(--max-width); margin: 0 auto; padding: 112px 24px 96px;
+}
+.kicker {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--text-faint); margin-bottom: 16px;
+}
+h1 {
+  font-family: 'Newsreader', serif; font-weight: 500; font-size: 44px; letter-spacing: -0.01em;
+  margin-bottom: 28px; color: var(--text);
+}
+.lead {
+  font-size: 21px; color: var(--text); opacity: 0.92; margin-bottom: 48px;
+}
+h2 {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent); margin: 44px 0 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+ul.freedoms { list-style: none; }
+ul.freedoms li {
+  position: relative; padding-left: 28px; margin-bottom: 16px; font-size: 19px;
+}
+ul.freedoms li::before {
+  content: ''; position: absolute; left: 0; top: 13px; width: 8px; height: 1px; background: var(--accent);
+}
+.term { margin-bottom: 28px; }
+.term-title {
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em;
+  color: var(--text); margin-bottom: 6px; display: flex; align-items: center; gap: 10px;
+}
+.term-title::before { content: ''; width: 14px; height: 1px; background: var(--accent); display: inline-block; }
+.term-body { color: var(--text-muted); font-size: 18px; }
+blockquote.attribution {
+  border-left: 2px solid var(--accent); background: var(--bg-elevated);
+  padding: 20px 24px; margin: 0 0 20px; font-size: 17px; color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace; line-height: 1.6;
+}
+.footer-note {
+  margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--border);
+  font-size: 16px; color: var(--text-faint); line-height: 1.6;
+}
+.cc-link {
+  display: inline-block; margin-top: 16px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em;
+  color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.cc-link:hover { border-color: var(--accent); }
+
+footer.footer {
+  max-width: var(--max-width); margin: 0 auto; padding: 0 24px 64px;
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+html[dir="rtl"] ul.freedoms li { padding-left: 0; padding-right: 28px; }
+html[dir="rtl"] ul.freedoms li::before { left: auto; right: 0; }
+html[dir="rtl"] .term-title { flex-direction: row-reverse; }
+html[dir="rtl"] blockquote.attribution { border-left: none; border-right: 2px solid var(--accent); }
+html[dir="rtl"] .footer-note, html[dir="rtl"] footer.footer { direction: rtl; }
+
+@media (max-width: 600px) {
+  h1 { font-size: 34px; }
+  .lead { font-size: 19px; }
+  header.top-bar { padding: 14px 20px; }
+  main { padding-top: 88px; }
+  .top-right { position: relative; gap: 10px; }
+  .lang-select { width: calc(2ch + 34px); font-size: 10px; padding: 6px 22px 6px 10px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+  .nav-toggle {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    width: 38px; height: 38px; padding: 0 10px; cursor: pointer;
+    background: none; border: 1px solid var(--border); border-radius: 3px;
+    transition: border-color 0.2s;
+  }
+  .nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--text-muted); transition: transform 0.28s ease, opacity 0.2s ease; }
+  .nav-toggle:hover { border-color: var(--accent); }
+  .nav-menu {
+    display: none; position: absolute; top: calc(100% + 10px); right: 0;
+    flex-direction: column; gap: 0; min-width: 168px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+    padding: 6px 0; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  }
+  .top-right.open .nav-menu { display: flex; }
+  .nav-menu a { border: none; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 11px 18px; font-size: 11px; letter-spacing: 0.14em; opacity: 0.7; }
+  .nav-menu a.active { opacity: 1; }
+  .top-right.open .nav-toggle span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  .top-right.open .nav-toggle span:nth-child(2) { opacity: 0; }
+  .top-right.open .nav-toggle span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+}
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <a href="/" class="logo" aria-label="Noosphere"><canvas class="logo-canvas" width="88" height="88" aria-hidden="true"></canvas><span class="logo-word">Noosphere</span></a>
+  <div class="top-right">
+    <div class="lang-select-wrap">
+      <select class="lang-select" id="lang-select" aria-label="Language"></select>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a href="/" id="nav-home">Home</a><a href="/greypaper/en" id="nav-greypaper">Grey Paper</a><a href="/contributors/en" id="nav-contributors">People</a><a href="/dialogue/en" id="nav-dialogue">Dialogue</a><a href="/license" class="active">License</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="kicker" id="lic-kicker">Legal</div>
+  <h1 id="lic-title"></h1>
+  <p class="lead" id="lic-lead"></p>
+
+  <h2 id="lic-freedoms-title"></h2>
+  <ul class="freedoms">
+    <li id="lic-freedom-1"></li>
+    <li id="lic-freedom-2"></li>
+  </ul>
+
+  <h2 id="lic-terms-title"></h2>
+  <div class="term">
+    <div class="term-title" id="lic-term1-title"></div>
+    <div class="term-body" id="lic-term1"></div>
+  </div>
+  <div class="term">
+    <div class="term-title" id="lic-term2-title"></div>
+    <div class="term-body" id="lic-term2"></div>
+  </div>
+  <div class="term">
+    <div class="term-title" id="lic-term3-title"></div>
+    <div class="term-body" id="lic-term3"></div>
+  </div>
+
+  <h2 id="lic-excl-title"></h2>
+  <p class="term-body" id="lic-excl"></p>
+
+  <h2 id="lic-attribution-title"></h2>
+  <blockquote class="attribution" id="lic-attribution-example"></blockquote>
+
+  <div class="footer-note">
+    <p id="lic-footer-note"></p>
+    <a class="cc-link" id="lic-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer"></a>
+  </div>
+</main>
+
+<footer class="footer">
+  <div>NOOSPHERE / 2026</div>
+  <div>CC BY 4.0</div>
+</footer>
+
+<script>
+const LANGS = ['en','ru'];
+const LANG_NAMES = {
+  en: 'English', ru: 'Русский', uk: 'Українська', es: 'Español', zh: '中文',
+  fr: 'Français', de: 'Deutsch', pt: 'Português', ja: '日本語',
+  ar: 'العربية', hi: 'हिन्दी', ko: '한국어', it: 'Italiano'
+};
+const RTL = new Set(['ar']);
+
+const LICENSE = {
+en: {
+  kicker: 'Legal', title: 'License',
+  lead: 'All written content published by Noosphere — the manifesto, the grey paper, the dialogues, and related materials — is released under the Creative Commons Attribution 4.0 International license (CC BY 4.0).',
+  freedomsTitle: 'You are free to', freedom1: 'Share — copy and redistribute the material in any medium or format.', freedom2: 'Adapt — remix, transform, and build upon the material for any purpose, even commercially.',
+  termsTitle: 'Under the following terms',
+  term1Title: 'Attribution', term1: 'You must give appropriate credit to Noosphere, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests Noosphere endorses you or your use.',
+  term2Title: 'Indicate changes', term2: 'If you remix, transform, translate, or otherwise build on the material, you must clearly state that the original was modified and describe what you changed.',
+  term3Title: 'No additional restrictions', term3: 'You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.',
+  exclTitle: 'Not covered by this license',
+  excl: 'The name “Noosphere”, the logotype, and any visual identity elements are not covered by CC BY 4.0 and may not be used without separate written permission. Any software components of this project carry their own licence terms specified at the point of distribution.',
+  attributionTitle: 'Suggested attribution',
+  attributionExample: '”© Noosphere — originally published at noosphere.live — licensed under CC BY 4.0.” If you changed the material: “Adapted from material © Noosphere (noosphere.live), licensed under CC BY 4.0 — changes were made to the original.”',
+  footerNote: 'This page is a human-readable summary of — and not a substitute for — the full legal text of the license.',
+  linkLabel: 'Read the full legal text of CC BY 4.0 →'
+},
+ru: {
+  kicker: 'Правовая информация', title: 'Лицензия',
+  lead: 'Все текстовые материалы, опубликованные Noosphere — манифест, грейпейпер, диалоги и сопутствующие тексты — распространяются по лицензии Creative Commons Attribution 4.0 International (CC BY 4.0).',
+  freedomsTitle: 'Вы можете свободно', freedom1: 'Делиться — копировать и распространять материал в любом виде и любым способом.', freedom2: 'Адаптировать — изменять, дополнять и создавать на основе материала производные работы, в том числе в коммерческих целях.',
+  termsTitle: 'При соблюдении следующих условий',
+  term1Title: 'Атрибуция', term1: 'Вы обязаны указать авторство Noosphere, дать ссылку на лицензию и отметить, были ли внесены изменения. Делать это нужно в разумной форме, но не таким образом, который создавал бы впечатление, будто Noosphere поддерживает вас или ваше использование материала.',
+  term2Title: 'Указание изменений', term2: 'Если вы изменяете, переводите или иным образом создаёте производную работу на основе материала, вы обязаны прямо указать, что оригинал был изменён, и описать, что именно было изменено.',
+  term3Title: 'Никаких дополнительных ограничений', term3: 'Вы не можете применять юридические или технические меры, которые ограничивали бы других в том, что разрешено этой лицензией.',
+  exclTitle: 'Что не покрывает лицензия',
+  excl: 'Название «Noosphere», логотип и элементы визуальной идентичности не входят в сферу действия CC BY 4.0. Их использование требует отдельного письменного разрешения. Программный код проекта, если он публикуется, распространяется по собственной лицензии, указанной в точке распространения.',
+  attributionTitle: 'Рекомендуемая атрибуция',
+  attributionExample: '«© Noosphere — впервые опубликовано на noosphere.live — распространяется по лицензии CC BY 4.0». Если материал был изменён: «На основе материалов © Noosphere (noosphere.live), лицензия CC BY 4.0 — в оригинал внесены изменения».',
+  footerNote: 'Эта страница — упрощённое изложение (а не замена) полного юридического текста лицензии.',
+  linkLabel: 'Читать полный текст лицензии CC BY 4.0 →'
+},
+uk: {
+  kicker: 'Правова інформація', title: 'Ліцензія',
+  lead: 'Усі текстові матеріали, опубліковані Noosphere — маніфест, ґрейпейпер, діалоги та супровідні тексти — поширюються за ліцензією Creative Commons Attribution 4.0 International (CC BY 4.0).',
+  freedomsTitle: 'Ви можете вільно', freedom1: 'Ділитися — копіювати та поширювати матеріал у будь-якому вигляді й будь-яким способом.', freedom2: 'Адаптувати — змінювати, доповнювати та створювати на основі матеріалу похідні роботи, зокрема з комерційною метою.',
+  termsTitle: 'За таких умов',
+  term1Title: 'Атрибуція', term1: 'Ви зобов’язані зазначити авторство Noosphere, надати посилання на ліцензію та вказати, чи були внесені зміни. Робити це слід у розумний спосіб, але не так, щоб створювати враження, ніби Noosphere підтримує вас або ваше використання матеріалу.',
+  term2Title: 'Зазначення змін', term2: 'Якщо ви змінюєте, перекладаєте або в інший спосіб створюєте похідну роботу на основі матеріалу, ви зобов’язані прямо зазначити, що оригінал було змінено, і описати, що саме було змінено.',
+  term3Title: 'Жодних додаткових обмежень', term3: 'Ви не можете застосовувати юридичні чи технічні засоби, які обмежували б інших у тому, що дозволяє ця ліцензія.',
+  exclTitle: 'Що не охоплює ліцензія',
+  excl: 'Назва «Noosphere», логотип та елементи візуальної ідентичності не входять до сфери дії CC BY 4.0. Їх використання потребує окремого письмового дозволу. Програмний код проєкту, якщо він публікується, поширюється за власною ліцензією, зазначеною в точці розповсюдження.',
+  attributionTitle: 'Рекомендована атрибуція',
+  attributionExample: '«© Noosphere — вперше опубліковано на noosphere.live — поширюється за ліцензією CC BY 4.0». Якщо матеріал було змінено: «На основі матеріалів © Noosphere (noosphere.live), ліцензія CC BY 4.0 — до оригіналу внесено зміни».',
+  footerNote: 'Ця сторінка — спрощений виклад (а не заміна) повного юридичного тексту ліцензії.',
+  linkLabel: 'Читати повний текст ліцензії CC BY 4.0 →'
+},
+es: {
+  kicker: 'Legal', title: 'Licencia',
+  lead: 'Todo el contenido escrito publicado por Noosphere —el manifiesto, el grey paper, los diálogos y materiales relacionados— se distribuye bajo la licencia Creative Commons Attribution 4.0 International (CC BY 4.0).',
+  freedomsTitle: 'Usted es libre de', freedom1: 'Compartir — copiar y redistribuir el material en cualquier medio o formato.', freedom2: 'Adaptar — remezclar, transformar y crear a partir del material para cualquier propósito, incluso comercial.',
+  termsTitle: 'Bajo los siguientes términos',
+  term1Title: 'Atribución', term1: 'Debe dar crédito apropiado a Noosphere, proporcionar un enlace a la licencia e indicar si se realizaron cambios. Puede hacerlo de cualquier manera razonable, pero no de forma que sugiera que Noosphere lo respalda a usted o su uso.',
+  term2Title: 'Indicar los cambios', term2: 'Si modifica, transforma, traduce o construye a partir del material, debe indicar claramente que el original fue modificado y describir qué cambios realizó.',
+  term3Title: 'Sin restricciones adicionales', term3: 'No puede aplicar términos legales ni medidas tecnológicas que restrinjan legalmente a otros de hacer cualquier cosa que la licencia permita.',
+  exclTitle: 'No cubierto por esta licencia',
+  excl: 'El nombre "Noosphere", el logotipo y cualquier elemento de identidad visual no están cubiertos por CC BY 4.0 y no pueden utilizarse sin permiso escrito previo. Cualquier componente de software de este proyecto tiene sus propios términos de licencia indicados en el punto de distribución.',
+  attributionTitle: 'Atribución sugerida',
+  attributionExample: '«© Noosphere — publicado originalmente en noosphere.live — bajo licencia CC BY 4.0». Si modificó el material: «Adaptado de material © Noosphere (noosphere.live), bajo licencia CC BY 4.0 — se realizaron cambios al original».',
+  footerNote: 'Esta página es un resumen en lenguaje sencillo —y no un sustituto— del texto legal completo de la licencia.',
+  linkLabel: 'Leer el texto legal completo de CC BY 4.0 →'
+},
+zh: {
+  kicker: '法律信息', title: '许可协议',
+  lead: 'Noosphere 发布的所有文字内容——宣言、灰皮书、对话录及相关材料——均依据知识共享署名 4.0 国际许可协议（CC BY 4.0）发布。',
+  freedomsTitle: '您可以自由地', freedom1: '分享 — 以任何媒介或格式复制、传播本作品。', freedom2: '演绎 — 出于任何目的（包括商业目的）remix、转换或在本作品基础上进行创作。',
+  termsTitle: '惟须遵守下列条件',
+  term1Title: '署名', term1: '您必须给予 Noosphere 适当的署名，提供指向许可协议的链接，并说明是否对原始内容作了修改。您可以用任何合理的方式来署名，但不得以任何方式暗示 Noosphere 认可您或您的使用方式。',
+  term2Title: '标明修改', term2: '如果您remix、转换、翻译或在本作品基础上进行再创作，必须明确说明原始内容已被修改，并描述具体改动内容。',
+  term3Title: '没有附加限制', term3: '您不得增加法律条款或技术措施，从而限制他人行使本许可协议所允许的行为。',
+  exclTitle: '不受本许可协议保护的内容',
+  excl: '「Noosphere」名称、标志及任何视觉识别元素均不受 CC BY 4.0 保护，未经单独书面许可不得使用。本项目的任何软件组件均在分发点注明的各自许可条款下发布。',
+  attributionTitle: '建议的署名格式',
+  attributionExample: '「© Noosphere — 原载于 noosphere.live — 依据 CC BY 4.0 许可协议发布」。如对内容作了修改：「改编自 © Noosphere（noosphere.live）的材料，依据 CC BY 4.0 许可协议 — 已对原始内容作出修改」。',
+  footerNote: '本页是该许可协议完整法律文本的通俗摘要，不能替代完整法律文本。',
+  linkLabel: '阅读 CC BY 4.0 完整法律文本 →'
+},
+fr: {
+  kicker: 'Mentions légales', title: 'Licence',
+  lead: 'L’ensemble des contenus écrits publiés par Noosphere — le manifeste, le grey paper, les dialogues et les documents associés — est publié sous licence Creative Commons Attribution 4.0 International (CC BY 4.0).',
+  freedomsTitle: 'Vous êtes libre de', freedom1: 'Partager — copier et redistribuer le contenu, par tout moyen et sous tout format.', freedom2: 'Adapter — remixer, transformer et créer à partir du contenu, à des fins quelconques, y compris commerciales.',
+  termsTitle: 'Selon les conditions suivantes',
+  term1Title: 'Attribution', term1: 'Vous devez créditer Noosphere de manière appropriée, fournir un lien vers la licence et indiquer si des modifications ont été apportées. Vous pouvez le faire de toute manière raisonnable, sans toutefois suggérer que Noosphere vous soutient ou soutient votre utilisation.',
+  term2Title: 'Indiquer les modifications', term2: 'Si vous remixez, transformez, traduisez ou créez à partir du contenu, vous devez indiquer clairement que l’original a été modifié et décrire les modifications apportées.',
+  term3Title: 'Pas de restrictions supplémentaires', term3: 'Vous n’êtes pas autorisé à appliquer des conditions légales ou des mesures techniques qui restreindraient autrui à utiliser le contenu de la manière permise par la licence.',
+  exclTitle: 'Non couvert par cette licence',
+  excl: 'Le nom « Noosphere », le logotype et tout élément d’identité visuelle ne sont pas couverts par CC BY 4.0 et ne peuvent être utilisés sans autorisation écrite distincte. Tout composant logiciel de ce projet est soumis à ses propres conditions de licence indiquées au point de distribution.',
+  attributionTitle: 'Attribution suggérée',
+  attributionExample: '« © Noosphere — publié à l’origine sur noosphere.live — sous licence CC BY 4.0 ». Si le contenu a été modifié : « Adapté de documents © Noosphere (noosphere.live), sous licence CC BY 4.0 — des modifications ont été apportées à l’original ».',
+  footerNote: 'Cette page est un résumé en langage clair — et non un substitut — du texte juridique complet de la licence.',
+  linkLabel: 'Lire le texte juridique complet de la licence CC BY 4.0 →'
+},
+de: {
+  kicker: 'Rechtliches', title: 'Lizenz',
+  lead: 'Sämtliche von Noosphere veröffentlichten Textinhalte — das Manifest, das Grey Paper, die Dialoge und verwandte Materialien — stehen unter der Lizenz Creative Commons Attribution 4.0 International (CC BY 4.0).',
+  freedomsTitle: 'Sie dürfen', freedom1: 'Teilen — das Material in jedem Format und Medium kopieren und weiterverbreiten.', freedom2: 'Bearbeiten — das Material remixen, transformieren und darauf aufbauen, für beliebige Zwecke, auch kommerziell.',
+  termsTitle: 'Unter folgenden Bedingungen',
+  term1Title: 'Namensnennung', term1: 'Sie müssen Noosphere angemessen nennen, einen Link zur Lizenz beifügen und angeben, ob Änderungen vorgenommen wurden. Dies kann in jeder angemessenen Art und Weise erfolgen, jedoch nicht so, dass der Eindruck entsteht, Noosphere unterstütze Sie oder Ihre Nutzung.',
+  term2Title: 'Änderungen kennzeichnen', term2: 'Wenn Sie das Material remixen, transformieren, übersetzen oder darauf aufbauen, müssen Sie deutlich angeben, dass das Original verändert wurde, und beschreiben, was geändert wurde.',
+  term3Title: 'Keine weiteren Einschränkungen', term3: 'Sie dürfen keine zusätzlichen Rechtsvorschriften oder technischen Maßnahmen anwenden, die andere rechtlich daran hindern, etwas zu tun, das die Lizenz erlaubt.',
+  exclTitle: 'Nicht durch diese Lizenz abgedeckt',
+  excl: 'Der Name „Noosphere”, das Logotype und alle visuellen Identitätselemente sind nicht durch CC BY 4.0 abgedeckt und dürfen ohne separate schriftliche Genehmigung nicht verwendet werden. Softwarekomponenten dieses Projekts unterliegen ihren eigenen Lizenzbedingungen, die am Verteilungspunkt angegeben sind.',
+  attributionTitle: 'Empfohlene Namensnennung',
+  attributionExample: '„© Noosphere — ursprünglich veröffentlicht auf noosphere.live — lizenziert unter CC BY 4.0.” Bei Änderungen: „Bearbeitet auf Basis von Material © Noosphere (noosphere.live), lizenziert unter CC BY 4.0 — am Original wurden Änderungen vorgenommen.”',
+  footerNote: 'Diese Seite ist eine allgemeinverständliche Zusammenfassung — und kein Ersatz — für den vollständigen Rechtstext der Lizenz.',
+  linkLabel: 'Vollständigen Rechtstext der CC BY 4.0 lesen →'
+},
+pt: {
+  kicker: 'Informações legais', title: 'Licença',
+  lead: 'Todo o conteúdo escrito publicado pela Noosphere — o manifesto, o grey paper, os diálogos e materiais relacionados — é distribuído sob a licença Creative Commons Atribuição 4.0 Internacional (CC BY 4.0).',
+  freedomsTitle: 'Você tem liberdade para', freedom1: 'Compartilhar — copiar e redistribuir o material em qualquer suporte ou formato.', freedom2: 'Adaptar — remixar, transformar e criar a partir do material para qualquer finalidade, inclusive comercial.',
+  termsTitle: 'Sob os seguintes termos',
+  term1Title: 'Atribuição', term1: 'Você deve dar crédito apropriado à Noosphere, fornecer um link para a licença e indicar se foram feitas alterações. Você pode fazer isso de forma razoável, mas não de modo a sugerir que a Noosphere endossa você ou seu uso.',
+  term2Title: 'Indicar alterações', term2: 'Se você remixar, transformar, traduzir ou criar a partir do material, deve declarar claramente que o original foi modificado e descrever quais alterações foram feitas.',
+  term3Title: 'Sem restrições adicionais', term3: 'Você não pode aplicar termos jurídicos ou medidas tecnológicas que restrinjam legalmente outras pessoas de fazer algo permitido pela licença.',
+  exclTitle: 'Não coberto por esta licença',
+  excl: 'O nome "Noosphere", o logotipo e quaisquer elementos de identidade visual não são cobertos pela CC BY 4.0 e não podem ser utilizados sem permissão escrita prévia. Quaisquer componentes de software deste projeto têm seus próprios termos de licença especificados no ponto de distribuição.',
+  attributionTitle: 'Atribuição sugerida',
+  attributionExample: '«© Noosphere — publicado originalmente em noosphere.live — sob licença CC BY 4.0». Caso o material tenha sido alterado: «Adaptado de material © Noosphere (noosphere.live), sob licença CC BY 4.0 — foram feitas alterações ao original».',
+  footerNote: 'Esta página é um resumo em linguagem simples — e não um substituto — do texto legal completo da licença.',
+  linkLabel: 'Ler o texto legal completo da CC BY 4.0 →'
+},
+ja: {
+  kicker: '法的情報', title: 'ライセンス',
+  lead: 'Noosphereが公開する文章コンテンツ——マニフェスト、グレーペーパー、対話録、および関連資料——はすべて、クリエイティブ・コモンズ 表示4.0国際ライセンス（CC BY 4.0）の下で提供されています。',
+  freedomsTitle: 'あなたは自由に', freedom1: '共有 — どのような媒体・形式でも、本作品を複製し、再配布できます。', freedom2: '翻案 — どのような目的でも（商用を含む）、本作品をリミックス・変形し、それを基に新たな作品を作ることができます。',
+  termsTitle: 'ただし、以下の条件に従ってください',
+  term1Title: '表示（クレジット表記）', term1: 'Noosphereの名を適切に表示し、ライセンスへのリンクを提示し、変更が加えられた場合はその旨を示さなければなりません。表示の方法は合理的な範囲で構いませんが、Noosphereがあなたやあなたの利用を承認しているかのような印象を与えてはなりません。',
+  term2Title: '変更点の明示', term2: '本作品をリミックス・変形・翻訳、またはそれを基に新たな作品を作成した場合は、原作が変更されたことを明確に示し、どのような変更を行ったかを説明しなければなりません。',
+  term3Title: '追加的制限の禁止', term3: '本ライセンスが許可する行為を法的または技術的に制限するような追加的な条項や技術的手段を課してはなりません。',
+  exclTitle: '本ライセンスが適用されない範囲',
+  excl: '「Noosphere」という名称、ロゴタイプ、およびビジュアルアイデンティティ要素はCC BY 4.0の対象外であり、別途書面による許可なしに使用することはできません。本プロジェクトのソフトウェアコンポーネントは、配布時に明示された各自のライセンス条件に従います。',
+  attributionTitle: '推奨されるクレジット表記',
+  attributionExample: '「© Noosphere — 初出: noosphere.live — CC BY 4.0ライセンスの下で公開」。内容を変更した場合：「© Noosphere（noosphere.live）の資料を翻案、CC BY 4.0ライセンス — 原作に変更が加えられています」。',
+  footerNote: 'このページは、ライセンスの正式な法的文書を分かりやすくまとめた要約であり、正式な法的文書の代わりとなるものではありません。',
+  linkLabel: 'CC BY 4.0の正式な法的文書を読む →'
+},
+ar: {
+  kicker: 'معلومات قانونية', title: 'الترخيص',
+  lead: 'جميع المحتويات المكتوبة التي تنشرها Noosphere — البيان، الورقة الرمادية، الحوارات، والمواد ذات الصلة — متاحة بموجب ترخيص المشاع الإبداعي «نسب المُصنَّف» 4.0 الدولي (CC BY 4.0).',
+  freedomsTitle: 'يحق لك بحرية', freedom1: 'المشاركة — نسخ المادة وإعادة توزيعها بأي وسيلة وبأي صيغة.', freedom2: 'التعديل — إعادة المزج والتحويل والبناء على المادة لأي غرض، بما في ذلك الأغراض التجارية.',
+  termsTitle: 'وفقًا للشروط التالية',
+  term1Title: 'النسب (الإسناد)', term1: 'يجب عليك نسب العمل إلى Noosphere بشكل مناسب، وتقديم رابط للترخيص، والإشارة إلى ما إذا كانت قد أُجريت تعديلات. يمكنك القيام بذلك بأي طريقة معقولة، لكن دون الإيحاء بأن Noosphere تؤيدك أو تؤيد استخدامك.',
+  term2Title: 'الإشارة إلى التعديلات', term2: 'إذا قمت بإعادة مزج المادة أو تحويلها أو ترجمتها أو البناء عليها، يجب عليك أن تذكر بوضوح أن النسخة الأصلية قد عُدّلت، وأن تصف التعديلات التي أجريتها.',
+  term3Title: 'لا قيود إضافية', term3: 'لا يجوز لك تطبيق شروط قانونية أو تدابير تقنية تقيّد الآخرين قانونيًا من القيام بأي شيء يسمح به الترخيص.',
+  exclTitle: 'ما لا يشمله هذا الترخيص',
+  excl: 'اسم «Noosphere» والشعار وأي عناصر هوية بصرية غير مشمولة بـ CC BY 4.0، ولا يجوز استخدامها دون إذن كتابي مستقل. أي مكونات برمجية في هذا المشروع تخضع لشروط ترخيصها الخاصة المحددة عند نقطة التوزيع.',
+  attributionTitle: 'صيغة النسب المقترحة',
+  attributionExample: '«© Noosphere — نُشر أصلاً على noosphere.live — بموجب ترخيص CC BY 4.0». في حال تعديل المادة: «مقتبس من مواد © Noosphere (noosphere.live)، بموجب ترخيص CC BY 4.0 — أُجريت تعديلات على النسخة الأصلية».',
+  footerNote: 'هذه الصفحة هي ملخص مبسّط بلغة واضحة — وليست بديلاً — عن النص القانوني الكامل للترخيص.',
+  linkLabel: 'قراءة النص القانوني الكامل لترخيص CC BY 4.0 ←'
+},
+hi: {
+  kicker: 'कानूनी जानकारी', title: 'लाइसेंस',
+  lead: 'Noosphere द्वारा प्रकाशित समस्त लिखित सामग्री — घोषणापत्र, ग्रे पेपर, संवाद और संबंधित सामग्री — Creative Commons Attribution 4.0 International लाइसेंस (CC BY 4.0) के अंतर्गत उपलब्ध है।',
+  freedomsTitle: 'आप स्वतंत्र हैं', freedom1: 'साझा करने के लिए — सामग्री को किसी भी माध्यम या प्रारूप में प्रतिलिपि बनाने और पुनर्वितरित करने हेतु।', freedom2: 'रूपांतरित करने के लिए — किसी भी उद्देश्य के लिए, यहाँ तक कि व्यावसायिक उद्देश्य के लिए भी, सामग्री को रीमिक्स, परिवर्तित और उस पर आधारित नई रचनाएँ बनाने हेतु।',
+  termsTitle: 'निम्नलिखित शर्तों के अधीन',
+  term1Title: 'श्रेय (एट्रिब्यूशन)', term1: 'आपको Noosphere को उचित श्रेय देना होगा, लाइसेंस का लिंक देना होगा, और यह बताना होगा कि क्या परिवर्तन किए गए हैं। आप यह किसी भी उचित तरीके से कर सकते हैं, परंतु इस तरह नहीं कि ऐसा प्रतीत हो कि Noosphere आपका या आपके उपयोग का समर्थन करता है।',
+  term2Title: 'परिवर्तनों को इंगित करना', term2: 'यदि आप सामग्री को रीमिक्स, परिवर्तित, अनूदित करते हैं या उस पर आधारित नई रचना बनाते हैं, तो आपको स्पष्ट रूप से बताना होगा कि मूल सामग्री में परिवर्तन किए गए हैं और किए गए परिवर्तनों का वर्णन करना होगा।',
+  term3Title: 'कोई अतिरिक्त प्रतिबंध नहीं', term3: 'आप ऐसी कानूनी शर्तें या तकनीकी उपाय लागू नहीं कर सकते जो दूसरों को इस लाइसेंस द्वारा अनुमत किसी भी कार्य को करने से कानूनी रूप से रोकें।',
+  exclTitle: 'इस लाइसेंस के दायरे से बाहर',
+  excl: '«Noosphere» नाम, लोगोटाइप और कोई भी दृश्य पहचान तत्व CC BY 4.0 के अंतर्गत नहीं आते और अलग से लिखित अनुमति के बिना उपयोग नहीं किए जा सकते। इस प्रोजेक्ट के किसी भी सॉफ़्टवेयर घटक के वितरण के समय उनकी अपनी लाइसेंस शर्तें निर्दिष्ट की जाती हैं।',
+  attributionTitle: 'अनुशंसित श्रेय प्रारूप',
+  attributionExample: '"© Noosphere — मूलतः noosphere.live पर प्रकाशित — CC BY 4.0 लाइसेंस के अंतर्गत।" यदि सामग्री में परिवर्तन किया गया हो: "© Noosphere (noosphere.live) की सामग्री से रूपांतरित, CC BY 4.0 लाइसेंस के अंतर्गत — मूल में परिवर्तन किए गए हैं।"',
+  footerNote: 'यह पृष्ठ लाइसेंस के पूर्ण कानूनी पाठ का सरल-भाषा सारांश है — इसका विकल्प नहीं।',
+  linkLabel: 'CC BY 4.0 का पूर्ण कानूनी पाठ पढ़ें →'
+},
+ko: {
+  kicker: '법적 고지', title: '라이선스',
+  lead: 'Noosphere가 게시하는 모든 텍스트 콘텐츠 — 선언문, 그레이페이퍼, 대화록 및 관련 자료 — 는 크리에이티브 커먼즈 저작자표시 4.0 국제 라이선스(CC BY 4.0)에 따라 제공됩니다.',
+  freedomsTitle: '다음을 자유롭게 할 수 있습니다', freedom1: '공유 — 어떤 매체나 형식으로든 자료를 복제하고 재배포할 수 있습니다.', freedom2: '변경 — 영리적 목적을 포함하여 어떤 목적으로든 자료를 리믹스, 변형하거나 이를 토대로 새로운 저작물을 만들 수 있습니다.',
+  termsTitle: '다음 조건을 따라야 합니다',
+  term1Title: '저작자표시', term1: 'Noosphere에 대한 적절한 출처를 표시하고, 라이선스 링크를 제공하며, 변경 사항이 있는 경우 이를 명시해야 합니다. 합리적인 방식으로 표시할 수 있으나, Noosphere가 귀하 또는 귀하의 이용을 보증하는 것으로 보이게 해서는 안 됩니다.',
+  term2Title: '변경 사항 명시', term2: '자료를 리믹스, 변형, 번역하거나 이를 토대로 새 저작물을 만든 경우, 원본이 수정되었음을 명확히 밝히고 어떤 변경이 이루어졌는지 설명해야 합니다.',
+  term3Title: '추가 제한 금지', term3: '이 라이선스가 허용하는 행위를 법적으로 제한하는 추가적인 법적 조항이나 기술적 조치를 적용해서는 안 됩니다.',
+  exclTitle: '이 라이선스에 포함되지 않는 것',
+  excl: '"Noosphere"라는 이름, 로고타입 및 모든 시각적 아이덴티티 요소는 CC BY 4.0에 포함되지 않으며 별도의 서면 허가 없이 사용할 수 없습니다. 이 프로젝트의 소프트웨어 구성 요소는 배포 시점에 명시된 고유 라이선스 조건을 따릅니다.',
+  attributionTitle: '권장 저작자 표시 형식',
+  attributionExample: '"© Noosphere — noosphere.live에 최초 게시 — CC BY 4.0 라이선스" 자료를 변경한 경우: "© Noosphere (noosphere.live) 자료를 각색함, CC BY 4.0 라이선스 — 원본에 변경이 가해짐"',
+  footerNote: '이 페이지는 라이선스 전문에 대한 이해하기 쉬운 요약일 뿐이며, 전문을 대체하지 않습니다.',
+  linkLabel: 'CC BY 4.0 전문 보기 →'
+},
+it: {
+  kicker: 'Informazioni legali', title: 'Licenza',
+  lead: 'Tutti i contenuti scritti pubblicati da Noosphere — il manifesto, il grey paper, i dialoghi e i materiali correlati — sono distribuiti con licenza Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0).',
+  freedomsTitle: 'Sei libero di', freedom1: 'Condividere — copiare e ridistribuire il materiale con qualsiasi mezzo e formato.', freedom2: 'Modificare — remixare, trasformare e sviluppare il materiale per qualsiasi scopo, anche commerciale.',
+  termsTitle: 'Alle seguenti condizioni',
+  term1Title: 'Attribuzione', term1: 'Devi attribuire adeguatamente la paternità a Noosphere, fornire un link alla licenza e indicare se sono state apportate modifiche. Puoi farlo in qualsiasi maniera ragionevole, ma non in modo tale da suggerire che Noosphere avalli te o il tuo utilizzo.',
+  term2Title: 'Indicare le modifiche', term2: 'Se remixi, trasformi, traduci o crei a partire dal materiale, devi dichiarare chiaramente che l’originale è stato modificato e descrivere le modifiche apportate.',
+  term3Title: 'Nessuna restrizione aggiuntiva', term3: 'Non puoi applicare termini legali o misure tecnologiche che limitino legalmente altri dal fare qualunque cosa la licenza permetta.',
+  exclTitle: 'Non coperto da questa licenza',
+  excl: 'Il nome "Noosphere", il logotipo e qualsiasi elemento di identità visiva non sono coperti dalla CC BY 4.0 e non possono essere utilizzati senza separato permesso scritto. Eventuali componenti software di questo progetto sono soggetti ai propri termini di licenza specificati al momento della distribuzione.',
+  attributionTitle: 'Attribuzione suggerita',
+  attributionExample: '«© Noosphere — pubblicato originariamente su noosphere.live — con licenza CC BY 4.0». Se il materiale è stato modificato: «Adattato da materiale © Noosphere (noosphere.live), con licenza CC BY 4.0 — sono state apportate modifiche all’originale».',
+  footerNote: 'Questa pagina è un riassunto in linguaggio semplice — e non un sostituto — del testo legale completo della licenza.',
+  linkLabel: 'Leggi il testo legale completo della CC BY 4.0 →'
+}
+};
+
+const select = document.getElementById('lang-select');
+LANGS.forEach(code => {
+  const opt = document.createElement('option');
+  opt.value = code;
+  opt.textContent = code.toUpperCase() + ' — ' + LANG_NAMES[code];
+  select.appendChild(opt);
+});
+
+const fields = [
+  ['lic-kicker','kicker'], ['lic-title','title'], ['lic-lead','lead'],
+  ['lic-freedoms-title','freedomsTitle'], ['lic-freedom-1','freedom1'], ['lic-freedom-2','freedom2'],
+  ['lic-terms-title','termsTitle'],
+  ['lic-term1-title','term1Title'], ['lic-term1','term1'],
+  ['lic-term2-title','term2Title'], ['lic-term2','term2'],
+  ['lic-term3-title','term3Title'], ['lic-term3','term3'],
+  ['lic-excl-title','exclTitle'], ['lic-excl','excl'],
+  ['lic-attribution-title','attributionTitle'], ['lic-attribution-example','attributionExample'],
+  ['lic-footer-note','footerNote'], ['lic-link','linkLabel']
+];
+
+function applyLang(code) {
+  const t = LICENSE[code] || LICENSE.en;
+  fields.forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t[key];
+  });
+  document.documentElement.lang = code;
+  document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
+  const nh = document.getElementById('nav-home'); if (nh) nh.href = code === 'en' ? '/' : '/' + code;
+  const nm = document.getElementById('nav-manifesto'); if (nm) nm.href = '/manifesto/' + code;
+  const ng = document.getElementById('nav-greypaper'); if (ng) ng.href = '/greypaper/' + code;
+  const nd = document.getElementById('nav-dialogue'); if (nd) nd.href = '/dialogue/' + code;
+  const nc = document.getElementById('nav-contributors'); if (nc) nc.href = '/contributors/' + (code === 'ru' ? 'ru' : 'en');
+  select.value = code;
+  try { localStorage.setItem('_lang', code); } catch (e) {}
+}
+
+select.addEventListener('change', () => applyLang(select.value));
+
+let initial = 'en';
+try {
+  const saved = localStorage.getItem('_lang');
+  if (saved && LANGS.includes(saved)) initial = saved;
+  else {
+    const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (LANGS.includes(nav)) initial = nav;
+  }
+} catch (e) {}
+
+applyLang(initial);
+
+(function(){var tr=document.querySelector('.top-right');if(!tr)return;var b=tr.querySelector('.nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=tr.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();
+</script>
+<script src="/brand.js"></script>
+<script src="/track.js"></script>
+</body>
+</html>

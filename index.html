@@ -3,447 +3,850 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Noosphere — Governance by Intelligence</title>
+<title>Noosphere — See How We Think</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=JetBrains+Mono:wght@400;500&family=Saira:wght@400&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;}
-
-:root{
-  --bg:#ffffff;
-  --bg2:#f5f5f5;
-  --ink:#0f0f0f;
-  --red:#d42b20;
-  --muted:#888;
-  --light:#ccc;
-  --border:#e0e0e0;
-}
-
-html{scroll-behavior:smooth;}
-
-body{
-  background:var(--bg);
-  color:var(--ink);
-  font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
-  font-size:15px;
-  line-height:1.6;
-  overflow-x:hidden;
-}
-
-/* NAV */
-nav{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:1.25rem 3rem;
-  border-bottom:2px solid var(--ink);
-  position:sticky;top:0;z-index:100;
-  background:var(--bg);
-}
-.logo{font-size:1.1rem;font-weight:700;letter-spacing:-0.02em;}
-.logo span{color:var(--red);}
-nav ul{list-style:none;display:flex;gap:2.5rem;align-items:center;}
-nav a{color:var(--muted);text-decoration:none;font-size:0.8rem;font-weight:500;letter-spacing:0.03em;text-transform:uppercase;transition:color 0.15s;}
-nav a:hover{color:var(--ink);}
-.nav-cta{color:var(--red)!important;font-weight:700;}
-.nav-cta:hover{color:var(--ink)!important;}
-
-.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;z-index:200;}
-.burger span{width:22px;height:2px;background:var(--ink);transition:transform 0.3s,opacity 0.3s;}
-.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
-.burger.open span:nth-child(2){opacity:0;}
-.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
-
-/* HERO */
-.hero{
-  padding:6rem 3rem 5rem;
-  border-bottom:1px solid var(--border);
-  display:grid;
-  grid-template-columns:1fr auto;
-  gap:3rem;
-  align-items:end;
-  max-width:1400px;margin:0 auto;
-}
-
-.hero-left{}
-
-.stage-badge{
-  font-size:0.7rem;
-  font-weight:700;
-  letter-spacing:0.12em;
-  text-transform:uppercase;
-  color:var(--red);
-  margin-bottom:2rem;
-  display:flex;align-items:center;gap:0.75rem;
-}
-.stage-badge::before{content:'';width:2rem;height:2px;background:var(--red);}
-
-h1{
-  font-size:clamp(4rem,9vw,9rem);
-  font-weight:700;
-  line-height:0.95;
-  letter-spacing:-0.04em;
-  margin-bottom:2rem;
-  max-width:900px;
-}
-
-h1 em{font-style:normal;color:var(--red);}
-
-.hero-sub{
-  font-size:1rem;
-  line-height:1.75;
-  color:var(--muted);
-  max-width:500px;
-  margin-bottom:2.5rem;
-}
-.hero-sub strong{color:var(--ink);font-weight:500;}
-
-.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;}
-
-.btn-swiss{
-  font-family:inherit;
-  font-size:0.78rem;
-  font-weight:700;
-  letter-spacing:0.08em;
-  text-transform:uppercase;
-  padding:0.75rem 1.75rem;
-  text-decoration:none;
-  display:inline-flex;align-items:center;gap:0.5rem;
-  transition:all 0.15s;
-  cursor:pointer;
-  border:none;
-}
-.btn-swiss.primary{background:var(--ink);color:white;}
-.btn-swiss.primary:hover{background:var(--red);}
-.btn-swiss.ghost{color:var(--ink);border:2px solid var(--ink);}
-.btn-swiss.ghost:hover{background:var(--ink);color:white;}
-
-.hero-right{
-  text-align:right;
-  padding-bottom:0.5rem;
-}
-.hero-right .big-stat{
-  font-size:clamp(2rem,4vw,4rem);
-  font-weight:700;
-  color:var(--red);
-  line-height:1;
-  letter-spacing:-0.03em;
-  display:block;
-  margin-bottom:0.25rem;
-}
-.hero-right .stat-label{
-  font-size:0.65rem;
-  font-weight:700;
-  letter-spacing:0.1em;
-  text-transform:uppercase;
-  color:var(--muted);
-  display:block;
-  margin-bottom:1.5rem;
-}
-.hero-right .stat-label:last-of-type{margin-bottom:0;}
-
-/* SECTIONS */
-.section{padding:6rem 3rem;max-width:1400px;margin:0 auto;border-bottom:1px solid var(--border);}
-
-.eyebrow{
-  font-size:0.65rem;
-  font-weight:700;
-  letter-spacing:0.15em;
-  text-transform:uppercase;
-  color:var(--red);
-  margin-bottom:0.75rem;
-}
-
-.section-h{
-  font-size:clamp(2rem,5vw,4.5rem);
-  font-weight:700;
-  line-height:1;
-  letter-spacing:-0.03em;
-  margin-bottom:4rem;
-  max-width:700px;
-}
-.section-h em{font-style:normal;color:var(--red);}
-
-/* PROBLEM — table layout */
-.problems-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  border-top:2px solid var(--ink);
-}
-.problem-card{
-  padding:2.5rem 2rem;
-  border-right:1px solid var(--border);
-  transition:background 0.15s;
-}
-.problem-card:last-child{border-right:none;}
-.problem-card:hover{background:var(--bg2);}
-.p-num{
-  font-size:4.5rem;
-  font-weight:700;
-  color:var(--light);
-  line-height:1;
-  margin-bottom:1.5rem;
-  letter-spacing:-0.05em;
-}
-.problem-card h3{font-size:0.875rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem;}
-.problem-card p{font-size:0.85rem;color:var(--muted);line-height:1.7;}
-
-/* POI */
-.poi-wrap{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start;}
-.poi-left h2{font-size:clamp(1.8rem,3.5vw,3rem);font-weight:700;line-height:1.1;letter-spacing:-0.03em;margin-bottom:1.5rem;}
-.poi-left h2 em{font-style:normal;color:var(--red);}
-.poi-left>p{font-size:0.875rem;color:var(--muted);line-height:1.75;margin-bottom:1.5rem;}
-
-.formula-block{
-  font-family:'Courier New',monospace;
-  font-size:0.85rem;
-  background:var(--bg2);
-  border-left:4px solid var(--red);
-  padding:1rem 1.25rem;
-  margin-bottom:0.5rem;
-  color:var(--ink);
-}
-.formula-note{font-size:0.72rem;color:var(--muted);margin-bottom:1.5rem;font-style:italic;}
-
-.criteria-list{border-top:2px solid var(--ink);}
-.criterion{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:1rem 0;
-  border-bottom:1px solid var(--border);
-  transition:background 0.15s;
-}
-.criterion:hover{background:var(--bg2);padding-left:0.5rem;padding-right:0.5rem;}
-.cr-left{display:flex;align-items:center;gap:1rem;}
-.cr-index{font-size:0.65rem;font-weight:700;color:var(--light);width:20px;text-align:right;}
-.cr-name{font-size:0.875rem;font-weight:500;}
-.cr-score{font-size:1.2rem;font-weight:700;color:var(--red);}
-.criterion.total{border-bottom:2px solid var(--ink);}
-.criterion.total .cr-name{font-weight:700;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;}
-.criterion.total .cr-score{font-size:1.8rem;letter-spacing:-0.03em;}
-
-/* SPHERES */
-.spheres-intro{display:grid;grid-template-columns:1fr 1fr;gap:5rem;margin-bottom:3rem;align-items:end;}
-.spheres-intro p{font-size:0.875rem;color:var(--muted);line-height:1.75;}
-.concept-notice{
-  font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
-  color:var(--muted);border:2px solid var(--border);
-  display:inline-block;padding:0.3rem 0.75rem;margin-bottom:1.5rem;
-}
-
-.spheres-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  border-top:2px solid var(--ink);
-}
-.sphere-card{
-  padding:2rem;
-  border-right:1px solid var(--border);
-  transition:background 0.15s;
-}
-.sphere-card:last-child{border-right:none;}
-.sphere-card:hover{background:var(--bg2);}
-.sphere-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
-.sphere-icon{font-size:1.1rem;}
-.sphere-tag{font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;}
-.tag-expert{color:var(--red);}
-.tag-belonging{color:#2a6a9a;}
-.tag-open{color:#2a7a4a;}
-.tag-invite{color:#7a2a4a;}
-.sphere-name{font-size:0.875rem;font-weight:700;margin-bottom:0.3rem;letter-spacing:-0.01em;}
-.sphere-meta{font-size:0.72rem;color:var(--muted);}
-
-/* REP */
-.rep-grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:3rem;border-top:2px solid var(--ink);}
-.rep-card{padding:2.5rem 2rem;border-right:1px solid var(--border);transition:background 0.15s;}
-.rep-card:last-child{border-right:none;}
-.rep-card:hover{background:var(--bg2);}
-.rep-num{font-size:5rem;font-weight:700;color:var(--light);line-height:1;margin-bottom:1.25rem;letter-spacing:-0.05em;}
-.rep-name{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem;}
-.rep-desc{font-size:0.82rem;color:var(--muted);line-height:1.7;}
-
-/* TOKEN */
-.token-grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:3rem;border-top:2px solid var(--ink);}
-.token-card{padding:2.5rem 2rem;border-right:1px solid var(--border);transition:background 0.15s;}
-.token-card:last-child{border-right:none;}
-.token-card:hover{background:var(--bg2);}
-.tc-glyph{font-size:2rem;display:block;margin-bottom:1.25rem;color:var(--red);}
-.tc-name{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem;}
-.tc-desc{font-size:0.82rem;color:var(--muted);line-height:1.7;}
-
-/* CTA */
-.cta-wrap{
-  background:var(--ink);
-  color:white;
-  padding:6rem 3rem;
-  text-align:center;
-}
-.cta-badge{font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:2rem;}
-.cta-wrap h2{font-size:clamp(2.5rem,6vw,5.5rem);font-weight:700;line-height:0.95;letter-spacing:-0.04em;margin-bottom:1.5rem;}
-.cta-wrap h2 em{font-style:normal;color:var(--red);}
-.cta-wrap>p{font-size:0.875rem;color:#999;max-width:480px;margin:0 auto 3rem;line-height:1.75;}
-.cta-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
-.btn-swiss.cta-primary{background:var(--red);color:white;}
-.btn-swiss.cta-primary:hover{background:#ff3326;}
-.btn-swiss.cta-ghost{color:white;border-color:rgba(255,255,255,0.3);}
-.btn-swiss.cta-ghost:hover{background:rgba(255,255,255,0.1);border-color:white;}
-
-footer{
-  padding:1.5rem 3rem;
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:0.72rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;
-  color:var(--muted);
-  border-top:2px solid var(--ink);
-}
-.footer-logo span{color:var(--red);}
-
-@media(max-width:768px){
-  nav{padding:1rem 1.25rem;}
-  .burger{display:flex;}
-  nav ul{
-    position:fixed;top:0;right:0;width:72vw;max-width:280px;height:100vh;
-    background:var(--bg);border-left:2px solid var(--ink);
-    flex-direction:column;gap:0;padding:5rem 2rem 2rem;
-    transform:translateX(100%);transition:transform 0.3s;z-index:150;
+  :root {
+    --bg:        #03050a;
+    --bg-soft:   #070b14;
+    --ivory:     #e8e2d6;
+    --ivory-dim: #9a958b;
+    --bronze:    #d8af6e;
+    --blue:      #5fa8ff;
+    --line:      rgba(232,226,214,0.10);
+    --maxw:      760px;
   }
-  nav ul.open{transform:translateX(0);}
-  nav ul li{border-bottom:1px solid var(--border);}
-  nav a{display:block;padding:0.9rem 0;}
-  .hero{grid-template-columns:1fr;gap:2rem;padding:4rem 1.25rem 3rem;}
-  h1{font-size:clamp(3rem,12vw,5rem);}
-  .hero-right{text-align:left;}
-  .hero-actions{flex-direction:column;}
-  .btn-swiss{width:100%;justify-content:center;}
-  .section{padding:4rem 1.25rem;}
-  .problems-grid,.rep-grid,.token-grid{grid-template-columns:1fr;}
-  .problem-card,.rep-card,.token-card{border-right:none;border-bottom:1px solid var(--border);}
-  .poi-wrap{grid-template-columns:1fr;gap:3rem;}
-  .spheres-intro{grid-template-columns:1fr;gap:1.25rem;}
-  .spheres-grid{grid-template-columns:1fr;}
-  .sphere-card{border-right:none;border-bottom:1px solid var(--border);}
-  .cta-wrap{padding:4rem 1.25rem;}
-  .cta-actions{flex-direction:column;}
-  footer{flex-direction:column;gap:0.5rem;text-align:center;}
-}
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ivory);
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 0%, rgba(20,32,58,0.55), transparent 70%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(40,28,12,0.35), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+
+  ::selection { background: rgba(95,168,255,0.25); color: #fff; }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- fixed header logo (appears on scroll) ---------- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 22px;
+    background: rgba(3,5,10,0.92);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    opacity: 0; transform: translateY(-8px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+  }
+  header.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  #logoCanvas { width: 44px; height: 44px; display: block; }
+  /* бренд в шапке: мини-сфера Вернадского + слово в цветах затмения
+     (золото в центре, голубой к краям). Клик — наверх. */
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .header-word {
+    font-family: 'Saira', sans-serif; font-weight: 400;
+    letter-spacing: 0.3em; font-size: 14px; text-transform: uppercase;
+    background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    min-height: 100svh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 0 22px;
+    position: relative;
+    overflow-x: clip; /* ореол сферы шире телефона — без этого страница ездит вбок */
+  }
+  /* Затмение: надпись лежит на экваторе сферы. Буквы — тёмные силуэты на
+     фоне ядра, подсвеченные по краю цветом той части сферы, перед которой
+     стоят: слева голубым, у шва белым, справа бронзой. */
+  .hero-orb { position: relative; margin-bottom: -4vh; }
+  #heroCanvas {
+    width: min(88vw, 62svh, 560px);
+    height: min(88vw, 62svh, 560px);
+    display: block;
+  }
+  .hero-word {
+    position: absolute; left: 50%; top: 50%; z-index: 2;
+    transform: translate(-50%, -50%);
+    padding-left: 0.34em; /* гасит хвостовой трекинг, чтобы центр слова совпал с ядром */
+    font-family: 'Saira', 'JetBrains Mono', sans-serif; font-weight: 400;
+    letter-spacing: 0.34em; font-size: clamp(26px, 7.2vw, 54px);
+    text-transform: uppercase; line-height: 1; white-space: nowrap;
+  }
+  .hero-word span {
+    color: var(--bg);
+    text-shadow: 0 0 1px rgb(var(--c)), 0 0 3px rgba(var(--c),0.95),
+                 0 0 var(--g) rgba(var(--c),0.6);
+  }
+  /* мягкий синий ореол вокруг сферы, как фон сцены в макете */
+  .hero-orb::before {
+    content: ""; position: absolute; inset: -12%; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(11,16,32,0.9), transparent);
+  }
+  .hero-word::before {
+    content: ""; position: absolute; z-index: -1;
+    left: -14%; right: -14%; top: 50%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(95,168,255,0.35), rgba(255,250,235,0.5), rgba(216,175,110,0.35), transparent);
+  }
+  /* Две строки героя: обещание способности, а не описание продукта.
+     Вторая тише и уже первой — читается как продолжение, а не как второй
+     заголовок. */
+  .hero-line {
+    margin: 26px 0 0; max-width: 46ch;
+    font-family: 'Newsreader', Georgia, serif; font-weight: 400;
+    font-size: clamp(24px, 4.4vw, 40px);
+    line-height: 1.2; letter-spacing: -0.01em; color: var(--ivory);
+  }
+  .hero-line em { font-style: italic; color: var(--bronze); }
+  .hero-sub {
+    margin: 16px 0 0; max-width: 66ch;
+    font-size: clamp(15px, 2.1vw, 19px); line-height: 1.55;
+    color: var(--ivory-dim);
+  }
+  /* Низкие окна: под сферой теперь стоит текст, а не одна строка. Размер
+     сферы не трогаем — сжимаем типографику, а указатель прокрутки убираем
+     там, где он всё равно упёрся бы в текст. */
+  @media (max-height: 780px) {
+    .hero-line { font-size: clamp(22px, 3.2vw, 30px); margin-top: 18px; }
+    .hero-sub { font-size: clamp(14px, 1.9vw, 16px); margin-top: 12px; max-width: 62ch; }
+  }
+  @media (max-height: 700px) {
+    .hero-scroll { display: none; }
+  }
+  /* Узкие экраны: трекинг в 0.34em растягивает лого почти во всю ширину, и
+     заголовок под ним слипается с ним даже при том же отступе, что на
+     десктопе — там вокруг есть поля, здесь их нет. Разводим явно. Условие по
+     высоте оставляет низким окнам компактный вариант выше: на них дефицит
+     как раз вертикальный. */
+  @media (max-width: 640px) and (min-height: 700px) {
+    .hero-line { margin-top: 26px; }
+  }
+  /* Телефон горизонтально: в высоту места нет, в ширину — с избытком.
+     Сфера уходит в левую колонку на всю высоту, текст — в правую, иначе
+     сфера сжималась до ~240px и пряталась под кнопками входа. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: minmax(54px, 1fr) auto auto auto minmax(8px, 1fr);
+      column-gap: 4vw;
+      align-items: start;
+      text-align: left;
+      padding: 6px max(28px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+    }
+    .hero-orb { grid-column: 1; grid-row: 1 / -1; align-self: center; margin: 0; }
+    #heroCanvas {
+      /* кнопки входа стоят справа, над текстом — левой колонке шапка не
+         мешает, поэтому сфера берёт почти всю высоту экрана */
+      width: min(calc(100svh - 12px), 46vw);
+      height: min(calc(100svh - 12px), 46vw);
+      margin: 0;
+    }
+    .hero-word { font-size: clamp(16px, 2.6vw, 26px); letter-spacing: 0.28em; padding-left: 0.28em; }
+    .hero-line { grid-column: 2; grid-row: 2; margin: 0; font-size: clamp(19px, 2.9vw, 28px); }
+    .hero-sub { grid-column: 2; grid-row: 3; margin: 10px 0 0; font-size: clamp(13px, 1.8vw, 16px); line-height: 1.5; }
+    .hero-scroll { display: none; }
+  }
+  .hero-scroll {
+    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    letter-spacing: 0.3em; text-transform: uppercase; color: var(--ivory-dim);
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100%{ transform: translate(-50%,0); opacity:0.5; } 50%{ transform: translate(-50%,6px); opacity:1; } }
+
+  /* ---------- section shell ---------- */
+  main { position: relative; z-index: 2; }
+  section.layer {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 15svh 22px;
+    border-top: 1px solid var(--line);
+  }
+  section.layer:first-of-type { border-top: none; }
+
+  .eyebrow {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 30px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+  .eyebrow .step {
+    color: var(--bg); background: var(--bronze);
+    padding: 2px 9px; border-radius: 2px; font-weight: 500;
+    letter-spacing: 0.1em;
+  }
+  .eyebrow .rule { flex: 1; height: 1px; background: var(--line); }
+
+  h2 {
+    font-family: 'Newsreader', serif; font-weight: 400;
+    font-size: clamp(30px, 5.2vw, 50px);
+    line-height: 1.08; letter-spacing: -0.01em;
+    margin: 0 0 34px; color: var(--ivory);
+  }
+  h2 em { font-style: italic; color: var(--bronze); }
+
+  h3 {
+    font-family: 'JetBrains Mono', monospace; font-weight: 500;
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--blue); margin: 46px 0 14px;
+  }
+
+  p.lead {
+    font-size: clamp(20px, 2.6vw, 25px);
+    line-height: 1.5; color: var(--ivory);
+    margin: 0 0 26px;
+  }
+  p {
+    font-size: 18px; line-height: 1.66; color: #cfc9bd;
+    margin: 0 0 20px;
+  }
+  p strong { color: var(--ivory); font-weight: 400; }
+
+  .pullquote {
+    font-family: 'Newsreader', serif; font-style: italic;
+    font-weight: 300; font-size: clamp(22px, 3.4vw, 30px);
+    line-height: 1.4; color: var(--ivory);
+    margin: 40px 0; padding-left: 26px;
+    border-left: 2px solid var(--bronze);
+  }
+  .pullquote.blue { border-left-color: var(--blue); }
+
+  /* requirement / failure lists — structural, not decorative */
+  .grid-list { margin: 30px 0; border-top: 1px solid var(--line); }
+  .grid-list .row {
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px;
+    padding: 20px 0; border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .grid-list .row .k {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    letter-spacing: 0.04em; color: var(--blue); text-transform: none;
+  }
+  .grid-list .row .v { font-size: 16px; line-height: 1.55; color: #cfc9bd; }
+  @media (max-width: 560px) {
+    .grid-list .row { grid-template-columns: 1fr; gap: 6px; }
+  }
+
+  /* Четыре способности. Та же сетка «мono-ключ слева / текст справа», что и
+     у .grid-list, но с настоящими заголовками: это не перечень свойств, а
+     четыре ступени, и каждая должна читаться как отдельное обещание. */
+  .abilities { list-style: none; margin: 34px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .abilities li {
+    display: grid; grid-template-columns: auto 1fr; gap: 0 22px;
+    padding: 26px 0; border-bottom: 1px solid var(--line);
+  }
+  .abilities .n {
+    grid-row: 1 / span 2; padding-top: 7px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    letter-spacing: 0.18em; color: var(--blue);
+  }
+  .abilities h3 {
+    grid-column: 2; margin: 0 0 10px;
+    font-family: 'Newsreader', Georgia, serif; font-weight: 400;
+    font-size: clamp(20px, 2.6vw, 25px); line-height: 1.25;
+    letter-spacing: -0.005em; text-transform: none; color: var(--ivory);
+  }
+  .abilities p { grid-column: 2; margin: 0; font-size: 17px; line-height: 1.62; }
+  @media (max-width: 560px) {
+    .abilities li { grid-template-columns: 1fr; }
+    .abilities .n { grid-row: auto; padding-top: 0; margin-bottom: 10px; }
+    .abilities h3, .abilities p { grid-column: 1; }
+  }
+
+  .link-types {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .link-types span {
+    padding: 5px 12px; border: 1px solid var(--line); border-radius: 2px;
+    color: var(--ivory-dim);
+  }
+
+  /* The one real call to action on the page. Built from the same parts as
+     .link-types (mono, uppercase, 2px radius) so it reads as part of the set
+     rather than a button dropped in from another design. */
+  .cta {
+    display: inline-block; margin: 26px 0 10px; padding: 13px 26px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
+    color: var(--bronze); border: 1px solid rgba(216,175,110,0.45);
+    border-radius: 2px; transition: background 160ms ease, color 160ms ease;
+  }
+  .cta:hover, .cta:focus-visible {
+    background: var(--bronze); color: var(--bg); outline: none;
+  }
+  .cta-note {
+    margin-top: 14px; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; letter-spacing: 0.06em; color: var(--ivory-dim);
+  }
+
+  footer {
+    max-width: var(--maxw); margin: 0 auto;
+    padding: 14svh 22px 10svh; border-top: 1px solid var(--line);
+    text-align: center;
+  }
+  footer .fword {
+    display: inline-block; padding-left: 0.3em;
+    font-family: 'Saira', sans-serif; font-weight: 400;
+    letter-spacing: 0.3em; font-size: 20px; text-transform: uppercase;
+    background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  footer .meta {
+    margin-top: 22px; font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--ivory-dim); line-height: 2;
+  }
+  footer .meta a { color: var(--ivory-dim); text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer .meta a:hover { color: var(--ivory); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scroll { animation: none; }
+  }
+
+  /* language switcher (single <select>, like /license) */
+  .lang-select-wrap { position: relative; }
+  .lang-select {
+    appearance: none; -webkit-appearance: none;
+    background: rgba(7,11,20,0.9); border: 1px solid var(--line); color: var(--ivory-dim);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em;
+    padding: 7px 26px 7px 11px; border-radius: 3px; cursor: pointer; outline: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .lang-select:hover, .lang-select:focus { color: var(--ivory); border-color: var(--bronze); }
+  .lang-select-wrap::after { content: '\25BE'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--bronze); font-size: 9px; pointer-events: none; }
+  .lang-select option { background: #070b14; color: var(--ivory); }
+
+  /* mobile: solid header bar (logo + wordmark) */
+  @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
+    header {
+      padding: 10px 16px;
+      background: #03050a;
+      border-bottom: 1px solid var(--line);
+    }
+    .header-word { font-size: 13px; letter-spacing: 0.22em; }
+  }
+  /* узкий телефон: слово не помещается рядом с кнопками входа — в шапке
+     остаётся только знак */
+  @media (max-width: 520px) {
+    .header-word { display: none; }
+  }
+  /* ---------- top-right nav row: Manifesto / Greypaper + language ---------- */
+  .top-nav {
+    position: fixed; top: 20px; right: 22px; z-index: 120;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .side-nav { display: flex; align-items: center; }
+  .side-nav-toggle { display: none; }
+  .side-nav-links { display: flex; flex-direction: row; gap: 10px; }
+  .side-nav a {
+    font-family: 'JetBrains Mono', monospace; font-weight: 500;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ivory-dim); text-decoration: none; text-align: center;
+    padding: 9px 14px; border: 1px solid var(--line); border-radius: 3px;
+    background: rgba(7,11,20,0.72);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: color 0.25s, border-color 0.25s, background 0.25s;
+  }
+  .side-nav a:hover { color: var(--ivory); border-color: var(--bronze); background: rgba(7,11,20,0.9); }
+  /* Вход на саму платформу. Бронзовый контур, а не заливка: это единственное
+     действие в шапке, ведущее наружу лендинга, и оно должно читаться первым —
+     но кричать в этом оформлении нечему. */
+  .enter-link {
+    font-family: 'JetBrains Mono', monospace; font-weight: 500;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--bg); text-decoration: none; white-space: nowrap;
+    padding: 9px 14px; border: 1px solid var(--bronze); border-radius: 3px;
+    background: var(--bronze);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: color 0.25s, border-color 0.25s, background 0.25s;
+  }
+  .enter-link:hover { background: transparent; color: var(--bronze); }
+/* Вход — для тех, у кого аккаунт уже есть: контур вместо заливки, чтобы
+   главным действием шапки осталась регистрация. */
+.enter-link.ghost { background: transparent; color: var(--bronze); }
+.enter-link.ghost:hover { background: var(--bronze); color: var(--bg); }
+  @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
+    .top-nav { top: 16px; right: 16px; gap: 10px; }
+    /* две кнопки вместо одной: на узкой шапке им нужны поля потеснее */
+    .enter-link { padding: 7px 9px; font-size: 10px; letter-spacing: 0.1em; }
+    .lang-select { width: calc(2ch + 30px); font-size: 10px; padding: 6px 20px 6px 8px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+    .side-nav { position: relative; }
+    .side-nav-toggle {
+      display: flex; flex-direction: column; justify-content: center; gap: 5px;
+      width: 42px; height: 42px; padding: 0 11px; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 3px;
+      background: rgba(7,11,20,0.78);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .side-nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--ivory-dim); transition: transform 0.28s ease, opacity 0.2s ease; }
+    .side-nav-toggle:hover { border-color: var(--bronze); }
+    .side-nav-links {
+      display: none; position: absolute; top: calc(100% + 10px); right: 0;
+      flex-direction: column; gap: 0; min-width: 180px;
+      background: rgba(3,5,10,0.97); border: 1px solid var(--line); border-radius: 4px;
+      padding: 6px 0; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    .side-nav.open .side-nav-links { display: flex; }
+    .side-nav a { border: none; border-radius: 0; background: none; text-align: left; font-size: 10px; letter-spacing: 0.14em; padding: 11px 18px; }
+    .side-nav a:hover { background: rgba(7,11,20,0.6); border-color: transparent; }
+    .side-nav.open .side-nav-toggle span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .side-nav.open .side-nav-toggle span:nth-child(2) { opacity: 0; }
+    .side-nav.open .side-nav-toggle span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  }
 </style>
 </head>
 <body>
-<nav>
-  <div class="logo">NOOS<span>PHERE</span></div>
-  <ul id="nav-menu">
-    <li><a href="#problem" class="nav-link">Problem</a></li>
-    <li><a href="#poi" class="nav-link">PoI Score</a></li>
-    <li><a href="#spheres" class="nav-link">Spheres</a></li>
-    <li><a href="#token" class="nav-link">Token</a></li>
-    <li><a href="#cta" class="nav-cta nav-link">Apply</a></li>
-  </ul>
-  <div class="burger" id="burger"><span></span><span></span><span></span></div>
-</nav>
 
-<section class="hero">
-  <div class="hero-left">
-    <div class="stage-badge">Foundation Stage — Building in Progress</div>
-    <h1>Your voice,<br>weighted<br>by <em>intelligence</em></h1>
-    <p class="hero-sub">Noosphere is the first governance protocol where vote weight reflects <strong>reasoning quality</strong> — not token holdings. Proof of Intelligence, on-chain.</p>
-    <div class="hero-actions">
-      <a href="#cta" class="btn-swiss primary">Get Early Access →</a>
-      <a href="#problem" class="btn-swiss ghost">Learn More</a>
+<header id="siteHeader">
+  <a class="brand" href="#" aria-label="Noosphere — to top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
+    <canvas id="logoCanvas" width="88" height="88" aria-hidden="true"></canvas>
+    <span class="header-word">Noosphere</span>
+  </a>
+</header>
+
+<div class="top-nav">
+  <a class="enter-link ghost" href="https://graph.noosphere.live/?login=1">Login</a>
+  <a class="enter-link" href="https://graph.noosphere.live/?register=1">Sign up</a>
+  <div class="lang-select-wrap">
+    <select class="lang-select" id="lang-select" aria-label="Language / Язык"></select>
+  </div>
+  <nav class="side-nav" aria-label="Sections">
+    <button class="side-nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="side-nav-links"><span></span><span></span><span></span></button>
+  <div class="side-nav-links" id="side-nav-links">
+    <a href="/greypaper/en">Greypaper</a>
+  </div>
+  </nav>
+</div>
+
+<div class="hero">
+  <div class="hero-orb">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-word" role="img" aria-label="Noosphere"><span style="--c:120,172,255;--g:10px">N</span><span style="--c:140,180,242;--g:12px">O</span><span style="--c:183,197,212;--g:14px">O</span><span style="--c:226,214,183;--g:16px">S</span><span style="--c:246,222,170;--g:18px">P</span><span style="--c:226,214,183;--g:16px">H</span><span style="--c:183,197,212;--g:14px">E</span><span style="--c:140,180,242;--g:12px">R</span><span style="--c:120,172,255;--g:10px">E</span></div>
+  </div>
+  <h1 class="hero-line">Laws are written by a few. <span style="display:inline-block"><em>Everyone</em> lives by them.</span></h1>
+  <p class="hero-sub">Noosphere is a map of opinions and positions where people work through every problem together, as a whole &mdash; and look for a solution to each one.</p>
+  <div class="hero-scroll">Scroll</div>
+</div>
+
+<main>
+
+  <!-- ============ WHAT YOU GET ============ -->
+  <section class="layer" id="about">
+    <div class="eyebrow"><span class="step">00</span><span>Noosphere</span><span class="rule"></span><span>How it works</span></div>
+    <h2>From opinion to decision. <em>Four steps.</em></h2>
+
+    <ol class="abilities">
+      <li>
+        <span class="n">01</span>
+        <h3>Share what you think and what you know</h3>
+        <p>Everyone says what they think about a problem and what they know about it. Not into a feed where it sinks within the hour, but into a shared discussion tree: every argument stands on its own, visible to all.</p>
+      </li>
+      <li>
+        <span class="n">02</span>
+        <h3>Ask, clarify, object</h3>
+        <p>Others ask questions, pin down details and push back. You answer a thought, not a person.</p>
+      </li>
+      <li>
+        <span class="n">03</span>
+        <h3>See the whole map</h3>
+        <p>The replies add up to a map: what answers what, which arguments held up under objection, which questions are still open, where people agree and what exactly they disagree about. Problems are linked, so you can see which one feeds which.</p>
+      </li>
+      <li>
+        <span class="n">04</span>
+        <h3>Find a solution</h3>
+        <p>The problem, its causes, and what has already been tried elsewhere and how it turned out &mdash; gathered in one place. The decision rests on the whole picture, not on the part a narrow circle happened to see.</p>
+      </li>
+    </ol>
+
+    <p class="pullquote">When people start from the same information, their decisions converge far more often than you&rsquo;d think.</p>
+
+    <p class="lead">This is not a concept and not a promise. The graph is already running &mdash; not a mockup and not a video, but the thing described in the greypaper, live.</p>
+
+    <a class="cta" href="https://graph.noosphere.live">Look inside &rarr;</a>
+  </section>
+
+  <!-- ============ MANIFESTO ============ -->
+  <section class="layer" id="manifesto">
+    <div class="eyebrow"><span class="step">01</span><span>Manifesto</span><span class="rule"></span><span>Why</span></div>
+    <h2>Why the present form of collective life <em>stopped doing its job</em> — and what comes next.</h2>
+
+    <p class="lead">Five sections — from a diagnosis of existing governance to the device on which the independence of the new infrastructure rests.</p>
+
+    <div class="grid-list">
+      <div class="row"><div class="k">governance</div><div class="v">Why the form that holds together the collective life of billions has stopped doing the job it claims to do.</div></div>
+      <div class="row"><div class="k">belonging</div><div class="v">How the existing form holds billions of people through a mechanism disguised as a natural bond.</div></div>
+      <div class="row"><div class="k">visibility</div><div class="v">What Noosphere does, and why it never existed before.</div></div>
+      <div class="row"><div class="k">intelligence</div><div class="v">Why complex thought stopped being individual — and what follows for the architecture.</div></div>
+      <div class="row"><div class="k">independence</div><div class="v">Why a dedicated device is not a feature of Noosphere but its structural foundation.</div></div>
     </div>
-  </div>
-  <div class="hero-right">
-    <span class="big-stat">SphereCap</span>
-    <span class="stat-label">governs vote weight</span>
-    <span class="big-stat">20%</span>
-    <span class="stat-label">revenue to stakers</span>
-    <span class="big-stat">3</span>
-    <span class="stat-label">reputation layers</span>
-  </div>
-</section>
 
-<section class="section" id="problem">
-  <div class="eyebrow">The Core Problem</div>
-  <h2 class="section-h">Governance ignores <em>quality of thought</em></h2>
-  <div class="problems-grid">
-    <div class="problem-card"><div class="p-num">01</div><h3>Traditional Democracy</h3><p>One person, one vote — regardless of expertise. The nuclear physicist and the person who can't spell "nuclear" carry equal weight on energy policy.</p></div>
-    <div class="problem-card"><div class="p-num">02</div><h3>Token Governance</h3><p>Crypto DAOs give power to wallets, not minds. 1% of holders control most votes. Plutocracy doesn't become democracy by moving on-chain.</p></div>
-    <div class="problem-card"><div class="p-num">03</div><h3>The Missing Layer</h3><p>No existing system measures argument quality. Noosphere does. PoI Score — five dimensions of reasoning, evaluated by AI, validated by peers, recorded forever.</p></div>
-  </div>
-</section>
+  </section>
 
-<section class="section" id="poi">
-  <div class="poi-wrap">
-    <div class="poi-left">
-      <div class="eyebrow">Proof of Intelligence</div>
-      <h2>Five dimensions.<br><em>One score.</em></h2>
-      <p>PoI Score measures the quality of your reasoning. AI evaluates first. Domain experts validate. The result is immutable on-chain.</p>
-      <div class="formula-block">W = (PoI ÷ AvgPoI) × √(min(Stake, SphereCap))</div>
-      <p class="formula-note">SphereCap set by each Sphere — not by the protocol.</p>
-      <p style="font-size:0.85rem;color:var(--muted);line-height:1.75;">Intelligence amplifies your vote. Stake helps — but only up to the Sphere's cap. No wallet can buy more than 5× the minimum voice.</p>
+  <!-- ============ GREYPAPER ============ -->
+  <section class="layer" id="greypaper">
+    <div class="eyebrow"><span class="step">02</span><span>Greypaper</span><span class="rule"></span><span>How</span></div>
+    <h2>Thought stored not as content, but as <em>structured, evolving relationships.</em></h2>
+
+    <p class="lead">The technical components, architectural principles, and open questions of an infrastructure for collective decisions: a typed argumentation graph, PoI-weighted voting, and a pluralistic AI layer.</p>
+
+    <p>Every claim is a node in the graph, and every link between claims carries an explicit meaning: one claim can support another, rebut it, qualify it, or undercut its warrant.</p>
+
+    <div class="link-types">
+      <span>Supports</span><span>Rebuts</span><span>Undercuts</span><span>Qualifies</span>
     </div>
-    <div class="criteria-list">
-      <div class="criterion"><div class="cr-left"><span class="cr-index">01</span><span class="cr-name">Completeness</span></div><span class="cr-score">20</span></div>
-      <div class="criterion"><div class="cr-left"><span class="cr-index">02</span><span class="cr-name">Steel-Manning</span></div><span class="cr-score">25</span></div>
-      <div class="criterion"><div class="cr-left"><span class="cr-index">03</span><span class="cr-name">Logical Consistency</span></div><span class="cr-score">20</span></div>
-      <div class="criterion"><div class="cr-left"><span class="cr-index">04</span><span class="cr-name">Epistemic Humility</span></div><span class="cr-score">15</span></div>
-      <div class="criterion"><div class="cr-left"><span class="cr-index">05</span><span class="cr-name">Epistemic Honesty</span></div><span class="cr-score">20</span></div>
-      <div class="criterion total"><div class="cr-left"><span class="cr-index"></span><span class="cr-name">Total PoI Score</span></div><span class="cr-score">100</span></div>
+
+    <p>The Proof-of-Intelligence score measures how soundly an argument is built. Accumulating over time, it weights the participant&rsquo;s voice in votes: weight is granted by the quality of thought, not by the size of capital or the loudness of a voice.</p>
+
+    <div class="link-types">
+      <span>Context</span><span>Architectural principles</span><span>Technical components</span><span>Roadmap</span><span>Open questions</span><span>Long-term vision</span><span>Glossary</span>
     </div>
-  </div>
-</section>
 
-<section class="section" id="spheres">
-  <div class="spheres-intro">
-    <div><div class="eyebrow">Sphere Architecture</div><h2 class="section-h" style="margin-bottom:0">Governance that knows <em>its context</em></h2></div>
-    <div><p>Spheres are domain-specific governance units. You join where you have genuine expertise or authentic experience.</p><p style="margin-top:1rem;">Each Sphere sets its own SphereCap. If unfair — participants fork. Spheres compete for intelligence, not wealth.</p></div>
-  </div>
-  <div class="concept-notice">⬡ Planned Architecture — Concept</div>
-  <div class="spheres-grid">
-    <div class="sphere-card"><div class="sphere-top"><span class="sphere-icon">🔬</span><span class="sphere-tag tag-expert">Expert</span></div><div class="sphere-name">DeFi Protocol Design</div><div class="sphere-meta">Planned · Expert access</div></div>
-    <div class="sphere-card"><div class="sphere-top"><span class="sphere-icon">🏠</span><span class="sphere-tag tag-belonging">Belonging</span></div><div class="sphere-name">Conflict Testimony: Donbas</div><div class="sphere-meta">Planned · Identity-gated</div></div>
-    <div class="sphere-card"><div class="sphere-top"><span class="sphere-icon">🌐</span><span class="sphere-tag tag-open">Open</span></div><div class="sphere-name">AI Governance</div><div class="sphere-meta">Planned · Open access</div></div>
-    <div class="sphere-card"><div class="sphere-top"><span class="sphere-icon">🌿</span><span class="sphere-tag tag-expert">Expert</span></div><div class="sphere-name">Climate Science Policy</div><div class="sphere-meta">Planned · Expert access</div></div>
-    <div class="sphere-card"><div class="sphere-top"><span class="sphere-icon">🏙</span><span class="sphere-tag tag-open">Open</span></div><div class="sphere-name">Urban Policy: Kyiv</div><div class="sphere-meta">Planned · Open access</div></div>
-    <div class="sphere-card"><div class="sphere-top"><span class="sphere-icon">⚙️</span><span class="sphere-tag tag-invite">Invite</span></div><div class="sphere-name">Noosphere Core</div><div class="sphere-meta">Active · Founding team</div></div>
-  </div>
-</section>
+    <p><a href="/greypaper/en">Read the greypaper &rarr;</a></p>
+  </section>
 
-<section class="section">
-  <div class="eyebrow">Reputation Architecture</div>
-  <h2 class="section-h">Three layers. <em>All public.</em></h2>
-  <div class="rep-grid">
-    <div class="rep-card"><div class="rep-num">I</div><div class="rep-name">PoI Score</div><div class="rep-desc">Quality of argumentation across five criteria. Evaluated by AI, validated by domain peers. Cannot be bought or transferred.</div></div>
-    <div class="rep-card"><div class="rep-num">II</div><div class="rep-name">Peer Review Track Record</div><div class="rep-desc">How domain experts rate your reasoning in live debates. Accumulates over time. Visible to everyone in the Sphere.</div></div>
-    <div class="rep-card"><div class="rep-num">III</div><div class="rep-name">Investment History</div><div class="rep-desc">Where you put $NOS. Who you backed before they succeeded. Foresight, permanently on-chain.</div></div>
-  </div>
-</section>
+  <!-- ============ PROTOTYPE ============ -->
+  <section class="layer" id="prototype">
+    <div class="eyebrow"><span class="step">03</span><span>Prototype</span><span class="rule"></span><span>Try it</span></div>
+    <h2>The argumentation graph <em>already runs.</em></h2>
 
-<section class="section" id="token">
-  <div class="eyebrow">Token Architecture</div>
-  <h2 class="section-h">$NOS: Real yield, <em>not emissions</em></h2>
-  <div class="token-grid">
-    <div class="token-card"><span class="tc-glyph">⬡</span><div class="tc-name">PoI Points</div><div class="tc-desc">Non-transferable. Earned through quality participation. Determines vote weight. Cannot be bought.</div></div>
-    <div class="token-card"><span class="tc-glyph">🔒</span><div class="tc-name">Earned $NOS</div><div class="tc-desc">Locked token earned through governance contribution. Vests over time. Genuine stake in the protocol's success.</div></div>
-    <div class="token-card"><span class="tc-glyph">◎</span><div class="tc-name">Market $NOS</div><div class="tc-desc">Freely tradeable. Stake to earn 20% of real B2B revenue. 70% of revenue burns supply. Actual business income.</div></div>
-  </div>
-</section>
+    <p class="lead">A working prototype: a typed graph, live scoring of arguments, branching positions. Not a mockup and not a video &mdash; the thing described in the greypaper, running.</p>
 
-<section id="cta">
-  <div class="cta-wrap">
-    <span class="cta-badge">Founding Cohort · Limited Access</span>
-    <h2>Join the minds<br>building <em>better</em><br>governance</h2>
-    <p>We're looking for co-founders, domain experts, and early adopters. Help shape the PoI scoring model, Sphere architecture, and a governance system the world actually deserves.</p>
-    <div class="cta-actions">
-      <a href="#" class="btn-swiss cta-primary">Apply for Early Access →</a>
-      <a href="#" class="btn-swiss cta-ghost">Read the Whitepaper</a>
-    </div>
-  </div>
-</section>
+    <p>The prototype is open to a small closed group: access is handed out by hand, and it is shaped by the people using it. An objection formulated inside the graph is the most useful kind of feedback there is.</p>
+
+    <p class="cta-note">Access by invitation. Write if you want a code: <a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
+  </section>
+
+</main>
 
 <footer>
-  <span>NOOS<span class="footer-logo"><span>PHERE</span></span></span>
-  <span>Foundation Stage · 2026</span>
-  <span>© 2026 Noosphere Protocol · $NOS</span>
+  <div class="fword">Noosphere</div>
+  <div class="meta">
+    Released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
+  </div>
 </footer>
 
 <script>
-const burger=document.getElementById('burger');
-const navMenu=document.getElementById('nav-menu');
-burger.addEventListener('click',()=>{burger.classList.toggle('open');navMenu.classList.toggle('open');});
-document.querySelectorAll('.nav-link').forEach(l=>l.addEventListener('click',()=>{burger.classList.remove('open');navMenu.classList.remove('open');}));
+(function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- hero: «затмение» ----
+     Отдельный рендер для героя: облако из квадратных точек — плотное золотое
+     ядро, средний слой, редкая оболочка; тёплая левая сторона, холодная
+     правая; вращение вокруг одной оси. Надпись (.hero-word) лежит на экваторе,
+     за ней ядро. Логотип в шапке — createMiniLogo ниже. */
+  function createEclipseHero(canvas) {
+    const ctx = canvas.getContext('2d');
+    const G = [246,222,170], B = [120,172,255];
+    const ss = k => k * k * (3 - 2 * k);
+    const mix = (k, a) => {
+      k = ss(Math.min(1, Math.max(0, k)));
+      return 'rgba(' + Math.round(G[0] + (B[0]-G[0])*k) + ',' + Math.round(G[1] + (B[1]-G[1])*k) + ',' + Math.round(G[2] + (B[2]-G[2])*k) + ',' + a + ')';
+    };
+    const P = [];
+    const add = (n, r0, r1, pw) => {
+      for (let i = 0; i < n; i++) {
+        const u = Math.random()*2 - 1, a = Math.random()*6.283, s = Math.sqrt(1 - u*u);
+        const r = r0 + (r1 - r0) * Math.pow(Math.random(), pw);
+        P.push({ x: s*Math.cos(a)*r, y: u*r, z: s*Math.sin(a)*r, r, sz: Math.random() < .12 ? 1.8 : 1.2, d: Math.random() });
+      }
+    };
+    /* «Узкий круг» + «Сфера Вернадского», в цикле.
+       Тёмная планета, вокруг неё тонкий слой мысли (ноосфера). Из точки A свет
+       расходится в две стороны; два края обходят планету навстречу друг другу
+       и смыкаются в противоположной точке B — видна вся картина, загораются
+       затмение и слово. Затем те же два края продолжают своё движение дальше:
+       от B к A они уже несут тень, кольцо гаснет. Дойдя до A, они снова несут
+       свет. Края никогда не разворачиваются — только идут по кругу. */
+    add(1500, .46, .66, 1); add(260, .66, 1, 1.6);
+    const CORE = .14;
+    const OPEN = 6, HOLD = 3.5, CLOSE = 6, DARK = 1.2, CYCLE = OPEN + HOLD + CLOSE + DARK;
+    const FEATHER = .35, TAU = Math.PI * 2;
+    const STATIC = true; // true — кольцо всегда видно целиком; false — свет и тень ходят по кругу
+    const word = document.querySelector('.hero-word');
+    const layer = document.createElement('canvas'), lc = layer.getContext('2d');
+    if (word && !reduceMotion) word.style.opacity = 0; // до первого кадра слово не мелькает
+    let t0 = null, overlay = null;
+    let running = false, visible = true, tabVisible = true, raf = null;
+
+    function frame(now) {
+      if (!running) return;
+      const t = reduceMotion ? 0 : now / 1000;
+      const res = canvas._res || 1, S = canvas.width / res;
+      ctx.setTransform(res, 0, 0, res, 0, 0);
+      ctx.clearRect(0, 0, S, S);
+      const cx = S / 2, cy = S / 2, R = S * 0.47;
+      const ang = t * .09, co = Math.cos(ang), si = Math.sin(ang);
+      const pr = R * .4;
+      if (t0 === null) t0 = t;
+      /* Вступление «слетаются со всех сторон»: точки прилетают из-за краёв
+         экрана и оседают слоем вокруг планеты; когда собрались почти все,
+         загораются корона, ободок и слово. Один раз, ~3,5 с. */
+      const T = t - t0, INTRO = !reduceMotion && T < 4;
+      const gI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.3) / 1))) : 1;   // корона и ободок
+      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.8) / .8))) : 1;  // слово
+      const pA = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.9) / 1))) : 1;   // планета: проступает, когда точки почти собрались
+      // во время вступления летящие точки рисуются на отдельном слое во весь
+      // экран — так они прилетают из-за краёв телефона, а не из-за краёв квадрата
+      let oc = null, ox = 0, oy = 0, far = S * .9;
+      if (INTRO) {
+        if (!overlay) {
+          overlay = document.createElement('canvas');
+          overlay.setAttribute('aria-hidden', 'true');
+          overlay.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:3';
+          document.body.appendChild(overlay);
+        }
+        const od = Math.min(window.devicePixelRatio || 1, 2), vw = window.innerWidth, vh = window.innerHeight;
+        if (overlay.width !== Math.round(vw * od) || overlay.height !== Math.round(vh * od)) { overlay.width = Math.round(vw * od); overlay.height = Math.round(vh * od); }
+        oc = overlay.getContext('2d'); oc.setTransform(od, 0, 0, od, 0, 0); oc.clearRect(0, 0, vw, vh);
+        const rc = canvas.getBoundingClientRect(); ox = rc.left; oy = rc.top;
+        far = Math.hypot(vw, vh) * .6;
+      } else if (overlay) { overlay.remove(); overlay = null; }
+      const el = (t - t0) % CYCLE;
+      // mode: 1 — свет расходится от A к B, 2 — всё видно, 3 — тень идёт от B к A, 0 — темно
+      // x — насколько края отошли от точки старта (0…π) на текущем проходе
+      let mode, x = 0;
+      if (reduceMotion || STATIC) mode = 2;
+      else if (el < OPEN) { mode = 1; x = Math.PI * ss(el / OPEN); }
+      else if (el < OPEN + HOLD) mode = 2;
+      else if (el < OPEN + HOLD + CLOSE) { mode = 3; x = Math.PI * ss((el - OPEN - HOLD) / CLOSE); }
+      else mode = 0;
+      const A0 = -Math.PI / 2 + t * .1; // точка A медленно плывёт по кругу
+      const cov = mode === 0 ? 0 : mode === 2 ? 1 : mode === 1 ? x / Math.PI : 1 - x / Math.PI;
+      const lit = ss(Math.min(1, Math.max(0, (cov - .85) / .15)));
+      if (word) word.style.opacity = (.2 + .8 * lit) * wI;
+      const visAt = (a) => {
+        if (mode === 2) return 1;
+        if (mode === 0) return 0;
+        let d = Math.abs(((a - A0) % TAU + TAU) % TAU); if (d > Math.PI) d = TAU - d; // расстояние до A, 0…π
+        if (mode === 1) return d < x ? 1 : Math.max(0, 1 - (d - x) / FEATHER);
+        const dB = Math.PI - d; // расстояние до B
+        return dB > x ? 1 : Math.max(0, 1 - (x - dB) / FEATHER);
+      };
+      // рисует fn на отдельный слой и гасит его круговой маской освещённости —
+      // ровно, без швов
+      if (layer.width !== canvas.width) { layer.width = canvas.width; layer.height = canvas.height; }
+      const sliced = (fn) => {
+        if (mode === 0) return;
+        lc.setTransform(res, 0, 0, res, 0, 0);
+        lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, S, S);
+        fn(lc);
+        if (mode !== 2) {
+          const N = 180, m = lc.createConicGradient(A0, cx, cy);
+          for (let j = 0; j <= N; j++) m.addColorStop(j / N, 'rgba(0,0,0,' + visAt(A0 + TAU * j / N).toFixed(3) + ')');
+          lc.globalCompositeOperation = 'destination-in'; lc.fillStyle = m; lc.fillRect(0, 0, S, S);
+        }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0); ctx.restore();
+      };
+      // свет солнца за планетой — идёт по кругу вместе со стрелкой, ярче, когда видно всё
+      const sun = ctx.createRadialGradient(cx, cy, pr * .9, cx, cy, pr * 1.9);
+      sun.addColorStop(0, 'rgba(255,240,210,' + ((.5 + .35 * lit) * gI) + ')');
+      sun.addColorStop(.12, 'rgba(246,214,160,' + ((.25 + .2 * lit) * gI) + ')');
+      sun.addColorStop(1, 'rgba(217,168,95,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      sliced((c) => {
+        c.globalCompositeOperation = 'lighter';
+        c.fillStyle = sun; c.beginPath(); c.arc(cx, cy, pr * 1.9, 0, TAU); c.fill();
+      });
+      ctx.globalCompositeOperation = 'source-over';
+      // планета
+      const pl = ctx.createRadialGradient(cx - pr*.25, cy - pr*.25, pr*.1, cx, cy, pr);
+      pl.addColorStop(0, '#0a0f1c'); pl.addColorStop(1, '#020308');
+      ctx.globalAlpha = pA;
+      ctx.fillStyle = pl; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = 'rgba(232,226,214,.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1;
+      const rim = ctx.createLinearGradient(cx - pr, 0, cx + pr, 0);
+      rim.addColorStop(0, 'rgba(120,172,255,' + (.9 * gI) + ')'); rim.addColorStop(.5, 'rgba(255,250,235,' + (.6 * gI) + ')'); rim.addColorStop(1, 'rgba(246,222,170,' + (.9 * gI) + ')');
+      sliced((c) => { c.strokeStyle = rim; c.lineWidth = 1.2; c.beginPath(); c.arc(cx, cy, pr, 0, TAU); c.stroke(); });
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i];
+        const x = p.x*co - p.z*si, z = p.x*si + p.z*co;
+        const dz = (z / (p.r || 1) + 1) / 2;
+        const al = p.r < CORE ? .9 : p.r < .42 ? .55 + .35*dz : .35 + .45*dz;
+        const side = ss(Math.min(1, Math.max(0, (x / (p.r || 1)) * .9 + .5)));
+        const k = p.r < CORE ? .05 : side * (p.r < .42 ? .7 : 1);
+        let px = cx + x*R, py = cy + p.y*R, fly = 1;
+        if (INTRO) {
+          const e = Math.min(1, Math.max(0, (T - .2 - p.d * 1.4) / 1.6));
+          fly = 1 - Math.pow(1 - e, 3);
+          if (fly < 1) {
+            const dx = px - cx, dy = py - cy, l = Math.hypot(dx, dy) || 1;
+            px += dx / l * far * (1 - fly); py += dy / l * far * (1 - fly);
+          }
+        }
+        const behind = fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
+        if (behind && pA >= 1) continue;
+        const vis = .06 + .94 * visAt(Math.atan2(py - cy, px - cx));
+        const col = mix(k, Math.min(1, al * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1)));
+        if (oc && fly < 1) { oc.fillStyle = col; oc.fillRect(ox + px, oy + py, p.sz, p.sz); continue; }
+        ctx.fillStyle = col;
+        ctx.fillRect(px, py, p.sz, p.sz);
+      }
+      if (reduceMotion) { running = false; return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (running || !visible || !tabVisible) return;
+      if (window.__nooIntroActive) return; // героя держит вступление (intro.js)
+      running = true; raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      running = false; if (raf) cancelAnimationFrame(raf);
+      // ушли с героя посреди вступления — не оставлять застывшие точки поверх текста
+      if (overlay) { overlay.remove(); overlay = null; }
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? start() : stop(); }, { threshold: 0.01 }).observe(canvas);
+    }
+    document.addEventListener('visibilitychange', () => { tabVisible = !document.hidden; tabVisible ? start() : stop(); });
+    return { start, stop, frameOnce: () => { running = true; frame(performance.now()); if (reduceMotion) running = false; } };
+  }
+
+  // ---- hero ----
+  const heroCanvas = document.getElementById('heroCanvas');
+  function sizeHero() {
+    // supersample (min 2.5x) so the large sphere stays crisp even on dpr:1 desktops
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2.5), 3);
+    // use the element's actual (square) rendered size so the backing never gets stretched
+    const size = heroCanvas.clientWidth || Math.min(window.innerWidth * 0.88, 560);
+    const px = Math.round(size * dpr);
+    if (heroCanvas.width === px && heroCanvas.height === px) return false;
+    heroCanvas.width = px;
+    heroCanvas.height = px;
+    heroCanvas._res = dpr;
+    return true;
+  }
+  sizeHero();
+  const hero = createEclipseHero(heroCanvas);
+  window.__nooHero = hero;
+  hero.start();
+  // Поворот телефона: на мобильных событие resize приходит раньше, чем
+  // пересчитаются svh/vw, и холст оставался с подложкой старого размера —
+  // сфера растягивалась и мылилась. ResizeObserver срабатывает уже после
+  // раскладки; resize/orientationchange с задержкой — запасной путь.
+  function resizeHero() {
+    if (sizeHero() && reduceMotion) hero.frameOnce();
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(resizeHero).observe(heroCanvas);
+  window.addEventListener('resize', resizeHero);
+  window.addEventListener('orientationchange', () => {
+    resizeHero(); setTimeout(resizeHero, 250); setTimeout(resizeHero, 700);
+  });
+
+  // ---- header logo: small, sparse, cheap ----
+  const logoCanvas = document.getElementById('logoCanvas');
+  (function sizeLogo() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const eff = Math.max(dpr, 3);
+    logoCanvas.width = 44 * eff;
+    logoCanvas.height = 44 * eff;
+    logoCanvas._res = eff;
+  })();
+  /* мини-сфера Вернадского для шапки: тёмная планета, корона, ободок и слой
+     точек; крутится только когда шапка видна */
+  function createMiniLogo(canvas) {
+    const ctx = canvas.getContext('2d'), TAU = Math.PI * 2;
+    const G = [246,222,170], B = [120,172,255];
+    const ss = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+    const P = [];
+    const add = (n, r0, r1) => { for (let i = 0; i < n; i++) {
+      const u = Math.random()*2 - 1, a = Math.random()*TAU, s = Math.sqrt(1 - u*u), r = r0 + (r1 - r0) * Math.random();
+      P.push({ x: s*Math.cos(a)*r, y: u*r, z: s*Math.sin(a)*r, r }); } };
+    add(260, .5, .7); add(50, .7, .98);
+    let raf = null;
+    function frame(now) {
+      const res = canvas._res || 1, S = canvas.width / res, cx = S / 2, cy = S / 2, R = S * .47, pr = R * .4;
+      const t = reduceMotion ? 0 : now / 1000, ang = t * .12, co = Math.cos(ang), si = Math.sin(ang);
+      ctx.setTransform(res, 0, 0, res, 0, 0); ctx.clearRect(0, 0, S, S);
+      ctx.globalCompositeOperation = 'lighter';
+      const sun = ctx.createRadialGradient(cx, cy, pr * .9, cx, cy, pr * 2);
+      sun.addColorStop(0, 'rgba(255,240,210,.9)'); sun.addColorStop(.15, 'rgba(246,214,160,.5)'); sun.addColorStop(1, 'rgba(217,168,95,0)');
+      ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(cx, cy, pr * 2, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#03050a'; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, TAU); ctx.fill();
+      const rim = ctx.createLinearGradient(cx - pr, 0, cx + pr, 0);
+      rim.addColorStop(0, 'rgba(120,172,255,.95)'); rim.addColorStop(.5, 'rgba(255,250,235,.7)'); rim.addColorStop(1, 'rgba(246,222,170,.95)');
+      ctx.strokeStyle = rim; ctx.lineWidth = .7; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, TAU); ctx.stroke();
+      for (const p of P) {
+        const x = p.x*co - p.z*si, z = p.x*si + p.z*co, px = cx + x*R, py = cy + p.y*R;
+        if (z < 0 && Math.hypot(px - cx, py - cy) < pr) continue;
+        const k = ss((x / p.r) * .9 + .5), a = .45 + .5 * (z / p.r + 1) / 2;
+        ctx.fillStyle = 'rgba(' + Math.round(G[0]+(B[0]-G[0])*k) + ',' + Math.round(G[1]+(B[1]-G[1])*k) + ',' + Math.round(G[2]+(B[2]-G[2])*k) + ',' + a + ')';
+        ctx.fillRect(px - .4, py - .4, .8, .8);
+      }
+      raf = null;
+      const hdr = document.getElementById('siteHeader');
+      if (!reduceMotion && (!hdr || hdr.classList.contains('visible'))) raf = requestAnimationFrame(frame);
+    }
+    return { start() { if (!raf) raf = requestAnimationFrame(frame); } };
+  }
+  const logo = createMiniLogo(logoCanvas);
+  logo.start();
+
+  // language switcher (single <select>, like /license)
+  (function () {
+    const OWN_LANG = 'en';
+    const LANGS = [['en','English','/'],['ru','Русский','/ru']];
+    const sel = document.getElementById('lang-select');
+    if (sel) {
+      LANGS.forEach(function (L) {
+        const o = document.createElement('option');
+        o.value = L[2]; o.textContent = L[0].toUpperCase() + ' — ' + L[1];
+        if (L[0] === OWN_LANG) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', function () { window.location.href = this.value; });
+    }
+    try { localStorage.setItem('_lang', OWN_LANG); } catch (e) {}
+  })();
+
+  // reveal header after hero scrolled past
+  const header = document.getElementById('siteHeader');
+  const heroEl = document.querySelector('.hero');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      header.classList.toggle('visible', !entries[0].isIntersecting);
+      if (!entries[0].isIntersecting) logo.start();
+    }, { threshold: 0.15 }).observe(heroEl);
+  } else {
+    header.classList.add('visible');
+  }
+})();
 </script>
+<script>
+(function(){var n=document.querySelector('.side-nav');if(!n)return;var b=n.querySelector('.side-nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(n.classList.contains('open')&&!n.contains(e.target)){n.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();
+</script>
+<script src="/track.js"></script>
 </body>
 </html>

@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greypaper — Noosphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05070a;
+  --bg-elevated: #11171f;
+  --text: #e8e2d6;
+  --text-muted: #8a93a0;
+  --text-faint: #4b5562;
+  --accent: #d8af6e;
+  --border: #1c232c;
+  --max-width: 720px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(125% 125% at 50% 38%, #1a2129 0%, #05070a 80%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-size: 19px; line-height: 1.65; font-weight: 400;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: var(--bg); }
+.reading-progress { position: fixed; top: 0; left: 0; height: 2px; background: var(--accent); width: 0%; z-index: 100; transition: width 0.1s ease; }
+.top-bar { position: fixed; top: 0; left: 0; right: 0; padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; z-index: 50; background: linear-gradient(180deg, var(--bg) 0%, rgba(5,7,10,0.85) 70%, transparent 100%); pointer-events: none; }
+.top-bar > * { pointer-events: auto; }
+.logo { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.15em; color: var(--text); text-decoration: none; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 14px; height: 14px; border: 1px solid var(--accent); position: relative; }
+.logo-mark::before { content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; background: var(--accent); transform: translate(-50%, -50%); }
+.lang-switch { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; display: flex; gap: 4px; }
+.lang-switch button { background: none; border: none; color: var(--text-muted); padding: 4px 8px; cursor: pointer; font-family: inherit; font-size: inherit; letter-spacing: inherit; transition: color 0.2s; }
+.lang-switch button.active { color: var(--accent); }
+.lang-switch button:hover { color: var(--text); }
+.lang-divider { color: var(--text-faint); padding: 4px 0; }
+
+.top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.nav-menu { display: flex; gap: 16px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.nav-menu a { color: var(--text-muted); text-decoration: none; opacity: 0.45; transition: opacity 0.25s, color 0.25s; }
+.nav-menu a:hover { opacity: 0.9; color: var(--text); }
+.nav-menu a.active { opacity: 1; color: var(--accent); }
+@media (max-width: 600px) { .nav-menu { gap: 12px; font-size: 9px; letter-spacing: 0.12em; } }
+.hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 120px 32px 80px; max-width: 1200px; margin: 0 auto; position: relative; }
+.corner-bracket { position: absolute; width: 24px; height: 24px; border-color: var(--accent); opacity: 0.5; }
+.corner-bracket.tl { top: 80px; left: 24px; border-top: 1px solid; border-left: 1px solid; }
+.corner-bracket.tr { top: 80px; right: 24px; border-top: 1px solid; border-right: 1px solid; }
+.hero-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 60px; display: flex; gap: 32px; flex-wrap: wrap; }
+.hero-meta-item { display: flex; align-items: center; gap: 8px; }
+.hero-meta-item::before { content: ''; width: 6px; height: 6px; background: var(--accent); display: inline-block; }
+.hero-title { font-family: 'Newsreader', serif; font-size: clamp(48px, 8vw, 96px); font-weight: 500; line-height: 1.02; letter-spacing: -0.02em; margin-bottom: 40px; max-width: 900px; }
+.hero-title em { font-style: italic; font-weight: 400; color: var(--accent); }
+.hero-subtitle { font-size: 22px; line-height: 1.5; color: var(--text-muted); max-width: 640px; margin-bottom: 80px; font-weight: 400; }
+.hero-bottom { position: absolute; bottom: 40px; left: 32px; right: 32px; display: flex; justify-content: space-between; align-items: flex-end; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--text-muted); }
+.scroll-indicator { display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0.7; }
+.scroll-line { width: 1px; height: 32px; background: linear-gradient(180deg, var(--text-muted), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+@keyframes scrollPulse { 0%,100% { opacity: 0.4; transform: scaleY(0.6); } 50% { opacity: 1; transform: scaleY(1); } }
+.content-layout { display: grid; grid-template-columns: 240px 1fr; gap: 80px; max-width: 1200px; margin: 0 auto; padding: 0 32px; position: relative; }
+.sidebar { position: sticky; top: 100px; height: fit-content; padding-top: 8px; align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; }
+.sidebar-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--text-faint); text-transform: uppercase; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.sidebar-nav { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.sidebar-nav a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; color: var(--text-muted); text-decoration: none; transition: color 0.2s; display: flex; gap: 12px; line-height: 1.4; }
+.sidebar-nav a:hover { color: var(--text); }
+.sidebar-nav a.active { color: var(--accent); }
+.sidebar-nav-num { flex-shrink: 0; color: var(--text-faint); }
+.sidebar-nav a.active .sidebar-nav-num { color: var(--accent); }
+.content { max-width: var(--max-width); padding-bottom: 120px; }
+.section { padding: 80px 0; border-top: 1px solid var(--border); scroll-margin-top: 80px; }
+.section:first-child { border-top: none; padding-top: 40px; }
+.section-header { margin-bottom: 48px; }
+.section-number { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--text-faint); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.section-number::after { content: ''; flex: 1; height: 1px; background: var(--border); max-width: 80px; }
+.section-title { font-family: 'Newsreader', serif; font-size: clamp(32px, 5vw, 48px); font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+.subsection { margin-bottom: 56px; }
+.subsection:last-child { margin-bottom: 0; }
+.subsection-title { font-family: 'Newsreader', serif; font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; margin: 48px 0 24px; color: var(--text); }
+.subsection-title:first-child { margin-top: 0; }
+.content p { margin-bottom: 24px; font-size: 19px; line-height: 1.65; }
+.content p:last-child { margin-bottom: 0; }
+.content em { font-style: italic; color: var(--text); }
+.content strong { font-weight: 600; color: var(--text); }
+.block-label { font-weight: 600; color: var(--text); margin-top: 32px; margin-bottom: 16px !important; }
+.gp-list { list-style: none; margin: 0 0 24px; padding: 0; }
+.gp-list li { position: relative; padding-left: 22px; margin-bottom: 12px; font-size: 18px; line-height: 1.6; color: var(--text); }
+.gp-list li::before { content: ''; position: absolute; left: 0; top: 12px; width: 6px; height: 6px; background: var(--accent); opacity: 0.7; }
+.gp-list li strong { color: var(--text); }
+.formula { background: var(--bg-elevated); border-left: 1px solid var(--accent); padding: 24px 28px; margin: 32px 0; font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 1.6; color: var(--accent); overflow-x: auto; white-space: pre; letter-spacing: 0.02em; }
+.cta-section { max-width: 1200px; margin: 0 auto; padding: 120px 32px 160px; text-align: center; position: relative; }
+.cta-divider { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 80px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.3em; color: var(--text-faint); }
+.cta-divider::before, .cta-divider::after { content: ''; height: 1px; width: 60px; background: var(--border); }
+.cta-title { font-family: 'Newsreader', serif; font-size: clamp(32px, 5vw, 56px); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; margin: 0 auto 32px; max-width: 700px; }
+.cta-title em { font-style: italic; color: var(--accent); }
+.cta-subtitle { font-size: 19px; line-height: 1.6; color: var(--text-muted); max-width: 560px; margin: 0 auto 56px; }
+.cta-button { display: inline-flex; align-items: center; gap: 16px; padding: 20px 32px; background: transparent; border: 1px solid var(--accent); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+.cta-button.disabled { border-color: var(--border); color: var(--text-faint); cursor: not-allowed; pointer-events: none; }
+.cta-button:not(.disabled):hover { background: var(--accent); color: var(--bg); }
+.cta-button-arrow { width: 16px; height: 1px; background: currentColor; position: relative; transition: width 0.3s; }
+.cta-button-arrow::after { content: ''; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-right: 1px solid currentColor; border-top: 1px solid currentColor; transform: rotate(45deg); }
+.cta-button:not(.disabled):hover .cta-button-arrow { width: 24px; }
+.cta-note { margin-top: 24px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--text-faint); }
+.cta-progress-indicator { margin-top: 24px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--text-muted); }
+.cta-progress-bar { width: 200px; height: 1px; background: var(--border); margin: 12px auto 0; position: relative; overflow: hidden; }
+.cta-progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+.footer { border-top: 1px solid var(--border); padding: 40px 32px; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--text-faint); text-transform: uppercase; }
+@media (max-width: 900px) {
+  .content-layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
+  .sidebar { display: none; }
+  .content { max-width: 100%; }
+  .hero { min-height: auto; padding: 120px 24px 64px; }
+  .hero-meta { margin-bottom: 40px; }
+  .hero-subtitle { margin-bottom: 0; }
+  .hero-bottom { display: none; }
+  .corner-bracket { display: none; }
+  .top-bar { padding: 16px 20px; }
+  body { font-size: 18px; }
+  .content p { font-size: 18px; }
+  .gp-list li { font-size: 17px; }
+  .formula { font-size: 13px; }
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.hero-meta { animation: fadeUp 0.8s ease 0.1s both; }
+.hero-title { animation: fadeUp 0.8s ease 0.3s both; }
+.hero-subtitle { animation: fadeUp 0.8s ease 0.5s both; }
+.hero-bottom { animation: fadeUp 0.8s ease 0.7s both; }
+</style>
+</head>
+<body>
+
+<div class="reading-progress" id="progress"></div>
+
+<header class="top-bar">
+  <a href="#" class="logo"><span class="logo-mark"></span>Noosphere</a>
+  <div class="top-right">
+    <div class="lang-switch">
+    <a href="greypaper-v05-bronze-1.html"><button class="active">RU</button></a>
+    <span class="lang-divider">/</span>
+    <a href="greypaper-en.html"><button>EN</button></a>
+  </div>
+    <nav class="nav-menu"><a href="greypaper-v05-bronze-1.html" class="active">Grey Paper</a><a href="contributors-v01-bronze-1.html">Люди</a><a href="dialogue.html">Диалог</a><a href="license.html">Лицензия</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="corner-bracket tl"></div>
+  <div class="corner-bracket tr"></div>
+  <div class="hero-meta">
+    <div class="hero-meta-item">Greypaper</div>
+    <div class="hero-meta-item">v 0.5 / Draft</div>
+    <div class="hero-meta-item">Архитектура системы</div>
+  </div>
+  <h1 class="hero-title">Архитектура <em>системы</em></h1>
+  <p class="hero-subtitle">Технические компоненты, архитектурные принципы и открытые вопросы инфраструктуры коллективных решений: типизированный граф аргументации, PoI-взвешенное голосование и плюралистичный слой AI.</p>
+  <div class="hero-bottom">
+    <div>NOOSPHERE / GREYPAPER / 2026</div>
+    <div class="scroll-indicator"><span>SCROLL</span><div class="scroll-line"></div></div>
+  </div>
+</section>
+
+<div class="content-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Содержание</div>
+    <ul class="sidebar-nav">
+      <li><a href="#section-00" class="active">
+        <span class="sidebar-nav-num">00</span>
+        <span>Контекст</span>
+      </a></li>
+      <li><a href="#section-02">
+        <span class="sidebar-nav-num">02</span>
+        <span>Архитектурные принципы</span>
+      </a></li>
+      <li><a href="#section-03">
+        <span class="sidebar-nav-num">03</span>
+        <span>Технические компоненты</span>
+      </a></li>
+      <li><a href="#section-04">
+        <span class="sidebar-nav-num">04</span>
+        <span>Дорожная карта</span>
+      </a></li>
+      <li><a href="#section-05">
+        <span class="sidebar-nav-num">05</span>
+        <span>Открытые вопросы</span>
+      </a></li>
+      <li><a href="#section-06">
+        <span class="sidebar-nav-num">06</span>
+        <span>Долгосрочное видение</span>
+      </a></li>
+      <li><a href="#app-A">
+        <span class="sidebar-nav-num">A</span>
+        <span>Глоссарий</span>
+      </a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <section class="section" id="section-00">
+      <div class="section-header">
+        <h2 class="section-title">Контекст</h2>
+      </div>
+      <div class="subsection">
+        <p>Noosphere — это инфраструктура для коллективных решений, в которой голосование взвешивается по качеству продемонстрированной аргументации, а не по размеру стейка токена. Архитектурно это сочетание блокчейна (для неподделываемой фиксации решений и транзакций), типизированного графа аргументации (для представления коллективного мышления) и плюралистичного слоя AI-инфраструктуры (для оценки, перевода, индексации и работы с графом) — при условии, что каждое решение AI оспоримо тем же механизмом, что и любое другое утверждение в системе, и что выбор конкретной AI-модели для работы остаётся за участником.</p>
+        <p>Этот документ описывает архитектуру системы. Назначение, область применения и обоснование подхода изложены в отдельном документе.</p>
+        <p>Три архитектурных тезиса, которые объясняют, в какой рамке существует система:</p>
+        <p>Первый. Сеть, устойчивая к захвату, устроена не как реестр, а как граф связей участников с привязанными к ним PoI-профилями. Захват реестра оставляет пустую оболочку — участники переходят в форк. Право на форк — структурная защита.</p>
+        <p>Второй. Sybil-устойчивость — эмерджентное свойство пересечения слоёв, а не одного текстового. Множество пустых аккаунтов даёт множество нулей в формуле веса; но качество аргумента подтверждает только сам аргумент, не уникального человека за ним. Идентификация (уникальный непринуждённый участник), экономический предел влияния с обесцениванием захвата через форк и живой экспертный peer-review замыкают то, что текстовый слой в одиночку больше не держит. Атака требует одновременного пробоя всех слоёв — и по стоимости снова сходится к легитимному участию.</p>
+        <p>Третий. AI-инфраструктура плюралистична и оспорима: ни одна модель не определяет финальный результат, каждое её суждение становится частью графа и может быть оспорено тем же механизмом, что и любое утверждение.</p>
+      </div>
+    </section>
+
+    <section class="section" id="section-02">
+      <div class="section-header">
+        <div class="section-number">Часть 2</div>
+        <h2 class="section-title">Архитектурные принципы</h2>
+      </div>
+      <div class="subsection">
+        <p>Архитектура решает класс задач, который недостаточно покрывается моделями one-token-one-vote: коллективные решения, где вес голоса должен определяться качеством аргументации, а не размером стейка; где аргументация типизирована и неотделима от голосования; где каждое решение системы оспоримо; где устойчивость к захвату обеспечивается структурно (право на форк), а не надеждой на дороговизну атаки; где идентичность верифицируется через демонстрируемое мышление, а не через документы; где AI-инфраструктура плюралистична. Эти требования формализованы ниже как восемь архитектурных принципов.</p>
+        <p>Каждый принцип независим в обосновании, но они взаимосвязаны в работе системы. Изменение одного из них меняет следствия для остальных, поэтому они зафиксированы здесь явно как фундамент, на котором строятся технические компоненты.</p>
+        <h3 class="subsection-title">2.1. Argument over stake</h3>
+        <p>Голосование взвешивается по качеству продемонстрированной аргументации участника, а не по размеру его стейка в системе. Стейк присутствует — как анти-спам, как обязательство, как механизм заинтересованности — но не как доминирующий фактор веса голоса.</p>
+        <p>Это решает фундаментальную проблему DAO-моделей one-token-one-vote: невозможность принципиально отделить право голоса от размера капитала. В Noosphere право голоса зарабатывается через демонстрацию мышления; капитал может усиливать вес уже заработанного голоса, но не может заменить его отсутствие.</p>
+        <p>Архитектурное следствие: основной вес в формуле голоса даёт PoI Score (Proof of Intelligence) — оценка качества аргументации участника. Стейк входит в формулу под корнем и с потолком (SphereCap), что делает увеличение капитала всё менее эффективным.</p>
+        <h3 class="subsection-title">2.2. Contestability of all infrastructure</h3>
+        <p>Каждое решение системы оспоримо через стандартный механизм аргументации. Это относится не только к голосованиям по содержательным вопросам, но и к решениям инфраструктурного уровня — кластеризации позиций, оценкам качества аргументации, переводам, PoI-калибровке. В том числе и особенно — к решениям AI-компонентов.</p>
+        <p>Архитектурно это означает, что AI в системе не имеет привилегированной роли финальной инстанции. AI делает первоначальное предложение (быстрее людей, дешевле, в реальном времени), но это предложение становится частью графа аргументации и может быть оспорено любым участником через тот же механизм, что и любое содержательное утверждение. Разрешение спора происходит через PoI-взвешенное голосование, в котором решения AI имеют такой же статус, как и аргументы людей.</p>
+        <p>Это принципиально отличает архитектуру от стандартных AI-powered систем, где AI — финальная инстанция, а пользователь либо принимает решение AI, либо нет, но не может содержательно его оспорить внутри системы.</p>
+        <h3 class="subsection-title">2.3. Multilingualism as architectural condition</h3>
+        <p>Ни один язык не привилегирован в системе. Это не "поддержка нескольких языков как функция", а архитектурное условие.</p>
+        <p>Каждое утверждение в графе хранится в оригинальной языковой версии — той, на которой автор его создал. Оригинал никогда не замещается переводом; перевод — отдельный объект в графе со своим автором (человеком или AI), своим PoI-весом автора перевода, своей историей контестации. На один оригинал может существовать несколько конкурирующих переводов на тот же целевой язык, каждый из которых может быть оспорен через стандартный механизм.</p>
+        <p>Архитектурное следствие: тип связи Translation равноправен типам Argument и Endorsement в графе. Translation — это форма утверждения о тождественности смысла между двумя текстами на разных языках, и это утверждение оспоримо.</p>
+        <p>Это критично в Сферах, где формулировки чувствительны к нюансам перевода: выбор перевода значимой формулировки сам является содержательной позицией, и Сфера не делает этот выбор за участников.</p>
+        <h3 class="subsection-title">2.4. Fork as capture defense</h3>
+        <p>Право на форк Сферы — структурная защита от любой попытки её захвата, включая попытку самой команды Noosphere.</p>
+        <p>Сфера в Noosphere устроена не как реестр (запись в системе, которую можно захватить, изменив запись), а как сеть связей между участниками с привязанными к ним PoI-профилями и аргументационным графом. Захват реестра — в случае, если кто-то получит контроль над метаданными Сферы — оставляет пустую оболочку: участники со своими PoI-профилями переходят в форк, унося с собой реальное содержание Сферы (граф аргументации, репутацию, доверие участников друг к другу).</p>
+        <p>Это меняет экономику атаки. Захват реестра без захвата участников бесполезен; захват участников требует их добровольного согласия следовать в захваченную Сферу, что в случае враждебного захвата маловероятно.</p>
+        <p>Архитектурное следствие: механизм форка — это первоклассная функция системы, доступная участникам по голосованию внутри Сферы, а не редкое чрезвычайное действие.</p>
+        <h3 class="subsection-title">2.5. On-chain what matters, off-chain what scales</h3>
+        <p>Архитектура использует явное разделение: что критично для неподделываемости — лежит на цепи (Solana), что необходимо для масштабируемости и удобства работы — лежит вне цепи, но с криптографической связью с он-цепи.</p>
+        <p>На цепи: хэши узлов графа, голосования и их результаты, реестр участников и их PoI-профили, казна Сферы, multisig-управление исполнением, ключевые события (создание Сферы, форк, закрытие).</p>
+        <p>Вне цепи: полные тексты аргументов (IPFS для активного контента, Arweave для permanent storage важных финализированных артефактов), индексы графа (Neo4j или Dgraph), поисковая инфраструктура, UI-уровень.</p>
+        <p>Криптографическая связь: каждый узел и каждая связь имеют хэш, записанный на цепи. Подмена off-chain содержимого делает невозможным его сопоставление с on-chain хэшем и автоматически детектируется.</p>
+        <h3 class="subsection-title">2.6. Spheres as networks, not registries</h3>
+        <p>Это переформулировка принципа 2.4 в его архитектурном измерении. Sphere в Noosphere определяется множеством её участников и их связями (общим аргументационным графом, общей казной, общей историей голосований), а не записью в едином реестре.</p>
+        <p>Архитектурное следствие: нет единого "центра", контроль над которым означает контроль над Сферой. Метаданные Сферы (название, описание, параметры) хранятся на цепи и могут быть оспорены или изменены через голосование участников Сферы. Захват любой одной точки — серверов, узла, метаданных, ключей — не равен захвату Сферы.</p>
+        <h3 class="subsection-title">2.7. AI as participant, not authority</h3>
+        <p>AI в системе — один из участников со своим типом ограничений и своими сильными сторонами. AI быстрее людей, дешевле, доступнее в реальном времени; но AI не имеет привилегированной роли в принятии решений.</p>
+        <p>Каждый раз, когда AI делает суждение — оценивает PoI участника, классифицирует аргумент, предлагает перевод, выявляет паттерн в графе — это суждение является видимым предложением, оспоримым тем же механизмом, что и любое утверждение в системе. Если участник считает оценку AI неверной, он формулирует контраргумент через стандартный механизм, и спор разрешается PoI-взвешенным голосованием.</p>
+        <p>Это не означает, что каждое решение AI обязательно оспаривается — большинство пройдёт без спора, потому что будет адекватным задаче. Но архитектурная возможность оспаривания меняет статус AI: он перестаёт быть финальной инстанцией и становится высокопроизводительным, но процедурно проверяемым участником.</p>
+        <h3 class="subsection-title">2.8. AI Pluralism</h3>
+        <p>Не одна AI-модель работает в системе как часть инфраструктуры — а множественность моделей, выбираемых участниками. Каждый участник определяет, какая модель помогает ему работать с графом, ранжирует для него аргументы, делает переводы, предлагает классификации.</p>
+        <p>Это завершение принципа AI as participant: если AI — участник, то невозможно, чтобы был единственный AI. Каждый человек-участник выбирает себе AI-партнёра, и расхождение между видением графа через разные модели становится видимым и обсуждаемым.</p>
+        <p>Архитектурное следствие: стандартизированный интерфейс Noosphere AI Layer, через который любая модель может быть подключена — облачные API (Claude, GPT, Gemini, Mistral), локальные модели на устройстве участника (через Ollama, llama.cpp), децентрализованные инференс-сети (Bittensor, Ritual). Noosphere экономически нейтральна к выбору AI — участник платит за инференс напрямую провайдеру или платформе, без посредничества Noosphere.</p>
+        <p>Это устраняет последнее место скрытой централизации в системе: AI-уровень.</p>
+      </div>
+    </section>
+
+    <section class="section" id="section-03">
+      <div class="section-header">
+        <div class="section-number">Часть 3</div>
+        <h2 class="section-title">Технические компоненты</h2>
+      </div>
+      <div class="subsection">
+        <p>В этой части описаны основные компоненты системы. Каждый компонент рассматривается с указанием конкретных технологий, на которых он реализуется, и явных архитектурных развилок там, где они есть.</p>
+        <h3 class="subsection-title">3.1. Argumentation Graph</h3>
+        <p>Структура коллективного мышления в Noosphere представлена как направленный ациклический граф (DAG) с типизированными узлами и связями.</p>
+        <p class="block-label">Типы узлов:</p>
+        <ul class="gp-list">
+          <li><em>Claim</em> — утверждение. Базовая единица содержания. Утверждение о факте, ценности, прогнозе, предложении.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Argument</em> — аргумент в пользу или против утверждения. Содержит обоснование, опирающееся на одно или несколько других утверждений или внешних свидетельств.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Endorsement</em> — поддержка существующего утверждения или аргумента без создания нового. Менее тяжеловесная форма участия, чем создание полноценного аргумента.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Translation</em> — утверждение о тождественности смысла между двумя текстами на разных языках. Самостоятельный тип узла, потому что перевод сам по себе является оспоримым утверждением.</li>
+        </ul>
+        <p class="block-label">Типы связей между узлами:</p>
+        <ul class="gp-list">
+          <li><em>SUPPORTS</em> — A поддерживает B. Аргумент поддерживает утверждение.</li>
+          <li><em>REBUTS</em> — A опровергает B. Контраргумент против утверждения или другого аргумента.</li>
+          <li><em>UNDERCUTS</em> — A подрывает связь между C и D, не атакуя ни C, ни D напрямую. Атака на обоснование, не на утверждение.</li>
+          <li><em>QUALIFIES</em> — A уточняет применимость B, ограничивая область, в которой B справедливо.</li>
+        </ul>
+        <p><strong>Ограничения:</strong> циклы в графе не допускаются по определению (это DAG). Связь Translation — особый случай, не образующий типичных циклов, потому что соединяет узлы на разных языках, представляющие тождественное содержание.</p>
+        <p class="block-label">Хранение:</p>
+        <ul class="gp-list">
+          <li>On-chain (Solana): хэш каждого узла и каждой связи, метаданные (автор-кошелёк, временная метка, тип), PoI-вес автора на момент создания.</li>
+          <li>Off-chain: полный текст узлов в IPFS для активного контента и в Arweave для финализированных значимых артефактов; структура графа в Neo4j (предпочтительный выбор) или Dgraph.</li>
+        </ul>
+        <p><strong>Криптографическая связь между слоями:</strong> хэш полного текста (включая язык оригинала и метаданные) записывается на цепи в момент создания узла. Любая подмена текста вне цепи делает хэш несовпадающим и автоматически детектируется.</p>
+        <p><strong>Открытый вопрос (Часть 5):</strong> конкретная стратегия гибрида IPFS/Arweave для разных классов содержимого, с учётом стоимости и долгосрочной надёжности.</p>
+        <h3 class="subsection-title">3.2. PoI Score (Proof of Intelligence)</h3>
+        <p>PoI Score — это оценка качества демонстрируемой участником аргументации. Это не reputation score в обычном смысле (не количество лайков, не социальный рейтинг), а оценка по пяти структурным критериям, применяемая к реальной аргументационной активности участника.</p>
+        <p class="block-label">Пять критериев:</p>
+        <ul class="gp-list">
+          <li><em>Argument structure</em> — насколько ясно сформулирован тезис, насколько чётко отделены посылки от выводов, насколько корректна логическая структура.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Depth of knowledge</em> — насколько глубоким знанием темы демонстрирует участник в своих аргументах. Не "знает много фактов", а "понимает контекст и его сложность".</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Handling of counterarguments</em> — как участник реагирует на контраргументы. Игнорирует, переходит на личности, отвечает поверхностно — низкий балл. Признаёт сильные места противоположной позиции, уточняет свою позицию, опровергает по существу — высокий.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Cognitive patterns</em> — устойчивые паттерны мышления, видимые в аргументации. Различение причины и корреляции, осознание ограничений своей позиции, способность держать сложность.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Clarity of expression</em> — насколько ясно выражена мысль. Это не литературное мастерство, а коммуникативная ясность.</li>
+        </ul>
+        <p class="block-label">Два режима оценки:</p>
+        <ul class="gp-list">
+          <li><em>Общий ongoing профиль</em>: накопительная оценка по всей аргументационной активности участника в системе, с временным взвешиванием (недавняя активность весит больше).</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Pre-vote assessment</em>: целевая оценка PoI участника применительно к конкретной теме голосования, проводимая непосредственно перед важными решениями. Учитывает специфику темы и компетентность участника в ней.</li>
+        </ul>
+        <p><strong>Калибровочный диалог:</strong> первичная оценка PoI происходит через структурированный диалог с AI-компонентом системы. Диалог намеренно проектируется как длинный, разветвлённый, с уточняющими вопросами. Сам по себе текстовый обмен не несёт sybil-нагрузку — сильную аргументацию LLM генерирует на лету; нагрузку несёт связка калибровки с остальными слоями (см. 3.6): идентификационным (диалог привязан к уникальному непринуждённому участнику) и социальным (спорные случаи уходят в живой экспертный peer-review, плохо воспроизводимый LLM-прокси). AI-модель для калибровки выбирается участником из доступных в системе (см. Часть 3.8 о AI Pluralism), но фиксируется на момент калибровки для воспроизводимости.</p>
+        <p class="block-label">Формула веса голоса:</p>
+        <pre class="formula">weight = (PoI_user / avg_PoI_sphere) × √(min(staked_NOS, SphereCap))</pre>
+        <p>Где:</p>
+        <ul class="gp-list">
+          <li><em>PoI_user</em> — текущий PoI Score участника</li>
+          <li><em>avg_PoI_sphere</em> — средний PoI Score участников Сферы</li>
+          <li><em>staked_NOS</em> — количество $NOS, застейканных участником в данном голосовании</li>
+          <li><em>SphereCap</em> — потолок стейка, устанавливаемый каждой Сферой отдельно</li>
+        </ul>
+        <p>Первая часть формулы (отношение к среднему PoI Сферы) — против анонимных аккаунтов с нулевой историей мышления. Их вес близок к нулю, независимо от размера стейка.</p>
+        <p>Вторая часть (корень из стейка, ограниченный SphereCap) — против чисто капитальной атаки. Корень и потолок делают увеличение капитала всё менее эффективным.</p>
+        <p><strong>Контестируемость PoI-оценок:</strong> каждая оценка PoI — это решение AI-компонента, и оно может быть оспорено через стандартный механизм. Участник, считающий, что его PoI оценён неверно, формулирует аргумент через тот же механизм, и спор разрешается peer review плюс PoI-взвешенным голосованием.</p>
+        <p><strong>Peer review:</strong> в спорных случаях оценка PoI верифицируется через живой диалог участника с экспертом по теме, верифицированным в Сфере. Это не review транскрипта, а реальный двусторонний разговор, в ходе которого эксперт оценивает мышление участника.</p>
+        <p><strong>Открытый вопрос (Часть 5):</strong> защита калибровочного диалога от prompt injection и от прохождения калибровки через LLM-прокси, оптимизированный под scoring-промпт, — то есть какая доля спорных случаев должна принудительно уходить в идентификационный и социальный слои.</p>
+        <h3 class="subsection-title">3.3. Sphere Lifecycle</h3>
+        <p>Sphere — это коллективный субъект, объединённый общей казной, общим аргументационным графом, общими правилами голосования. Она имеет жизненный цикл.</p>
+        <p><strong>Создание:</strong> Сфера создаётся инициирующей группой участников (порог количества и совокупного PoI устанавливается на уровне протокола). При создании задаются параметры: название, описание (само по себе является утверждением, оспоримым после создания), начальный SphereCap, базовые правила голосования.</p>
+        <p><strong>Регулярная работа:</strong> участники предлагают утверждения, формулируют аргументы и контраргументы, голосуют по решениям. Все артефакты — на цепи (хэши) и вне цепи (полные тексты). Решения Сферы исполняются через эскроу-механику и multisig.</p>
+        <p><strong>Эскроу и целевые траты:</strong> Сфера может голосовать о трате $NOS на конкретную цель. Средства резервируются в эскроу, освобождаются по завершении цели (с подтверждением выполнения), возвращаются в казну при неисполнении.</p>
+        <p><strong>Форк:</strong> любой участник Сферы может инициировать форк. Форк создаёт новую Сферу с тем же аргументационным графом, той же истории голосований, теми же PoI-профилями участников. Казна разделяется пропорционально (правило разделения устанавливается изначальной Сферой). Участники самостоятельно решают, в какой из двух Сфер продолжать участвовать. Право на форк работает как структурная защита от любых попыток захвата.</p>
+        <p><strong>Закрытие:</strong> Сфера может быть закрыта по голосованию участников. История остаётся на цепи навсегда; казна распределяется по правилу, заданному изначальной Сферой.</p>
+        <h3 class="subsection-title">3.4. Казна и финансовые механизмы</h3>
+        <p>$NOS — внутренняя функциональная валюта Noosphere. Не спекулятивный актив; цель её существования — обеспечивать механизмы внутри системы.</p>
+        <p class="block-label">Функции $NOS:</p>
+        <ul class="gp-list">
+          <li><em>Стейк в голосованиях</em>: участник стейкает $NOS, выражая обязательство и заинтересованность. Стейк входит в формулу веса голоса.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Эскроу под целевые траты</em>: казна Сферы держит $NOS, выделяемый по голосованию на конкретные цели.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Инвестиции в проекты Сферы</em>: участники могут инвестировать $NOS в конкретные инициативы внутри Сферы, получая долю в результатах (если применимо). Это создаёт публичную, неподделываемую историю инвестиционных решений каждого участника.</li>
+        </ul>
+        <p class="block-label">Три слоя репутации (все on-chain, публичные):</p>
+        <ul class="gp-list">
+          <li><em>PoI Score</em> — качество аргументации.</li>
+          <li><em>Peer Review track record</em> — история экспертных оценок: на каких peer review был участник, в качестве кого, с каким результатом.</li>
+          <li><em>Investment/Contribution History</em> — публичная история инвестиций и взносов в проекты внутри Сфер.</li>
+        </ul>
+        <p>Эти три слоя независимы, но видимы вместе. Они не сводимы к единому числу — каждый показывает разную сторону репутации.</p>
+        <p><strong>Multisig исполнения:</strong> для исполнения мандата Сферы в офф-чейн действиях используется multisig — распределённая подпись нескольких держателей. Держатели подписей назначаются голосованием Сферы, распределены географически, обязаны исполнять решения Сферы. Невыполнение мандата — основание для отзыва ключа через голосование Сферы.</p>
+        <h3 class="subsection-title">3.5. Contestability Layer</h3>
+        <p>Контестируемость в Noosphere — не дополнительный механизм, а сквозное свойство архитектуры. Каждое решение системы — от индивидуальной оценки PoI до архитектурного предложения от команды разработки — оспоримо тем же механизмом, что и любое утверждение.</p>
+        <p class="block-label">Что может быть оспорено:</p>
+        <ul class="gp-list">
+          <li>Оценка PoI конкретного участника</li>
+          <li>Перевод аргумента на другой язык</li>
+          <li>Кластеризация позиций, предложенная AI</li>
+          <li>Классификация связи между узлами графа</li>
+          <li>Параметры протокола (через голосование)</li>
+          <li>Архитектурные решения команды разработки (через предложения с PoI-взвешенным голосованием)</li>
+          <li>Результаты любой конкретной AI-модели (с возможностью сравнения с другими моделями — см. Часть 3.8)</li>
+        </ul>
+        <p class="block-label">Как работает оспаривание:</p>
+        <ul class="gp-list">
+          <li>Участник формулирует контраргумент к оспариваемому решению через стандартный механизм Argument с типом связи REBUTS или UNDERCUTS.</li>
+          <li>Контраргумент включается в граф наряду с другими утверждениями.</li>
+          <li>Возникает локальный спор: оригинальное решение vs контраргумент. Другие участники могут поддерживать одну или другую сторону через свои аргументы.</li>
+          <li>Спор разрешается PoI-взвешенным голосованием. Если контраргумент побеждает — оригинальное решение пересматривается. Если проигрывает — остаётся в силе, но контраргумент остаётся в записи как фиксированная попытка оспаривания.</li>
+        </ul>
+        <p><strong>Что это меняет:</strong> AI и команда разработки имеют только то влияние, которое позволяет им PoI-взвешенное голосование участников. Они не могут навязать решение, обходя механизм аргументации.</p>
+        <h3 class="subsection-title">3.6. Identity and Sybil Resistance</h3>
+        <p>Архитектура Noosphere не требует KYC. Идентичность участника — это его кошелёк, привязанный PoI-профиль и история активности в системе.</p>
+        <p><strong>Псевдонимность как операционная норма:</strong> участники могут использовать псевдонимы, не связанные с их легальной идентичностью. PoI-профиль и репутация привязываются к кошельку и псевдониму, а не к личности. Это снижает поверхность для целевого давления на участников.</p>
+        <p><strong>Sybil-устойчивость через PoI:</strong> создание дополнительных кошельков не даёт преимущества, потому что каждый новый кошелёк имеет нулевой PoI и должен набирать его через демонстрацию мышления. Множество пустых аккаунтов даёт множество нулей в формуле веса.</p>
+        <p><strong>Sybil-устойчивость как пересечение слоёв:</strong> ранние формулировки атрибутировали устойчивость семантическому слою — допущению, что качественную аргументацию нельзя произвести в масштабе без соответствующего числа компетентных людей. С появлением дешёвой генерации текста это допущение более не самодостаточно: модель производит сильную аргументацию в объёме, ограниченном лишь вычислительным ресурсом, и может быть оптимизирована против известного scoring-промпта. Устойчивость сохраняется, но как эмерджентное свойство пересечения четырёх слоёв, ни один из которых не несёт нагрузку в одиночку.</p>
+        <ul class="gp-list">
+          <li><em>Семантический слой</em> оценивает качество аргумента (структура, глубина, работа с контраргументами, когнитивные паттерны, ясность), но подтверждает свойство текста, а не наличие человека за ним.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Идентификационный слой</em> (The Node: биометрия плюс coercion-resistance) подтверждает уникального непринуждённого участника, но не источник текста.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Экономический слой</em> (предел влияния на одного участника, публичная инвестиционная история, право форка) ограничивает вес независимо от качества аргументации: захват не масштабируется выше предела влияния и обесценивается форком.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Социальный слой</em> (peer-review как живой экспертный диалог в реальном времени, рекуррентность PoI) опирается на латентность, импровизацию и перекрёстные уточнения, плохо воспроизводимые LLM-прокси при участии человека-посредника.</li>
+        </ul>
+        <p>Атака требует одновременного пробоя всех четырёх слоёв: уникального непринуждённого человека, самостоятельно ведущего экспертный диалог на уровне высокого PoI, в количестве выше предела влияния. По совокупной стоимости это снова сходится к легитимному участию, а не к атаке.</p>
+        <p><strong>Hardware-уровень в долгосрочной перспективе:</strong> идентификационный слой в наиболее строгой форме реализуется через опциональный hardware-уровень (The Node) — устройство с LiDAR для coercion-resistance, обеспечивающее повышенную защиту в особо чувствительных голосованиях. Это не обязательное условие участия в системе, а усиление идентификационного слоя для голосований, требующих повышенной защиты от принуждения.</p>
+        <p><strong>Coercion-resistance как класс задачи:</strong> защита от принуждения — это не binary flag (защищено / не защищено), а класс задачи, который можно решать с разной степенью строгости. Архитектура должна повышать стоимость атаки класса "силовик у виска 30 секунд" до уровня сложности, неприемлемого для массового применения.</p>
+        <h3 class="subsection-title">3.7. Argumentation Interaction Layer</h3>
+        <p>Этот раздел описывает, как устроено взаимодействие участника с графом аргументации в момент работы — что происходит, когда участник пишет новое утверждение, и как он работает с уже существующим графом.</p>
+        <p class="block-label">Что происходит, когда участник пишет</p>
+        <p>В момент написания нового утверждения AI-компонент в реальном времени делает три параллельные операции:</p>
+        <ul class="gp-list">
+          <li><em>Семантический поиск</em> по существующему графу. Текст преобразуется в эмбеддинг и сравнивается с эмбеддингами существующих узлов. Поиск работает мультиязычно — близкий по смыслу аргумент на украинском найдётся при запросе на русском.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Классификация типа утверждения</em>. AI определяет, что именно человек собирается сказать: новый Claim, поддержка существующего, опровержение, уточнение, переформулирование.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Построение карты релевантного фрагмента графа</em>. AI находит не только похожие аргументы, но и их контр-аргументы, поддерживающие линии, успешные опровержения. Получается локальная карта дискуссии по теме.</li>
+        </ul>
+        <p class="block-label">Что показывается участнику</p>
+        <p>Три блока информации:</p>
+        <ul class="gp-list">
+          <li><em>Блок 1: "Похожие утверждения уже в Сфере"</em>. Список из 3-5 близких по смыслу аргументов, отсортированных по семантической близости и PoI-весу авторов. Для каждого — короткое резюме, сколько раз он был поддержан, есть ли успешные контраргументы.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Блок 2: "Структура дискуссии по этой теме"</em>. Визуализация того, как уже разветвлена аргументация: основные линии, основные контраргументы, узлы с наибольшей поддержкой.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Блок 3: "Возможные действия"</em>. AI предлагает участнику явные варианты того, что он может сделать.</li>
+        </ul>
+        <p class="block-label">Шесть вариантов действий:</p>
+        <ul class="gp-list">
+          <li><em>Endorse существующее утверждение</em> — поддержка без создания нового узла, PoI-вес участника добавляется к существующему.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Sign on with addition</em> — поддержка с уточнением, создание нового узла с типом связи QUALIFIES или SUPPORTS к существующему.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Restate in another framing</em> — добавление альтернативной формулировки той же позиции с явной связью равноценности.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Contest with REBUTS or UNDERCUTS</em> — если AI определил, что участник возражает против существующего, предлагается явное контр-возражение.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Create new Claim/Argument</em> — создание полноценного нового узла, с предупреждением о близких существующих.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Ask for clarification</em> — если формулировка двусмысленна, AI просит участника уточнить, что он имеет в виду.</li>
+        </ul>
+        <p class="block-label">Принципы работы:</p>
+        <ul class="gp-list">
+          <li>Решение участника записывается. Если AI предложил классификацию, а участник её игнорировал — этот выбор фиксируется, и при систематическом игнорировании AI-подсказок PoI участника по критерию "argument structure" страдает.</li>
+        </ul>
+        <ul class="gp-list">
+          <li>Подсказки AI оспоримы. Это применение принципа Contestability: если участник считает, что его аргумент существенно отличается от похожего — это формальное возражение, фиксируемое в записи.</li>
+        </ul>
+        <ul class="gp-list">
+          <li>Контроль остаётся за участником. AI ни в каком случае не запрещает создание нового узла. Финальное действие — за человеком.</li>
+        </ul>
+        <p><strong>Связь с PoI Score:</strong> участник, который умеет правильно встраивать утверждения в существующий граф — поддерживать там, где согласен, контестировать там, где не согласен, видеть структуру — демонстрирует высокий уровень мышления. PoI по критерию "handling of counterarguments" растёт. Участник, который игнорирует структуру и плодит шум — теряет в этом критерии.</p>
+        <p class="block-label">Множественность представлений графа</p>
+        <p>Помимо взаимодействия в момент написания, участник работает с графом при его просмотре. Здесь архитектура предоставляет четыре основных режима сортировки и фильтрации:</p>
+        <ul class="gp-list">
+          <li><em>Режим 1: AI-curated</em>. AI определяет, что показать первым, как кластеризовать, какие аргументы выделить. Использует все доступные ему сигналы. Режим по умолчанию для нового пользователя.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Режим 2: Human-curated</em>. Сортировка только по явным человеческим действиям — количество Endorsement (взвешенное PoI эндорсеров), успешность в peer review, результаты голосований. AI не влияет на порядок.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Режим 3: Hybrid</em>. Комбинация двух предыдущих с настраиваемым весом, по умолчанию 50/50.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Режим 4: Chronological</em>. Хронологический порядок без сортировки по содержанию.</li>
+        </ul>
+        <p>Плюс — фильтры: по языкам (только оригиналы на определённых языках или включая переводы), по типу узлов (только Claim, только Argument), по PoI-весу автора (минимальный порог), по времени.</p>
+        <p class="block-label">Принципы множественности представлений:</p>
+        <ul class="gp-list">
+          <li><em>Сохранение пользовательских настроек</em>. Выбор режима сохраняется как часть профиля участника.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Прозрачность того, что показывается</em>. В любом режиме участник видит метку, объясняющую сортировку: "AI-curated, hybrid 70/30, фильтр: только оригиналы на русском, минимальный PoI автора 50".</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Сравнение режимов в одно действие</em>. Возможность одной кнопкой посмотреть, как тот же фрагмент графа выглядит в другом режиме.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Запись статистики выбора режимов</em>. Статистика того, какие режимы выбирают участники в какой Сфере — публичная информация. Расхождение между AI-сортировкой и Human-сортировкой само по себе содержательно ценно.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Контестируемость самих режимов</em>. Если участник считает, что AI-сортировка в Сфере систематически смещена — он может формально оспорить это через стандартный механизм.</li>
+        </ul>
+        <p><strong>Открытые вопросы (Часть 5):</strong> точная балансировка склейки vs нюанса при семантическом поиске; формализация порога семантической близости; визуальный дизайн переключения между конкурирующими переводами в UI.</p>
+        <h3 class="subsection-title">3.8. AI Pluralism Layer</h3>
+        <p>Архитектурный слой, через который любая AI-модель может быть подключена к работе с Noosphere. Это место, где принцип AI Pluralism (Часть 2.8) воплощается технически.</p>
+        <p class="block-label">Стандартизированный интерфейс Noosphere AI Layer</p>
+        <p>Чтобы любая модель могла быть подключена, существует формальный API, описывающий, что AI должен уметь делать в системе:</p>
+        <ul class="gp-list">
+          <li>Ранжировать узлы графа (для AI-curated режима представления)</li>
+          <li>Делать семантический поиск (мультиязычный)</li>
+          <li>Классифицировать утверждения (определение типа предполагаемой связи)</li>
+          <li>Оценивать PoI по пяти критериям (для калибровочного диалога и для непрерывной оценки)</li>
+          <li>Делать переводы (как первую итерацию, оспоримую другими переводами)</li>
+          <li>Кластеризовать позиции (для агрегированного представления Сферы)</li>
+        </ul>
+        <p>Каждая модель реализует этот интерфейс через wrapper для коммерческих API, через локальный сервер для opensource моделей, через узел децентрализованной инференс-сети. Wrapper'ы развиваются как opensource модули в репозитории Noosphere.</p>
+        <p class="block-label">Уровни подключения моделей</p>
+        <ul class="gp-list">
+          <li><em>Облачные API</em> (Claude, GPT, Gemini, Mistral, и другие): через ключ API, предоставляемый участником. Участник платит за инференс напрямую провайдеру.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Локальные модели на устройстве участника</em>: через Ollama, LM Studio, llama.cpp. Бесплатно для участника, но требует мощного компьютера.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Децентрализованные инференс-сети</em> (Bittensor, Ritual, Akash): оплата в крипте, без централизованного провайдера. Идеологически согласовано с проектом.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Дефолтный AI Сферы</em>: для участников, не настроивших собственный, Сфера может предоставлять базовую модель за оплату в $NOS, как сервис. Этот дефолт сам по себе оспорим Сферой — какая именно модель является дефолтной, решается голосованием.</li>
+        </ul>
+        <p class="block-label">Прозрачность того, какая модель работает</p>
+        <p>В UI всегда видно, какая модель производит конкретный результат: "Ранжировано: Claude Sonnet 4.7", "Перевод предложен: GPT-5", "Семантический поиск: Llama 3 локально". Это критично для понимания участником, что он видит, и для оспаривания: если несколько участников видят разную картину, потому что используют разные модели, расхождение должно быть атрибутировано.</p>
+        <p class="block-label">Контестация результатов между моделями</p>
+        <p>Если разные модели дают разные результаты — это нормально, но видимо и оспоримо. Если Claude ранжирует аргумент X высоко, а GPT — низко, и это значимо для понимания Сферы — участники могут зафиксировать расхождение как явление и обсудить через стандартный механизм аргументации. Это новый класс мета-аргументации: не "X правильный или нет", а "разные AI оценивают X по-разному, что это означает".</p>
+        <p class="block-label">Кэширование и воспроизводимость</p>
+        <p>Результаты работы конкретной модели на конкретных входных данных кэшируются: хэш входа плюс модель плюс результат, всё с временной меткой. On-chain записывается хэш кэш-записи; off-chain — полный результат. Это обеспечивает воспроизводимость — другой участник, говорящий "Claude ранжирует так-то", может сослаться на конкретную кэш-запись, и любой третий участник видит тот же результат.</p>
+        <p class="block-label">Экономическая нейтральность Noosphere</p>
+        <p>Noosphere не берёт комиссию с инференса и не контролирует поток денег к AI-провайдерам. Это принципиально: если бы Noosphere получала комиссию с использования AI, у неё был бы стимул продвигать конкретные модели или подавлять другие. Нейтральность экономики делает выбор AI действительно свободным.</p>
+        <p class="block-label">Качество модели влияет на её использование</p>
+        <p>AI-модели сами подвержены оспариванию через PoI-механику. Если модель систематически даёт плохие результаты — она получает низкий PoI как участник системы. Со временем участники не выбирают её, и она выпадает из активного использования. Это создаёт стимул для AI-провайдеров улучшать качество работы их моделей в контексте Noosphere, а не просто маркетировать их.</p>
+        <p class="block-label">Защита от манипуляции через выбор AI</p>
+        <p>Возможна атака: участник выбирает модель, заведомо предвзятую в нужную ему сторону. Защита: выбор модели не влияет на голосование напрямую. Голосование взвешивается PoI и стейком, не AI-помощью. AI работает на уровне представления и подсказок, но не на уровне формального веса. Участник, смотрящий на Сферу через предвзятый AI, имеет такой же вес голоса, как и работающий с другой моделью.</p>
+        <p class="block-label">Эволюция интерфейса</p>
+        <p>Noosphere AI Layer сам версионируется. По мере развития AI-технологий (рассуждение, агентная работа, новые модальности) интерфейс может расширяться. Развитие интерфейса — решение Сферы через стандартный механизм аргументации, не решение команды разработки.</p>
+        <p><strong>Открытые вопросы (Часть 5):</strong> конкретный формат стандартизированного API; механизм валидации wrapper'ов для новых моделей; экономика "дефолтного AI Сферы" — кто платит за инференс, когда участник не настроил собственный AI.</p>
+      </div>
+    </section>
+
+    <section class="section" id="section-04">
+      <div class="section-header">
+        <div class="section-number">Часть 4</div>
+        <h2 class="section-title">Дорожная карта</h2>
+      </div>
+      <div class="subsection">
+        <p>Дорожная карта состоит из нулевого подготовительного этапа (инфраструктурный минимум) и последующих технических этапов, каждый с явными критериями завершения. Следующий этап не открывается, пока критерий предыдущего не выполнен. Это не сроки в календарном смысле — это последовательность с проверяемыми условиями перехода.</p>
+        <h3 class="subsection-title">Этап 0. Инфраструктурный минимум и базовая защита</h3>
+        <p>Технический MVP с тремя тестовыми Сферами работает на Solana. Multisig исполнения развёрнут и распределён между 5-7 держателями. PoI-калибровка проходит полный цикл для минимум 50 тестовых участников. Все артефакты on-chain и верифицируемы. Мультиязычная архитектура проверена в реальном использовании (минимум один аргумент с переводом, минимум одна контестация перевода). Контестируемость AI-инфраструктуры проверена (минимум одна успешная контестация). Базовая версия Noosphere AI Layer работает с минимум двумя моделями (одной облачной и одной локальной).</p>
+        <h3 class="subsection-title">Этап 1. Первое содержательное голосование</h3>
+        <p>Первое содержательное голосование Сферы — о механизме распределения комиссий внутри протокола. Цель этапа — проверка механизма под нагрузкой реального решения с реальными последствиями. Голосование проходит полный цикл, решение технически имплементируется в протоколе, все этапы документируются on-chain. Выловлены и зафиксированы баги PoI-калибровки и голосования. Минимум 200 участников прошли калибровку. Аргументация прошла минимум на двух языках с работающей контестацией переводов.</p>
+        <h3 class="subsection-title">Этап 2. Сферы внутренних решений</h3>
+        <p>Запуск Сфер по внутренним вопросам проекта — приоритеты разработки, распределение бюджета, выбор инфраструктурных партнёров. Реальные траты с реальными деньгами. Минимум три цикла "голосование → трата средств → отчёт об исполнении". Работающий механизм публикации финансовых отчётов. Минимум 1000 участников в системе. Право на форк проверено хотя бы одним учебным форком. Подтверждено: траты от имени Сферы исполняются через multisig по результату голосования. Noosphere AI Layer поддерживает минимум четыре модели разных типов.</p>
+        <h3 class="subsection-title">Этап 3. Масштабирование числа Сфер</h3>
+        <p>Открытие Сфер по произвольным доменам сторонними инициаторами. Снижение порога создания Сферы до уровня, при котором право на выход (форк) реально. Отработка inter-Sphere взаимодействия: перенос репутации между Сферами, цитирование решений, координация. Нагрузочное тестирование индексации графа и семантического поиска на возросшем объёме. Стабилизация PoI-калибровки на разнородной аудитории. Критерий завершения: устойчивая работа при минимум десяти параллельных активных Сферах с независимыми параметрами SphereCap.</p>
+        <h3 class="subsection-title">Этап 4. Собственный testnet</h3>
+        <p>Запуск собственного testnet Noosphere Protocol с PoI как нативным элементом консенсуса — вес валидатора зависит от его PoI наряду со стейком. Перенос принципа argument over stake с уровня приложения на уровень протокола. Параллельная работа Solana и testnet, отработка миграции графов и репутации между ними. Критерий завершения: тестовая Сфера полностью функционирует на собственном testnet, включая голосование, граф и казну.</p>
+        <h3 class="subsection-title">Этап 5. Децентрализация инференса и hardware-уровень</h3>
+        <p>Перевод AI Layer на децентрализованные инференс-сети как полноценную опцию наравне с облачными API и локальными моделями. Открытие спецификации The Node, дев-кит, выпуск первого тиража узловых устройств с опциональной функцией coercion-resistance. Критерий завершения: значимая доля инференса проходит через децентрализованные сети; работающие физические узлы в руках участников.</p>
+        <h3 class="subsection-title">Этап 6. Mainnet</h3>
+        <p>Запуск mainnet Noosphere Protocol. Существующие на Solana Сферы мигрируют со своими графами и репутацией. Критерий завершения: основной объём активности перенесён на собственный mainnet, Solana переходит в роль моста или выводится из критического пути.</p>
+      </div>
+    </section>
+
+    <section class="section" id="section-05">
+      <div class="section-header">
+        <div class="section-number">Часть 5</div>
+        <h2 class="section-title">Открытые вопросы</h2>
+      </div>
+      <div class="subsection">
+        <p>Этот раздел — явный список того, что не решено в архитектуре v0.5. Открытые вопросы — приглашение к содержательному обсуждению, не признак слабости документа. Каждый вопрос имеет контекст (почему он открыт), рассмотренные варианты (что уже думали), текущий статус.</p>
+        <h3 class="subsection-title">Архитектурные вопросы</h3>
+        <p class="block-label">5.1. Стратегия гибрида IPFS/Arweave для разных классов содержимого</p>
+        <p><em>Контекст:</em> off-chain хранение полных текстов и других значимых артефактов имеет две основные опции — IPFS (дешевле, требует постоянного pinning, нет гарантии 10+ лет) и Arweave (дороже, permanent storage, гарантия долговременного хранения).</p>
+        <p><em>Рассмотренные варианты:</em></p>
+        <ul class="gp-list">
+          <li>Всё на Arweave — финансово неприемлемо для активного контента</li>
+          <li>Всё на IPFS с активным pinning — недостаточно надёжно для финализированных значимых артефактов</li>
+          <li>Гибрид по типу содержимого: активные обсуждения на IPFS, финализированные решения и важные документы на Arweave</li>
+        </ul>
+        <p><em>Текущая склонность:</em> гибрид. Но конкретные критерии перевода артефакта из "активного" в "финализированный" не определены.</p>
+        <p class="block-label">5.2. Защита PoI-калибровочного диалога от prompt injection и LLM-прокси</p>
+        <p><em>Контекст:</em> PoI-калибровка проводится через AI-компонент. С дешёвой генерацией текста атакующий может пропускать калибровку через собственную LLM, оптимизированную под известный scoring-промпт, — проходящие фильтр тексты без участия реального мышления. Текстовый слой эту атаку в одиночку не отсекает (см. 3.6); вопрос в том, как калибровка опирается на идентификационный и социальный слои.</p>
+        <p><em>Рассмотренные варианты:</em></p>
+        <ul class="gp-list">
+          <li>Рандомизация порядка и формулировок вопросов диалога</li>
+          <li>Проверка консистентности между несколькими сессиями калибровки с разрывом по времени</li>
+          <li>Peer review человеком после AI-первичной оценки в спорных случаях</li>
+          <li>Привязка калибровки к идентификационному слою (уникальный непринуждённый участник) для голосований повышенной чувствительности</li>
+        </ul>
+        <p><em>Текущая склонность:</em> комбинация подходов с эскалацией спорных случаев в живой peer review; точная балансировка и порог эскалации не определены.</p>
+        <p class="block-label">5.3. UI конкурирующих переводов: визуальная нейтральность</p>
+        <p><em>Контекст:</em> на один оригинал может существовать несколько конкурирующих переводов на тот же язык. UI должен показывать конкуренцию, не делая ни один из переводов доминирующим визуально по умолчанию.</p>
+        <p><em>Рассмотренные варианты:</em></p>
+        <ul class="gp-list">
+          <li>По умолчанию показывать перевод с наивысшим PoI-весом автора, с явным индикатором наличия альтернатив</li>
+          <li>Показывать все конкурирующие переводы одновременно</li>
+          <li>Чередовать показ переводов случайным образом для разных сессий</li>
+        </ul>
+        <p><em>Текущая склонность:</em> первый вариант с очевидным переключением, но визуальный дизайн требует проработки.</p>
+        <p class="block-label">5.4. Индексация мультиязычного графа</p>
+        <p><em>Контекст:</em> off-chain индексация графа должна поддерживать как полнотекстовый поиск по каждому языку, так и семантический поиск через мультиязычные embeddings.</p>
+        <p><em>Рассмотренные варианты:</em></p>
+        <ul class="gp-list">
+          <li>Отдельные индексы на каждый язык + отдельный семантический индекс</li>
+          <li>Единая система через мультиязычные embeddings</li>
+          <li>Гибрид с приоритетом точного матча по языку перед семантическим</li>
+        </ul>
+        <p><em>Текущая склонность:</em> гибрид. Точные параметры взвешивания не определены.</p>
+        <p class="block-label">5.5. Точная балансировка склейки vs нюанса при семантическом поиске</p>
+        <p><em>Контекст:</em> AI помогает участнику решить, является ли его утверждение новым или близким к существующему. Слишком агрессивное склеивание теряет нюансы; слишком слабое создаёт шум.</p>
+        <p><em>Рассмотренные варианты:</em></p>
+        <ul class="gp-list">
+          <li>Фиксированный порог семантической близости как глобальный параметр</li>
+          <li>Адаптивный порог, изменяемый каждой Сферой через голосование</li>
+          <li>Шкала "уверенности AI" с несколькими уровнями подсказок: от обязательной до рекомендательной</li>
+        </ul>
+        <p><em>Текущая склонность:</em> третий вариант. Точные уровни не определены.</p>
+        <p class="block-label">5.6. Конкретный формат стандартизированного API Noosphere AI Layer</p>
+        <p><em>Контекст:</em> для подключения любых моделей нужен формальный интерфейс.</p>
+        <p><em>Рассмотренные варианты:</em></p>
+        <ul class="gp-list">
+          <li>gRPC с строгими типизированными контрактами</li>
+          <li>REST API с JSON-схемами</li>
+          <li>OpenAI-совместимый API как базовый стандарт (расширенный для нужд Noosphere)</li>
+        </ul>
+        <p><em>Текущая склонность:</em> третий вариант — широкая совместимость с существующими wrapper'ами и низкий порог подключения новых моделей.</p>
+        <p class="block-label">5.7. Механизм валидации wrapper'ов для новых моделей</p>
+        <p><em>Контекст:</em> любой может написать wrapper для подключения новой модели к Noosphere. Как защититься от плохо реализованных wrapper'ов, которые искажают результаты?</p>
+        <p><em>Рассмотренные варианты:</em></p>
+        <ul class="gp-list">
+          <li>Аудит wrapper'ов командой разработки перед допуском</li>
+          <li>Опен-сорс wrapper'ы с публичным code review</li>
+          <li>Стандартизированный тестовый набор, на котором wrapper должен показать определённые результаты</li>
+        </ul>
+        <p><em>Текущая склонность:</em> комбинация второго и третьего. Авторитарная аудитория одной командой противоречит общим принципам проекта.</p>
+        <h3 class="subsection-title">Экономические вопросы</h3>
+        <p class="block-label">5.8. Конкретная схема распределения $NOS на старте</p>
+        <p><em>Статус:</em> находится в проработке как отдельный экономический документ.</p>
+        <p class="block-label">5.9. Параметры SphereCap и логика их установления</p>
+        <p><em>Текущая склонность:</em> стартовое значение SphereCap привязано к среднему стейку первой когорты участников; изменение SphereCap — через голосование Сферы с повышенным порогом одобрения.</p>
+        <p class="block-label">5.10. Экономика "дефолтного AI Сферы"</p>
+        <p><em>Контекст:</em> для участников, не настроивших собственный AI, Сфера может предоставлять базовую модель за оплату в $NOS. Кто именно платит? Сфера из казны? Сам участник из своего стейка? Оба?</p>
+        <p><em>Рассмотренные варианты:</em></p>
+        <ul class="gp-list">
+          <li>Сфера платит полностью, расходы покрываются из казны</li>
+          <li>Участник платит сам мелкими списаниями из стейка</li>
+          <li>Гибрид: базовое использование бесплатно (из казны), интенсивное — за счёт участника</li>
+        </ul>
+        <p><em>Текущая склонность:</em> третий вариант. Точные пороги не определены.</p>
+      </div>
+    </section>
+
+    <section class="section" id="section-06">
+      <div class="section-header">
+        <div class="section-number">Часть 6</div>
+        <h2 class="section-title">Долгосрочное видение</h2>
+      </div>
+      <div class="subsection">
+        <p>Этот раздел описывает направление, в котором проект развивается за горизонтом текущей дорожной карты. Это видение, не план. Конкретные сроки и формы зависят от успеха предыдущих этапов и реальной динамики проекта.</p>
+        <h3 class="subsection-title">6.1. От Solana к собственному протоколу</h3>
+        <p>Solana — это scaffolding для горизонта 0-2 года. Она даёт необходимую скорость транзакций и низкую стоимость на стадии доказательства работающей механики. Архитектурные ограничения Solana (степень централизации валидаторов, регуляторная экспозиция) приемлемы для этой стадии, но в долгосрочной перспективе требуют миграции.</p>
+        <p>На горизонте 2-4 года — запуск собственного testnet Noosphere Protocol с PoI как нативным элементом консенсуса. Это означает, что PoI участников валидаторов влияет на их вес в валидации, наряду со стейком — что переносит принцип "argument over stake" с уровня приложения на уровень самого протокола.</p>
+        <p>На горизонте 4-6 лет — mainnet Noosphere Protocol. Существующие на Solana Сферы мигрируют со своими графами и репутацией.</p>
+        <h3 class="subsection-title">6.2. Hardware-уровень</h3>
+        <p>The Node — оптимизированное под массовое распространение устройство с базовой функциональностью узла Noosphere Protocol и опциональной функцией coercion-resistance (через LiDAR-сенсор). Это не обязательное условие участия в системе, а дополнительный слой защиты для голосований, требующих повышенной устойчивости к принуждению.</p>
+        <p>Hardware roadmap привязан к проекту документального фильма "Asymmetry" — устройства появляются в фильме как часть мира, дев-кит открывается во время производства, первый промышленный тираж готов к моменту премьеры.</p>
+        <p>Долгосрочный hardware trust model: открытая спецификация на базе RISC-V + OpenTitan; децентрализованное производство на нескольких независимых фабриках с robotic assembly и on-chain attestation каждого устройства.</p>
+        <h3 class="subsection-title">6.3. Экосистема Сфер</h3>
+        <p>В долгосрочной перспективе Noosphere — это не единая платформа с несколькими Сферами, а инфраструктура для произвольного количества Сфер по разным доменам: governance, наука, образование, экономика, культура. Inter-Sphere взаимодействие — отдельный архитектурный слой, обеспечивающий перенос репутации, цитирование решений, координацию между Сферами.</p>
+        <h3 class="subsection-title">6.4. Эволюция роли AI</h3>
+        <p>В архитектуре v0.5 AI — участник системы со своим типом ограничений, и существует множественность AI-моделей, выбираемых участниками. В долгосрочной перспективе AI-компоненты могут получить собственный PoI-профиль, накапливаемый через их аргументационную активность, и стать полноправными участниками голосований наряду с людьми. Этические границы такого развития — отдельный класс открытых вопросов, требующий проработки задолго до технической возможности.</p>
+        <h3 class="subsection-title">6.5. AI Pluralism как экосистема</h3>
+        <p>По мере развития системы вокруг Noosphere AI Layer может сформироваться экосистема: специализированные модели под разные задачи и Сферы (правовые, научные, культурные, отраслевые); конкуренция wrapper'ов за качество и скорость; рынок AI-сервисов внутри Сфер. Это означает, что Noosphere становится не просто платформой коллективных решений, но инфраструктурой, в которой эволюционируют разные подходы к работе с человеческим мышлением через AI.</p>
+      </div>
+    </section>
+
+    <section class="section" id="app-A">
+      <div class="section-header">
+        <div class="section-number">Приложение A</div>
+        <h2 class="section-title">Глоссарий</h2>
+      </div>
+      <div class="subsection">
+        <ul class="gp-list">
+          <li><em>Sphere (Сфера)</em> — коллективный субъект Noosphere, объединённый общей казной, графом аргументации, правилами голосования.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>PoI (Proof of Intelligence)</em> — оценка качества демонстрируемой аргументации участника по пяти структурным критериям.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Claim</em> — утверждение в графе аргументации.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Argument</em> — аргумент в пользу или против утверждения.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Endorsement</em> — поддержка существующего узла без создания нового.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Translation</em> — узел в графе, представляющий перевод другого узла на другой язык; сам является оспоримым утверждением.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Relation types (типы связей)</em> — SUPPORTS, REBUTS, UNDERCUTS, QUALIFIES, плюс Translation как особый тип.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>SphereCap</em> — потолок стейка в формуле веса голоса, устанавливаемый каждой Сферой отдельно.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Contestability (контестируемость)</em> — свойство архитектуры, при котором каждое решение системы оспоримо тем же механизмом, что и любое утверждение.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Fork (форк)</em> — создание новой Сферы на базе существующей с переносом графа и репутации, механизм защиты от захвата.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>$NOS</em> — внутренняя функциональная валюта Noosphere.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Multisig</em> — механизм исполнения решений Сферы в офф-чейн действиях через распределённую подпись нескольких держателей.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Coercion-resistance</em> — класс задачи защиты от принуждения, решаемый комбинацией программных и аппаратных мер.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Noosphere AI Layer</em> — стандартизированный интерфейс, через который любая AI-модель может быть подключена к работе с Noosphere.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>AI Pluralism</em> — принцип архитектуры, согласно которому в системе работает не одна AI-модель, а множественность моделей, выбираемых каждым участником.</li>
+        </ul>
+        <ul class="gp-list">
+          <li><em>Argumentation Interaction Layer</em> — слой архитектуры, описывающий взаимодействие участника с графом в момент написания и просмотра.</li>
+        </ul>
+      </div>
+    </section>
+
+
+
+  </main>
+</div>
+
+<section class="cta-section">
+  <div class="cta-divider">
+    <span>Связаться</span>
+  </div>
+
+  <h2 class="cta-title">
+    Telegram <br>
+    или <em>почта.</em>
+  </h2>
+
+  <p class="cta-subtitle">
+    Напиши, кто ты и что можешь предложить.
+  </p>
+
+  <a href="https://t.me/noosphere1" class="cta-button">
+    <span>Telegram</span>
+    <span class="cta-button-arrow"></span>
+  </a>
+
+  <div class="cta-note">contact@noosphere.live</div>
+</section>
+
+<footer class="footer">
+  <div>NOOSPHERE / 2026</div>
+  <div>v 0.5 / DRAFT</div>
+</footer>
+
+<script>
+const secs = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.sidebar-nav a');
+function updateActiveNav() {
+  let currentSection = null;
+  const scrollPos = window.scrollY + 200;
+  secs.forEach(section => { if (section.offsetTop <= scrollPos) currentSection = section.id; });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + currentSection) link.classList.add('active');
+  });
+}
+window.addEventListener('scroll', updateActiveNav);
+updateActiveNav();
+const langButtons = document.querySelectorAll('.lang-switch button');
+langButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    langButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+<script src="/track.js"></script>
+
+</body>
+</html>

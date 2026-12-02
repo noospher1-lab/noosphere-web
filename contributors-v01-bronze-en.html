@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who we need — Noosphere</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #05070a;
+  --bg-elevated: #11171f;
+  --text: #e8e2d6;
+  --text-muted: #8a93a0;
+  --text-faint: #4b5562;
+  --accent: #d8af6e;
+  --border: #1c232c;
+  --max-width: 720px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  background-image: radial-gradient(125% 125% at 50% 38%, #1a2129 0%, #05070a 80%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-size: 19px;
+  line-height: 1.65;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--accent); color: var(--bg); }
+
+/* Top bar */
+.top-bar {
+  position: fixed; top: 0; left: 0; right: 0;
+  padding: 20px 32px;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 50;
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(5,7,10,0.85) 70%, transparent 100%);
+  pointer-events: none;
+}
+.top-bar > * { pointer-events: auto; }
+.logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.15em;
+  color: var(--text); text-decoration: none;
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-mark {
+  width: 14px; height: 14px;
+  border: 1px solid var(--accent);
+  position: relative;
+}
+.logo-mark::before {
+  content: ''; position: absolute;
+  top: 50%; left: 50%;
+  width: 4px; height: 4px;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+}
+.lang-switch {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.1em;
+  display: flex; gap: 4px;
+}
+.lang-switch button {
+  background: none; border: none;
+  color: var(--text-muted);
+  padding: 4px 8px; cursor: pointer;
+  font-family: inherit; font-size: inherit;
+  letter-spacing: inherit;
+  transition: color 0.2s;
+}
+.lang-switch button.active { color: var(--accent); }
+.lang-switch button:hover { color: var(--text); }
+.lang-divider { color: var(--text-faint); padding: 4px 0; }
+
+.top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.nav-menu { display: flex; gap: 16px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.nav-menu a { color: var(--text-muted); text-decoration: none; opacity: 0.45; transition: opacity 0.25s, color 0.25s; }
+.nav-menu a:hover { opacity: 0.9; color: var(--text); }
+.nav-menu a.active { opacity: 1; color: var(--accent); }
+@media (max-width: 600px) { .nav-menu { gap: 12px; font-size: 9px; letter-spacing: 0.12em; } }
+
+/* Corner brackets */
+.corner-bracket {
+  position: absolute; width: 24px; height: 24px;
+  border-color: var(--accent); opacity: 0.5;
+}
+.corner-bracket.tl {
+  top: 80px; left: 24px;
+  border-top: 1px solid; border-left: 1px solid;
+}
+.corner-bracket.tr {
+  top: 80px; right: 24px;
+  border-top: 1px solid; border-right: 1px solid;
+}
+
+/* Hero */
+.hero {
+  min-height: 92vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 120px 32px 80px;
+  max-width: 1200px; margin: 0 auto;
+  position: relative;
+}
+.hero-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-bottom: 60px;
+  display: flex; gap: 32px; flex-wrap: wrap;
+}
+.hero-meta-item { display: flex; align-items: center; gap: 8px; }
+.hero-meta-item::before {
+  content: ''; width: 6px; height: 6px;
+  background: var(--accent); display: inline-block;
+}
+.hero-title {
+  font-family: 'Newsreader', serif;
+  font-size: clamp(44px, 7.5vw, 88px);
+  font-weight: 500; line-height: 1.04;
+  letter-spacing: -0.02em;
+  margin-bottom: 40px; max-width: 900px;
+}
+.hero-title em { font-style: italic; font-weight: 400; color: var(--accent); }
+.hero-subtitle {
+  font-size: 22px; line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 640px;
+  font-weight: 400;
+}
+
+/* Content */
+.content-wrap {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 32px 120px;
+}
+
+.section {
+  padding: 72px 0;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 80px;
+}
+
+.section-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.2em;
+  color: var(--text-faint);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-number::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border); max-width: 80px;
+}
+.section-title {
+  font-family: 'Newsreader', serif;
+  font-size: clamp(30px, 4.5vw, 42px);
+  font-weight: 500; line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+.section-subtitle {
+  font-family: 'Newsreader', serif;
+  font-style: italic; font-size: 20px;
+  line-height: 1.5; color: var(--text-muted);
+  font-weight: 400;
+  margin-bottom: 40px;
+}
+
+.section p {
+  margin-bottom: 24px;
+  font-size: 19px;
+  line-height: 1.65;
+}
+.section p:last-child { margin-bottom: 0; }
+.section em { font-style: italic; color: var(--text); }
+.section strong { font-weight: 600; color: var(--text); }
+
+.pullquote {
+  border-left: 2px solid var(--accent);
+  padding: 8px 0 8px 24px;
+  margin: 40px 0;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* Role cards */
+.roles { margin-top: 48px; display: flex; flex-direction: column; gap: 24px; }
+
+.role {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 1px solid var(--accent);
+  padding: 36px 32px;
+  transition: border-color 0.3s;
+}
+.role.primary { border-left-width: 2px; }
+.role:hover { border-color: var(--text-faint); border-left-color: var(--accent); }
+
+.role-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.25em;
+  color: var(--accent); text-transform: uppercase;
+  margin-bottom: 18px;
+  display: flex; align-items: center; gap: 12px;
+}
+.role-tag .priority {
+  color: var(--text-faint);
+  letter-spacing: 0.15em;
+}
+.role-title {
+  font-family: 'Newsreader', serif;
+  font-size: 26px; font-weight: 600;
+  line-height: 1.25; letter-spacing: -0.01em;
+  margin-bottom: 18px;
+  color: var(--text);
+}
+.role p {
+  font-size: 18px; line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.role p:last-child { margin-bottom: 0; }
+.role p strong { color: var(--text); font-weight: 600; }
+.role-stack {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-top: 20px; padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 10px 18px;
+}
+.role-stack span { color: var(--text-muted); }
+
+/* CTA */
+.cta-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 100px 32px 160px;
+  text-align: center;
+  position: relative;
+}
+.cta-divider {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin-bottom: 72px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.3em;
+  color: var(--text-faint);
+}
+.cta-divider::before, .cta-divider::after {
+  content: ''; height: 1px; width: 60px;
+  background: var(--border);
+}
+.cta-title {
+  font-family: 'Newsreader', serif;
+  font-size: clamp(30px, 4.5vw, 48px);
+  font-weight: 500; line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 28px;
+  max-width: 680px;
+  margin-left: auto; margin-right: auto;
+}
+.cta-title em { font-style: italic; color: var(--accent); }
+.cta-subtitle {
+  font-size: 19px; line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 540px;
+  margin: 0 auto 56px;
+}
+.cta-button {
+  display: inline-flex; align-items: center; gap: 16px;
+  padding: 20px 32px;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 500;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  text-decoration: none; cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cta-button:hover { background: var(--accent); color: var(--bg); }
+.cta-button-arrow {
+  width: 16px; height: 1px;
+  background: currentColor;
+  position: relative;
+  transition: width 0.3s;
+}
+.cta-button-arrow::after {
+  content: ''; position: absolute;
+  right: 0; top: -3px;
+  width: 7px; height: 7px;
+  border-right: 1px solid currentColor;
+  border-top: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.cta-button:hover .cta-button-arrow { width: 24px; }
+.cta-note {
+  margin-top: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.1em;
+  color: var(--text-faint);
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.15em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .hero { padding: 100px 24px 60px; }
+  .top-bar { padding: 16px 20px; }
+  .content-wrap { padding: 0 24px 80px; }
+  .cta-section { padding: 80px 24px 120px; }
+  body { font-size: 18px; }
+  .section p { font-size: 18px; }
+  .role { padding: 28px 24px; }
+  .role p { font-size: 17px; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-meta { animation: fadeUp 0.8s ease 0.1s both; }
+.hero-title { animation: fadeUp 0.8s ease 0.3s both; }
+.hero-subtitle { animation: fadeUp 0.8s ease 0.5s both; }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <a href="#" class="logo">
+    <span class="logo-mark"></span>
+    Noosphere
+  </a>
+  <div class="top-right">
+    <div class="lang-switch">
+    <a href="contributors-v01-bronze-1.html"><button>RU</button></a>
+    <span class="lang-divider">/</span>
+    <a href="contributors-v01-bronze-en.html"><button class="active">EN</button></a>
+  </div>
+    <nav class="nav-menu"><a href="greypaper-en.html">Grey Paper</a><a href="contributors-v01-bronze-en.html" class="active">People</a><a href="dialogue-en.html">Dialogue</a><a href="license.html">License</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="corner-bracket tl"></div>
+  <div class="corner-bracket tr"></div>
+
+  <div class="hero-meta">
+    <div class="hero-meta-item">Stage 0 → 1</div>
+    <div class="hero-meta-item">2026</div>
+  </div>
+
+  <h1 class="hero-title">
+    We need <em>people.</em>
+  </h1>
+
+  <p class="hero-subtitle">
+    Noosphere is built for people and by them. Anyone can contribute.
+  </p>
+</section>
+
+<div class="content-wrap">
+
+  <!-- Роли -->
+  <section class="section">
+    <div class="section-number">Who we need</div>
+
+    <div class="roles">
+
+      <div class="role primary">
+        <div class="role-tag">
+          Technical co-founder
+          <span class="priority">· priority</span>
+        </div>
+        <div class="role-title">Solana / Rust / ZKP</div>
+        <p>Experience with Solana and Rust. Understanding of ZKP (Groth16, PLONK). Distributed systems. Experience with consensus mechanisms is a plus.</p>
+        <p>Ready to build the protocol from scratch and take it from a layer on Solana to its own network.</p>
+      </div>
+
+      <div class="role">
+        <div class="role-tag">Advisors</div>
+        <div class="role-title">Narrow expertise</div>
+        <p>Cryptography, mechanism design, tokenomics, hardware security. Pointed input on specific decisions, not a full-time commitment.</p>
+      </div>
+
+      <div class="role">
+        <div class="role-tag">Everyone else</div>
+        <div class="role-title">A fresh view and criticism</div>
+        <p>If you've read the manifesto and have something to offer the project — an idea, a connection, constructive criticism, a new angle — write. That's a contribution too.</p>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<section class="cta-section">
+  <div class="cta-divider">
+    <span>Get in touch</span>
+  </div>
+
+  <h2 class="cta-title">
+    Telegram <br>
+    or <em>email.</em>
+  </h2>
+
+  <p class="cta-subtitle">
+    Tell us who you are and what you can offer.
+  </p>
+
+  <a href="https://t.me/noosphere1" class="cta-button">
+    <span>Telegram</span>
+    <span class="cta-button-arrow"></span>
+  </a>
+
+  <div class="cta-note">contact@noosphere.live</div>
+</section>
+
+<footer class="footer">
+  <div>NOOSPHERE / 2026</div>
+</footer>
+
+<script src="/track.js"></script>
+</body>
+</html>

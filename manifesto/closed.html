@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Манифест временно закрыт — Noosphere</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Saira:wght@400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #03050a;
+  --text: #e8e2d6;
+  --text-muted: #8a93a0;
+  --accent: #d8af6e;
+  --border: #1c232c;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(20,32,58,0.55), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(40,28,12,0.35), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-size: 19px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 560px; text-align: center; }
+.logo { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 28px; }
+.logo-canvas { width: 72px; height: 72px; display: block; }
+.logo-word { padding-left: 0.3em; font-family: 'Saira', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase; background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1 { font-weight: 500; font-size: 34px; line-height: 1.2; margin-bottom: 16px; }
+p { color: var(--text-muted); margin-bottom: 32px; }
+a {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  padding: 10px 18px;
+  display: inline-block;
+}
+a:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><canvas class="logo-canvas" width="88" height="88" aria-hidden="true"></canvas><span class="logo-word">Noosphere</span></div>
+  <h1 id="t">Манифест временно закрыт</h1>
+  <p id="d">Текст сейчас недоступен. Остальной сайт работает как обычно.</p>
+  <a id="h" href="/ru">На главную</a>
+</main>
+<script>
+if (location.pathname.indexOf('/manifesto/ru') !== 0) {
+  document.documentElement.lang = 'en';
+  document.title = 'Manifesto temporarily unavailable — Noosphere';
+  document.getElementById('t').textContent = 'The manifesto is temporarily unavailable';
+  document.getElementById('d').textContent = 'The text is not available right now. The rest of the site works as usual.';
+  var h = document.getElementById('h'); h.textContent = 'Home'; h.href = '/';
+}
+</script>
+<script src="/brand.js"></script>
+</body>
+</html>

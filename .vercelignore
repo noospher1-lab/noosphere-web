@@ -1,0 +1,17 @@
+# Манифест временно закрыт (30.09.2026): тексты не уходят на прод,
+# /manifesto/ru и /manifesto/en отдают заглушку manifesto/closed.html
+# (rewrite в vercel.json). Чтобы открыть — убрать эти строки и вернуть rewrite.
+/manifesto/ru.html
+/manifesto/_i18n.html
+/manifesto-v06c-bronze-4.html
+/lang/manifesto.ru.js
+
+node_modules
+.vercel
+
+# Заставка (26.10) на прод не идёт — Alex убрал её. Файл оставлен на диске,
+# подключение из index.html/ru.html удалено 28.11.2026.
+/intro.js
+
+# служебное для GitHub
+/CNAME

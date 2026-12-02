@@ -1,0 +1,12 @@
+# Noosphere — https://noosphere.live
+# Читать можно всё: смысл проекта в том, чтобы рассуждение было открыто —
+# и людям, и поисковикам, и внешним ИИ (vault: public-corpus-external-ai).
+
+User-agent: *
+Allow: /
+
+# Служебное: панель и внутренние вызовы в выдаче никому не нужны.
+Disallow: /dashboard
+Disallow: /api/
+
+Sitemap: https://noosphere.live/sitemap.xml

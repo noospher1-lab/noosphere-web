@@ -1,0 +1,39 @@
+# Локальные документы и материалы — не для прода
+*.md
+*.docx
+*.pdf
+
+# Локальный MVP — не публикуем пока
+mvp.html
+mvp-en.html
+
+# Медиа в корне (не должны попадать на прод)
+*.jpg
+*.jpeg
+*.png
+
+# Системное
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node (если появится)
+node_modules/
+.env
+.env.local
+
+# Vercel
+.vercel/
+.vercel
+
+# Картинки сайта — нужны (правила *.jpg выше — про корень)
+!images/**
+
+# Репозиторий публичный: закрытые тексты манифеста и снятая заставка — только
+# на диске (те же файлы, что в .vercelignore)
+/manifesto/ru.html
+/manifesto/_i18n.html
+/manifesto-v06c-bronze-4.html
+/lang/manifesto.ru.js
+/intro.js
