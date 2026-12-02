@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Noosphere — Увидеть, как мы мыслим</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#03050a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=JetBrains+Mono:wght@400;500&family=Saira:wght@400&display=swap" rel="stylesheet">
@@ -48,19 +53,21 @@
     text-transform: uppercase;
   }
 
-  /* ---------- fixed header logo (appears on scroll) ---------- */
+  /* ---------- шапка: одна полоса с первого экрана ----------
+     Слева знак, справа кнопки (.top-nav). Над героем прозрачная, после
+     прокрутки героя — тёмная с размытием (класс .visible). */
   header {
     position: fixed; top: 0; left: 0; right: 0; z-index: 50;
     display: flex; align-items: center; gap: 14px;
-    padding: 14px 22px;
+    min-height: 72px; padding: 14px 22px;
+    background: transparent; border-bottom: 1px solid transparent;
+    transition: background 0.4s ease, border-color 0.4s ease;
+  }
+  header.visible {
     background: rgba(3,5,10,0.92);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-    opacity: 0; transform: translateY(-8px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-    pointer-events: none;
+    border-bottom-color: var(--line);
   }
-  header.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
   #logoCanvas { width: 44px; height: 44px; display: block; }
   /* бренд в шапке: мини-сфера Вернадского + слово в цветах затмения
      (золото в центре, голубой к краям). Клик — наверх. */
@@ -173,6 +180,31 @@
     .hero-sub { grid-column: 2; grid-row: 3; margin: 10px 0 0; font-size: clamp(13px, 1.8vw, 16px); line-height: 1.5; }
     .hero-scroll { display: none; }
   }
+  /* главное действие — под обещанием, в зоне большого пальца */
+  .hero-cta { margin: 30px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative; z-index: 1; }
+  .cta-main {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 52px; min-width: 260px; padding: 0 32px;
+    font-family: 'JetBrains Mono', monospace; font-weight: 500;
+    font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none;
+    color: var(--bg); background: var(--bronze); border: 1px solid var(--bronze); border-radius: 3px;
+    box-shadow: 0 0 34px rgba(216,175,110,0.22);
+    transition: background 0.25s, color 0.25s;
+  }
+  .cta-main:hover, .cta-main:focus-visible { background: transparent; color: var(--bronze); outline: none; }
+  .cta-alt { margin: 0; font-size: 16px; color: var(--ivory-dim); }
+  .cta-alt a { color: var(--ivory); text-decoration: none; border-bottom: 1px solid rgba(232,226,214,0.35); }
+  .cta-alt a:hover { border-bottom-color: var(--bronze); color: var(--bronze); }
+  .hero-line, .hero-sub { position: relative; z-index: 1; }
+  @media (max-width: 620px) {
+    .cta-main { width: 100%; max-width: 360px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero-cta { grid-column: 2; grid-row: 4; align-items: flex-start; margin-top: 16px; gap: 10px; }
+    .cta-main { min-height: 44px; min-width: 0; }
+    .cta-alt { font-size: 14px; }
+  }
+  .hero-scroll { display: none !important; }
   .hero-scroll {
     position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
     font-family: 'JetBrains Mono', monospace; font-size: 10px;
@@ -348,11 +380,8 @@
 
   /* mobile: solid header bar (logo + wordmark) */
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
-    header {
-      padding: 10px 16px;
-      background: #03050a;
-      border-bottom: 1px solid var(--line);
-    }
+    header { min-height: 64px; padding: 10px 16px; }
+    header.visible { background: #03050a; }
     .header-word { font-size: 13px; letter-spacing: 0.22em; }
   }
   /* узкий телефон: слово не помещается рядом с кнопками входа — в шапке
@@ -367,6 +396,7 @@
   }
   .side-nav { display: flex; align-items: center; }
   .side-nav-toggle { display: none; }
+  .side-nav-links .menu-only { display: none; }
   .side-nav-links { display: flex; flex-direction: row; gap: 10px; }
   .side-nav a {
     font-family: 'JetBrains Mono', monospace; font-weight: 500;
@@ -398,7 +428,11 @@
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
     .top-nav { top: 16px; right: 16px; gap: 10px; }
     /* две кнопки вместо одной: на узкой шапке им нужны поля потеснее */
-    .enter-link { padding: 7px 9px; font-size: 10px; letter-spacing: 0.1em; }
+    .enter-link { padding: 9px 14px; font-size: 11px; letter-spacing: 0.14em; }
+    /* на телефоне в полосе только «Войти» и меню: регистрация — главная
+       кнопка под заголовком, язык — в меню */
+    .top-nav > .enter-link:not(.ghost), .top-nav > .lang-select-wrap { display: none; }
+    .side-nav-links .menu-only { display: block; }
     .lang-select { width: calc(2ch + 30px); font-size: 10px; padding: 6px 20px 6px 8px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
     .side-nav { position: relative; }
     .side-nav-toggle {
@@ -445,6 +479,8 @@
     <button class="side-nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="side-nav-links"><span></span><span></span><span></span></button>
   <div class="side-nav-links" id="side-nav-links">
     <a href="/greypaper/ru">Greypaper</a>
+    <a class="menu-only" href="https://graph.noosphere.live/?register=1">Регистрация</a>
+    <a class="menu-only" href="/" lang="en">English</a>
   </div>
   </nav>
 </div>
@@ -456,6 +492,10 @@
   </div>
   <h1 class="hero-line">Законы пишут единицы. <span style="display:inline-block">Живут по&nbsp;ним <em>все.</em></span></h1>
   <p class="hero-sub">Noosphere — карта мнений и позиций, где общество сообща разбирается в&nbsp;каждой проблеме целиком. И&nbsp;ищет решение каждой из&nbsp;них.</p>
+  <div class="hero-cta">
+    <a class="cta-main" href="https://graph.noosphere.live/?register=1">Регистрация</a>
+    <p class="cta-alt">Уже есть аккаунт? <a href="https://graph.noosphere.live/?login=1">Войти</a></p>
+  </div>
   <div class="hero-scroll">Листайте</div>
 </div>
 
@@ -806,13 +846,13 @@
         ctx.fillRect(px - .4, py - .4, .8, .8);
       }
       raf = null;
-      const hdr = document.getElementById('siteHeader');
-      if (!reduceMotion && (!hdr || hdr.classList.contains('visible'))) raf = requestAnimationFrame(frame);
+      if (!reduceMotion && !document.hidden) raf = requestAnimationFrame(frame);
     }
     return { start() { if (!raf) raf = requestAnimationFrame(frame); } };
   }
   const logo = createMiniLogo(logoCanvas);
   logo.start();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) logo.start(); });
 
   // language switcher (single <select>, like /license)
   (function () {
