@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#03050a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=JetBrains+Mono:wght@400;500&family=Saira:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=JetBrains+Mono:wght@400;500&family=Saira:wght@400&family=Exo+2:wght@400&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:        #03050a;
@@ -180,28 +180,32 @@
     .hero-sub { grid-column: 2; grid-row: 3; margin: 10px 0 0; font-size: clamp(13px, 1.8vw, 16px); line-height: 1.5; }
     .hero-scroll { display: none; }
   }
-  /* главное действие — под обещанием, в зоне большого пальца */
-  .hero-cta { margin: 30px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative; z-index: 1; }
-  .cta-main {
+  /* Кнопка — то же затмение, что и знак: тёмная внутри, ободок голубой →
+     золотой → голубой, слабая корона вокруг. Один вид на всю страницу. */
+  .btn {
     display: inline-flex; align-items: center; justify-content: center;
-    min-height: 52px; min-width: 260px; padding: 0 32px;
-    font-family: 'JetBrains Mono', monospace; font-weight: 500;
-    font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none;
-    color: var(--bg); background: var(--bronze); border: 1px solid var(--bronze); border-radius: 3px;
-    box-shadow: 0 0 34px rgba(216,175,110,0.22);
-    transition: background 0.25s, color 0.25s;
+    min-height: 54px; padding: 0 44px; border-radius: 999px;
+    border: 1.5px solid transparent;
+    background: linear-gradient(#0a1020, #0a1020) padding-box,
+      linear-gradient(90deg, #78acff 0%, #b7c5d4 24%, #f6deaa 50%, #b7c5d4 76%, #78acff 100%) border-box;
+    font-family: 'Saira', 'Exo 2', sans-serif; font-weight: 400; font-size: 18px; letter-spacing: 0.06em;
+    color: #f6ead0; text-decoration: none; white-space: nowrap;
+    box-shadow: 0 0 30px rgba(246,214,160,0.24);
+    transition: box-shadow 0.3s, color 0.3s;
   }
-  .cta-main:hover, .cta-main:focus-visible { background: transparent; color: var(--bronze); outline: none; }
+  .btn:hover { color: #fff; box-shadow: 0 0 46px rgba(246,214,160,0.46); }
+  .btn:focus-visible, .nav-link:focus-visible, .lang-select:focus-visible { outline: 2px solid #78acff; outline-offset: 4px; }
+  .btn.small { min-height: 40px; padding: 0 22px; font-size: 15px; letter-spacing: 0.04em; box-shadow: none; }
+  .btn.small:hover { box-shadow: 0 0 22px rgba(246,214,160,0.34); }
+  .hero-cta { margin: 32px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative; z-index: 1; }
+  .hero-cta .btn { min-width: 260px; }
   .cta-alt { margin: 0; font-size: 16px; color: var(--ivory-dim); }
   .cta-alt a { color: var(--ivory); text-decoration: none; border-bottom: 1px solid rgba(232,226,214,0.35); }
-  .cta-alt a:hover { border-bottom-color: var(--bronze); color: var(--bronze); }
+  .cta-alt a:hover { border-bottom-color: #f6deaa; color: #f6deaa; }
   .hero-line, .hero-sub { position: relative; z-index: 1; }
-  @media (max-width: 620px) {
-    .cta-main { width: 100%; max-width: 360px; }
-  }
   @media (orientation: landscape) and (max-height: 500px) {
     .hero-cta { grid-column: 2; grid-row: 4; align-items: flex-start; margin-top: 16px; gap: 10px; }
-    .cta-main { min-height: 44px; min-width: 0; }
+    .hero-cta .btn { min-height: 46px; min-width: 0; padding: 0 34px; }
     .cta-alt { font-size: 14px; }
   }
   .hero-scroll { display: none !important; }
@@ -323,19 +327,7 @@
     color: var(--ivory-dim);
   }
 
-  /* The one real call to action on the page. Built from the same parts as
-     .link-types (mono, uppercase, 2px radius) so it reads as part of the set
-     rather than a button dropped in from another design. */
-  .cta {
-    display: inline-block; margin: 26px 0 10px; padding: 13px 26px;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
-    letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
-    color: var(--bronze); border: 1px solid rgba(216,175,110,0.45);
-    border-radius: 2px; transition: background 160ms ease, color 160ms ease;
-  }
-  .cta:hover, .cta:focus-visible {
-    background: var(--bronze); color: var(--bg); outline: none;
-  }
+  section .btn { margin: 26px 0 10px; }
   main p a { color: var(--bronze); text-decoration: none; border-bottom: 1px solid rgba(216,175,110,0.4); }
   main p a:hover { border-bottom-color: var(--bronze); }
   .cta-note {
@@ -367,19 +359,6 @@
     .hero-scroll { animation: none; }
   }
 
-  /* language switcher (single <select>, like /license) */
-  .lang-select-wrap { position: relative; }
-  .lang-select {
-    appearance: none; -webkit-appearance: none;
-    background: rgba(7,11,20,0.9); border: 1px solid var(--line); color: var(--ivory-dim);
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em;
-    padding: 7px 26px 7px 11px; border-radius: 3px; cursor: pointer; outline: none;
-    transition: color 0.2s, border-color 0.2s;
-  }
-  .lang-select:hover, .lang-select:focus { color: var(--ivory); border-color: var(--bronze); }
-  .lang-select-wrap::after { content: '\25BE'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--bronze); font-size: 9px; pointer-events: none; }
-  .lang-select option { background: #070b14; color: var(--ivory); }
-
   /* mobile: solid header bar (logo + wordmark) */
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
     header { min-height: 64px; padding: 10px 16px; }
@@ -391,74 +370,50 @@
   @media (max-width: 520px) {
     .header-word { display: none; }
   }
-  /* ---------- top-right nav row: Manifesto / Greypaper + language ---------- */
+  /* ---------- шапка: привычный порядок (закон Джейкоба) ----------
+     Слева за логотипом — разделы; справа язык, вход и крайней — регистрация.
+     Рамка только у регистрации. На телефоне: вход и крайним — меню. */
   .top-nav {
-    position: fixed; top: 20px; right: 22px; z-index: 120;
-    display: flex; align-items: center; gap: 14px;
+    position: fixed; top: 0; left: 236px; right: 22px; height: 72px; z-index: 120;
+    display: flex; align-items: center; gap: 26px; pointer-events: none;
   }
-  .side-nav { display: flex; align-items: center; }
-  .side-nav-toggle { display: none; }
-  .side-nav-links .menu-only { display: none; }
-  .side-nav-links { display: flex; flex-direction: row; gap: 10px; }
-  .side-nav a {
-    font-family: 'JetBrains Mono', monospace; font-weight: 500;
-    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--ivory-dim); text-decoration: none; text-align: center;
-    padding: 9px 14px; border: 1px solid var(--line); border-radius: 3px;
-    background: rgba(7,11,20,0.72);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    transition: color 0.25s, border-color 0.25s, background 0.25s;
+  .top-nav > * { pointer-events: auto; }
+  .side-nav { margin-right: auto; }
+  .side-nav-toggle, .side-nav-links .menu-only { display: none; }
+  .nav-link, .lang-select {
+    font-family: 'Saira', 'Exo 2', sans-serif; font-size: 15px; letter-spacing: 0.04em;
+    color: #b7c5d4; text-decoration: none; white-space: nowrap; transition: color 0.25s;
   }
-  .side-nav a:hover { color: var(--ivory); border-color: var(--bronze); background: rgba(7,11,20,0.9); }
-  /* Вход на саму платформу. Бронзовый контур, а не заливка: это единственное
-     действие в шапке, ведущее наружу лендинга, и оно должно читаться первым —
-     но кричать в этом оформлении нечему. */
-  .enter-link {
-    font-family: 'JetBrains Mono', monospace; font-weight: 500;
-    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--bg); text-decoration: none; white-space: nowrap;
-    padding: 9px 14px; border: 1px solid var(--bronze); border-radius: 3px;
-    background: var(--bronze);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    transition: color 0.25s, border-color 0.25s, background 0.25s;
-  }
-  .enter-link:hover { background: transparent; color: var(--bronze); }
-/* Вход — для тех, у кого аккаунт уже есть: контур вместо заливки, чтобы
-   главным действием шапки осталась регистрация. */
-.enter-link.ghost { background: transparent; color: var(--bronze); }
-.enter-link.ghost:hover { background: var(--bronze); color: var(--bg); }
+  .nav-link { padding: 10px 0; }
+  .nav-link:hover, .lang-select:hover { color: #f6deaa; }
+  .nav-link.login { color: var(--ivory); }
+  .lang-select-wrap { position: relative; }
+  .lang-select { appearance: none; -webkit-appearance: none; background: none; border: 0; padding: 10px 18px 10px 0; cursor: pointer; }
+  .lang-select-wrap::after { content: '\25BE'; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); color: #b7c5d4; font-size: 11px; pointer-events: none; }
+  .lang-select option { background: #070b14; color: var(--ivory); }
+
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
-    .top-nav { top: 16px; right: 16px; gap: 10px; }
-    /* две кнопки вместо одной: на узкой шапке им нужны поля потеснее */
-    .enter-link { padding: 9px 14px; font-size: 11px; letter-spacing: 0.14em; }
-    /* на телефоне в полосе только «Войти» и меню: регистрация — главная
-       кнопка под заголовком, язык — в меню */
-    .top-nav > .enter-link:not(.ghost), .top-nav > .lang-select-wrap { display: none; }
-    .side-nav-links .menu-only { display: block; }
-    .lang-select { width: calc(2ch + 30px); font-size: 10px; padding: 6px 20px 6px 8px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
-    .side-nav { position: relative; }
+    .top-nav { left: auto; right: 8px; height: 64px; gap: 4px; }
+    .top-nav > .btn, .top-nav > .lang-select-wrap { display: none; }
+    .nav-link.login { padding: 12px; font-size: 16px; }
+    .side-nav { position: relative; order: 2; margin: 0; }
     .side-nav-toggle {
-      display: flex; flex-direction: column; justify-content: center; gap: 5px;
-      width: 42px; height: 42px; padding: 0 11px; cursor: pointer;
-      border: 1px solid var(--line); border-radius: 3px;
-      background: rgba(7,11,20,0.78);
-      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-      transition: border-color 0.25s, background 0.25s;
+      display: flex; flex-direction: column; justify-content: center; gap: 6px;
+      width: 44px; height: 44px; padding: 0 11px; cursor: pointer; border: 0; background: none;
     }
-    .side-nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--ivory-dim); transition: transform 0.28s ease, opacity 0.2s ease; }
-    .side-nav-toggle:hover { border-color: var(--bronze); }
+    .side-nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--ivory); transition: transform 0.28s ease, opacity 0.2s ease; }
     .side-nav-links {
-      display: none; position: absolute; top: calc(100% + 10px); right: 0;
-      flex-direction: column; gap: 0; min-width: 180px;
-      background: rgba(3,5,10,0.97); border: 1px solid var(--line); border-radius: 4px;
-      padding: 6px 0; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      display: none; position: absolute; top: calc(100% + 6px); right: 6px;
+      flex-direction: column; min-width: 210px; padding: 8px 0;
+      background: rgba(6,10,20,0.98); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
     }
     .side-nav.open .side-nav-links { display: flex; }
-    .side-nav a { border: none; border-radius: 0; background: none; text-align: left; font-size: 10px; letter-spacing: 0.14em; padding: 11px 18px; }
-    .side-nav a:hover { background: rgba(7,11,20,0.6); border-color: transparent; }
-    .side-nav.open .side-nav-toggle span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .side-nav-links .menu-only { display: block; }
+    .side-nav-links .nav-link { font-size: 16px; padding: 12px 20px; color: var(--ivory); }
+    .side-nav.open .side-nav-toggle span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
     .side-nav.open .side-nav-toggle span:nth-child(2) { opacity: 0; }
-    .side-nav.open .side-nav-toggle span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .side-nav.open .side-nav-toggle span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
   }
 </style>
 </head>
@@ -472,19 +427,19 @@
 </header>
 
 <div class="top-nav">
-  <a class="enter-link ghost" href="https://graph.noosphere.live/?login=1">Войти</a>
-  <a class="enter-link" href="https://graph.noosphere.live/?register=1">Регистрация</a>
+  <nav class="side-nav" aria-label="Sections">
+    <button class="side-nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="side-nav-links"><span></span><span></span><span></span></button>
+    <div class="side-nav-links" id="side-nav-links">
+      <a class="nav-link menu-only" href="https://graph.noosphere.live/?register=1">Регистрация</a>
+      <a class="nav-link" href="/greypaper/ru">Greypaper</a>
+      <a class="nav-link menu-only" href="/" lang="en">English</a>
+    </div>
+  </nav>
   <div class="lang-select-wrap">
     <select class="lang-select" id="lang-select" aria-label="Language / Язык"></select>
   </div>
-  <nav class="side-nav" aria-label="Sections">
-    <button class="side-nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="side-nav-links"><span></span><span></span><span></span></button>
-  <div class="side-nav-links" id="side-nav-links">
-    <a href="/greypaper/ru">Greypaper</a>
-    <a class="menu-only" href="https://graph.noosphere.live/?register=1">Регистрация</a>
-    <a class="menu-only" href="/" lang="en">English</a>
-  </div>
-  </nav>
+  <a class="nav-link login" href="https://graph.noosphere.live/?login=1">Войти</a>
+  <a class="btn small" href="https://graph.noosphere.live/?register=1">Регистрация</a>
 </div>
 
 <div class="hero">
@@ -495,7 +450,7 @@
   <h1 class="hero-line">Законы пишут единицы. <span style="display:inline-block">Живут по&nbsp;ним <em>все.</em></span></h1>
   <p class="hero-sub">Noosphere — карта мнений и позиций, где общество сообща разбирается в&nbsp;каждой проблеме целиком. И&nbsp;ищет решение каждой из&nbsp;них.</p>
   <div class="hero-cta">
-    <a class="cta-main" href="https://graph.noosphere.live/?register=1">Регистрация</a>
+    <a class="btn" href="https://graph.noosphere.live/?register=1">Регистрация</a>
     <p class="cta-alt">Уже есть аккаунт? <a href="https://graph.noosphere.live/?login=1">Войти</a></p>
   </div>
   <div class="hero-scroll">Листайте</div>
@@ -535,7 +490,7 @@
 
     <p class="lead">Это не концепция и не обещание. Граф уже работает — не макет и не видео, а то, что описано в greypaper, вживую.</p>
 
-    <a class="cta" href="https://graph.noosphere.live">Заглянуть внутрь →</a>
+    <a class="btn" href="https://graph.noosphere.live">Заглянуть внутрь →</a>
   </section>
 
   <!-- ============ MANIFESTO ============ -->
@@ -864,7 +819,7 @@
     if (sel) {
       LANGS.forEach(function (L) {
         const o = document.createElement('option');
-        o.value = L[2]; o.textContent = L[0].toUpperCase() + ' — ' + L[1];
+        o.value = L[2]; o.textContent = L[0].toUpperCase();
         if (L[0] === OWN_LANG) o.selected = true;
         sel.appendChild(o);
       });
