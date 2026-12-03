@@ -54,8 +54,9 @@
   }
 
   /* ---------- шапка: одна полоса с первого экрана ----------
-     Слева знак, справа кнопки (.top-nav). Над героем прозрачная, после
-     прокрутки героя — тёмная с размытием (класс .visible). */
+     Слева знак, справа кнопки (.top-nav). Вверху страницы прозрачная, с
+     начала прокрутки — полупрозрачное стекло (класс .visible): текст под ней
+     размыт и не спорит с кнопками, но полоса не выглядит сплошной. */
   header {
     position: fixed; top: 0; left: 0; right: 0; z-index: 50;
     display: flex; align-items: center; gap: 14px;
@@ -64,9 +65,8 @@
     transition: background 0.4s ease, border-color 0.4s ease;
   }
   header.visible {
-    background: rgba(3,5,10,0.92);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    border-bottom-color: var(--line);
+    background: rgba(3,5,10,0.5);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   }
   #logoCanvas { width: 44px; height: 44px; display: block; }
   /* бренд в шапке: мини-сфера Вернадского + слово в цветах затмения
@@ -359,10 +359,8 @@
     .hero-scroll { animation: none; }
   }
 
-  /* mobile: solid header bar (logo + wordmark) */
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
     header { min-height: 64px; padding: 10px 16px; }
-    header.visible { background: #03050a; }
     .header-word { font-size: 13px; letter-spacing: 0.22em; }
   }
   /* узкий телефон: слово не помещается рядом с кнопками входа — в шапке
@@ -828,16 +826,16 @@
     try { localStorage.setItem('_lang', OWN_LANG); } catch (e) {}
   })();
 
-  // reveal header after hero scrolled past
+  // стекло под шапкой — как только страницу сдвинули
   const header = document.getElementById('siteHeader');
   const heroEl = document.querySelector('.hero');
+  const glass = () => header.classList.toggle('visible', window.scrollY > 8);
+  window.addEventListener('scroll', glass, { passive: true });
+  glass();
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
-      header.classList.toggle('visible', !entries[0].isIntersecting);
       if (!entries[0].isIntersecting) logo.start();
     }, { threshold: 0.15 }).observe(heroEl);
-  } else {
-    header.classList.add('visible');
   }
 })();
 </script>

@@ -1,7 +1,7 @@
 /* Шапка и кнопки внутренних страниц — те же, что на главной (index.html):
    разделы за логотипом, справа язык, вход и крайней регистрация.
    Подключается последним и перекрывает стили страниц. */
-header.top-bar { padding: 0 22px; height: 72px; }
+header.top-bar { padding: 0 22px; height: 72px; border-bottom: 0; background: rgba(3,5,10,.5); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 header.top-bar .top-right { flex: 1; flex-direction: row; align-items: center; gap: 26px; margin-left: 36px; position: static; }
 header.top-bar .nav-menu { display: flex; flex-direction: row; gap: 24px; margin: 0 auto 0 0; padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; position: static; }
 header.top-bar .nav-menu a, header.top-bar .enter-link.ghost, header.top-bar .lang-select {
