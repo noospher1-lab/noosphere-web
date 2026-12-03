@@ -56,3 +56,8 @@ header.top-bar :focus-visible, a.cta-button:focus-visible { outline: 2px solid #
   header.top-bar .nav-menu a.menu-only { display: block; }
 }
 @media (max-width: 520px) { header.top-bar .logo-word { display: none; } }
+
+/* ссылка в тексте — одна на весь сайт (та же в index.html и ru.html) */
+.cta-note a, a.cc-link, main p a:not(.cta-button) { color: #d8af6e; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(216,175,110,0.45); border: 0; transition: color .25s, text-decoration-color .25s; }
+.cta-note a:hover, a.cc-link:hover, main p a:not(.cta-button):hover { color: #f6deaa; text-decoration-color: currentColor; }
+.cta-note a { font-size: 13px; display: inline-block; padding: 10px 0; }
