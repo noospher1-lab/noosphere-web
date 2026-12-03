@@ -57,7 +57,11 @@ header.top-bar :focus-visible, a.cta-button:focus-visible { outline: 2px solid #
 }
 @media (max-width: 520px) { header.top-bar .logo-word { display: none; } }
 
-/* ссылка в тексте — одна на весь сайт (та же в index.html и ru.html) */
-.cta-note a, a.cc-link, main p a:not(.cta-button) { color: #d8af6e; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(216,175,110,0.45); border: 0; transition: color .25s, text-decoration-color .25s; }
-.cta-note a:hover, a.cc-link:hover, main p a:not(.cta-button):hover { color: #f6deaa; text-decoration-color: currentColor; }
-.cta-note a { font-size: 13px; display: inline-block; padding: 10px 0; }
+/* ссылка — тонкий ободок «затмения» снизу, как у кнопок (та же в index.html и ru.html) */
+.cta-note a, a.cc-link, main p a:not(.cta-button) { color: #f0dcb2; text-decoration: none; border: 0; padding-bottom: 3px;
+  background: linear-gradient(90deg, #78acff 0%, #b7c5d4 24%, #f6deaa 50%, #b7c5d4 76%, #78acff 100%) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: color .25s, background-size .25s, text-shadow .25s; }
+.cta-note a:hover, a.cc-link:hover, main p a:not(.cta-button):hover { color: #fff6e0; background-size: 100% 2px; text-shadow: 0 0 18px rgba(246,214,160,.45); }
+.cta-note a:focus-visible, a.cc-link:focus-visible, main p a:not(.cta-button):focus-visible { outline: 2px solid #78acff; outline-offset: 4px; border-radius: 2px; }
+.cta-note a, a.cc-link { font-family: 'Saira', 'Exo 2', sans-serif; font-weight: 400; letter-spacing: .04em; text-transform: none; }
+.cta-note a, a.cc-link { display: inline-block; font-size: 15px; padding: 10px 0 4px; }

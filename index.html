@@ -326,9 +326,13 @@
   }
 
   section .btn { margin: 26px 0 10px; }
-  /* ссылка в тексте — одна на весь сайт (та же в nav.css) */
-  .cta-alt a, main p a, footer a { color: #d8af6e; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(216,175,110,0.45); border: 0; transition: color .25s, text-decoration-color .25s; }
-  .cta-alt a:hover, main p a:hover, footer a:hover { color: #f6deaa; text-decoration-color: currentColor; }
+  /* ссылка — тонкий ободок «затмения» снизу, как у кнопок (та же в nav.css) */
+  .cta-alt a, main p a, footer a { color: #f0dcb2; text-decoration: none; border: 0; padding-bottom: 3px;
+    background: linear-gradient(90deg, #78acff 0%, #b7c5d4 24%, #f6deaa 50%, #b7c5d4 76%, #78acff 100%) 0 100% / 100% 1px no-repeat;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: color .25s, background-size .25s, text-shadow .25s; }
+  .cta-alt a:hover, main p a:hover, footer a:hover { color: #fff6e0; background-size: 100% 2px; text-shadow: 0 0 18px rgba(246,214,160,.45); }
+  .cta-alt a:focus-visible, main p a:focus-visible, footer a:focus-visible { outline: 2px solid #78acff; outline-offset: 4px; border-radius: 2px; }
+  .cta-alt a, main p a.go, .cta-note a, footer a { font-family: 'Saira', 'Exo 2', sans-serif; font-weight: 400; letter-spacing: .04em; text-transform: none; }
   .cta-note {
     margin-top: 14px; font-family: 'JetBrains Mono', monospace;
     font-size: 12px; letter-spacing: 0.06em; color: var(--ivory-dim);
@@ -524,7 +528,7 @@
       <span>Context</span><span>Architectural principles</span><span>Technical components</span><span>Roadmap</span><span>Open questions</span><span>Long-term vision</span><span>Glossary</span>
     </div>
 
-    <p><a href="/greypaper/en">Read the greypaper &rarr;</a></p>
+    <p><a class="go" href="/greypaper/en">Read the greypaper &rarr;</a></p>
   </section>
 
   <!-- ============ PROTOTYPE ============ -->
