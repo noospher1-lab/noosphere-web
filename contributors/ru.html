@@ -7,7 +7,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Saira:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Saira:wght@400&family=Exo+2:wght@400&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -377,6 +377,10 @@ body {
 }
 @media (max-width: 520px), (min-width: 601px) and (max-width: 1140px) { .logo-word { display: none; } } /* рядом с полным меню слово не помещается */
 </style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/nav.css">
 </head>
 <body>
 
@@ -384,10 +388,12 @@ body {
   <a href="/" class="logo" aria-label="Noosphere">
     <canvas class="logo-canvas" width="88" height="88" aria-hidden="true"></canvas><span class="logo-word">Noosphere</span></a>
   <div class="top-right">
+    <a class="enter-link ghost" href="https://graph.noosphere.live/?login=1">Войти</a>
+    <a class="enter-link" href="https://graph.noosphere.live/?register=1">Регистрация</a>
     <div class="lang-select-wrap">
       <select class="lang-select" id="lang-select" aria-label="Language"></select>
     </div>
-    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a href="/ru">Главная</a><a href="/greypaper/ru">Grey Paper</a><a href="/contributors/ru" class="active">Люди</a><a href="/dialogue/ru">Диалог</a><a href="/license">Лицензия</a></nav>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a class="menu-only" href="https://graph.noosphere.live/?register=1">Регистрация</a><a href="/ru">Главная</a><a href="/greypaper/ru">Grey Paper</a><a href="/contributors/ru" class="active">Люди</a><a href="/dialogue/ru">Диалог</a><a href="/license">Лицензия</a></nav>
   </div>
 </header>
 
@@ -476,7 +482,7 @@ body {
   if (sel) {
     LANGS.forEach(function (L) {
       const o = document.createElement('option');
-      o.value = '/contributors/' + L[0]; o.textContent = L[0].toUpperCase() + ' \u2014 ' + L[1];
+      o.value = '/contributors/' + L[0]; o.textContent = L[0].toUpperCase();
       if (L[0] === CUR) o.selected = true;
       sel.appendChild(o);
     });

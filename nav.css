@@ -1,0 +1,58 @@
+/* Шапка и кнопки внутренних страниц — те же, что на главной (index.html):
+   разделы за логотипом, справа язык, вход и крайней регистрация.
+   Подключается последним и перекрывает стили страниц. */
+header.top-bar { padding: 0 22px; height: 72px; }
+header.top-bar .top-right { flex: 1; flex-direction: row; align-items: center; gap: 26px; margin-left: 36px; position: static; }
+header.top-bar .nav-menu { display: flex; flex-direction: row; gap: 24px; margin: 0 auto 0 0; padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; position: static; }
+header.top-bar .nav-menu a, header.top-bar .enter-link.ghost, header.top-bar .lang-select {
+  font-family: 'Saira', 'Exo 2', sans-serif; font-size: 15px; letter-spacing: .04em; text-transform: none;
+  color: #b7c5d4; background: none; border: 0; border-radius: 0; padding: 10px 0; opacity: 1;
+  -webkit-backdrop-filter: none; backdrop-filter: none; white-space: nowrap; transition: color .25s;
+}
+header.top-bar .nav-menu a:hover, header.top-bar .nav-menu a.active,
+header.top-bar .enter-link.ghost:hover, header.top-bar .lang-select:hover { color: #f6deaa; background: none; border: 0; }
+header.top-bar .enter-link.ghost { display: inline; color: #e8e2d6; }
+header.top-bar .nav-menu a.menu-only { display: none; }
+header.top-bar .lang-select-wrap { position: relative; display: block; }
+header.top-bar .lang-select { width: auto; padding-right: 18px; cursor: pointer; }
+header.top-bar .lang-select-wrap::after { right: 2px; color: #b7c5d4; font-size: 11px; }
+header.top-bar .lang-select-wrap { order: 1; }
+header.top-bar .enter-link.ghost { order: 2; }
+header.top-bar .enter-link:not(.ghost) { order: 3; }
+header.top-bar .nav-toggle { display: none; order: 4; }
+
+header.top-bar .enter-link:not(.ghost), a.cta-button {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: linear-gradient(#0a1020, #0a1020) padding-box,
+    linear-gradient(90deg, #78acff 0%, #b7c5d4 24%, #f6deaa 50%, #b7c5d4 76%, #78acff 100%) border-box;
+  font-family: 'Saira', 'Exo 2', sans-serif; font-weight: 400; text-transform: none;
+  color: #f6ead0; text-decoration: none; white-space: nowrap; transition: box-shadow .3s, color .3s;
+}
+header.top-bar .enter-link:not(.ghost) { min-height: 40px; padding: 0 22px; font-size: 15px; letter-spacing: .04em; }
+a.cta-button { min-height: 54px; min-width: 260px; padding: 0 44px; font-size: 18px; letter-spacing: .06em; box-shadow: 0 0 30px rgba(246,214,160,.24); }
+header.top-bar .enter-link:not(.ghost):hover { color: #fff; box-shadow: 0 0 22px rgba(246,214,160,.34); }
+a.cta-button:hover { color: #fff; box-shadow: 0 0 46px rgba(246,214,160,.46);
+  background: linear-gradient(#0a1020, #0a1020) padding-box,
+    linear-gradient(90deg, #78acff 0%, #b7c5d4 24%, #f6deaa 50%, #b7c5d4 76%, #78acff 100%) border-box; }
+a.cta-button .cta-button-arrow { display: none; }
+header.top-bar :focus-visible, a.cta-button:focus-visible { outline: 2px solid #78acff; outline-offset: 4px; }
+
+@media (max-width: 1020px) {
+  header.top-bar { height: 64px; padding: 0 8px 0 16px; }
+  header.top-bar .top-right { justify-content: flex-end; gap: 12px; margin-left: 12px; }
+  header.top-bar .enter-link.ghost { padding: 12px 6px; font-size: 16px; }
+  header.top-bar .nav-toggle { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 44px; height: 44px; padding: 0 11px; border: 0; background: none; cursor: pointer; }
+  header.top-bar .nav-toggle span { display: block; height: 1.5px; width: 100%; background: #e8e2d6; transition: transform .28s ease, opacity .2s ease; }
+  header.top-bar .nav-menu { display: none; position: absolute; top: 66px; right: 14px; flex-direction: column; gap: 0; min-width: 210px; padding: 8px 0; margin: 0; background: rgba(6,10,20,.98); border: 1px solid rgba(232,226,214,.14); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+  header.top-bar .top-right.open .nav-menu { display: flex; }
+  header.top-bar .nav-menu a { font-size: 16px; padding: 12px 20px; text-align: left; color: #e8e2d6; }
+  header.top-bar .top-right.open .nav-toggle span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+  header.top-bar .top-right.open .nav-toggle span:nth-child(2) { opacity: 0; }
+  header.top-bar .top-right.open .nav-toggle span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+}
+@media (max-width: 620px) {
+  header.top-bar .enter-link:not(.ghost) { display: none; }
+  header.top-bar .nav-menu a.menu-only { display: block; }
+}
+@media (max-width: 520px) { header.top-bar .logo-word { display: none; } }
