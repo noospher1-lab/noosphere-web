@@ -7,7 +7,7 @@ header.top-bar .nav-menu { display: flex; flex-direction: row; gap: 24px; margin
 header.top-bar .nav-menu a, header.top-bar .enter-link.ghost, header.top-bar .lang-select {
   font-family: 'Saira', 'Exo 2', sans-serif; font-size: 15px; letter-spacing: .04em; text-transform: none;
   color: #b7c5d4; background: none; border: 0; border-radius: 0; padding: 10px 0; opacity: 1;
-  -webkit-backdrop-filter: none; backdrop-filter: none; white-space: nowrap; transition: color .25s;
+  -webkit-backdrop-filter: none; backdrop-filter: none; text-decoration: none; white-space: nowrap; transition: color .25s;
 }
 header.top-bar .nav-menu a:hover, header.top-bar .nav-menu a.active,
 header.top-bar .enter-link.ghost:hover, header.top-bar .lang-select:hover { color: #f6deaa; background: none; border: 0; }

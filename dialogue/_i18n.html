@@ -2161,7 +2161,7 @@ const langSelect = document.getElementById('lang-select');
 Object.entries(LANGS).forEach(([code, name]) => {
   const o = document.createElement('option');
   o.value = code;
-  o.textContent = code.toUpperCase() + ' — ' + name;
+  o.textContent = code.toUpperCase();
   langSelect.appendChild(o);
 });
 langSelect.addEventListener('change', () => pickLang(langSelect.value));
