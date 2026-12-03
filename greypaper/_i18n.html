@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Greypaper — Noosphere</title>
+<title>Greypaper v0.6 — Noosphere</title>
+<meta name="description" content="How Noosphere works: what runs in the graph.noosphere.live prototype, what is designed, and what is still open. Version 0.6, November 2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Saira:wght@400&family=Exo+2:wght@400&display=swap" rel="stylesheet">
@@ -203,6 +204,17 @@ body {
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 @media (max-width: 520px), (min-width: 601px) and (max-width: 1140px) { .logo-word { display: none; } } /* рядом с полным меню слово не помещается */
+.st { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; font-style: normal; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1; padding: 5px 8px 4px; border: 1px solid; border-radius: 2px; vertical-align: middle; white-space: nowrap; position: relative; top: -2px; }
+.subsection-title .st { margin-left: 10px; top: -4px; }
+.st-live { color: #86c9a0; border-color: rgba(134,201,160,0.45); }
+.st-hidden { color: var(--accent); border-color: rgba(216,175,110,0.45); }
+.st-plan { color: var(--text-muted); border-color: #2c3540; }
+.st-rule { color: var(--blue); border-color: rgba(95,168,255,0.45); }
+.block-label .st { top: 0; }
+.gp-example { border-left: 1px solid var(--blue); background: rgba(95,168,255,0.05); padding: 20px 24px; margin: 28px 0 32px; }
+.gp-example p { font-size: 17px !important; line-height: 1.6; margin-bottom: 0; color: var(--text); }
+.gp-example p.gp-example-label { font-family: 'JetBrains Mono', monospace; font-size: 11px !important; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+@media (max-width: 600px) { .gp-example { padding: 16px 16px; } .subsection-title .st { margin-left: 6px; } }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -228,10 +240,10 @@ body {
 <section class="hero">
   <div class="corner-bracket tl"></div>
   <div class="corner-bracket tr"></div>
-  <h1 class="hero-title" id="gp-title">System <em>architecture</em></h1>
-  <p class="hero-subtitle" id="gp-subtitle">The technical components, architectural principles, and open questions of an infrastructure for collective decisions: a typed argumentation graph, PoI-weighted voting, and a pluralistic AI layer.</p>
+  <h1 class="hero-title" id="gp-title">How Noosphere <em>works</em></h1>
+  <p class="hero-subtitle" id="gp-subtitle">What already runs in the prototype, what is only designed so far, and which questions are still open. Greypaper v0.6, November 2026.</p>
   <div class="hero-bottom">
-    <div>NOOSPHERE / GREYPAPER / 2026</div>
+    <div>NOOSPHERE / GREYPAPER v0.6 / NOVEMBER 2026</div>
     <div class="scroll-indicator"><span>SCROLL</span><div class="scroll-line"></div></div>
   </div>
 </section>
@@ -240,585 +252,363 @@ body {
   <aside class="sidebar">
     <div class="sidebar-label" id="gp-sb-label">Contents</div>
     <ul class="sidebar-nav">
-      <li><a href="#section-00" class="active">
-        <span class="sidebar-nav-num">00</span>
-        <span id="gp-nav-00">Context</span>
+      <li><a href="#s1" class="active">
+        <span class="sidebar-nav-num">01</span>
+        <span id="gp-nav-1">The problem</span>
       </a></li>
-      <li><a href="#section-02">
+      <li><a href="#s2">
         <span class="sidebar-nav-num">02</span>
-        <span id="gp-nav-02">Architectural principles</span>
+        <span id="gp-nav-2">Where things stand</span>
       </a></li>
-      <li><a href="#section-03">
+      <li><a href="#s3">
         <span class="sidebar-nav-num">03</span>
-        <span id="gp-nav-03">Technical components</span>
+        <span id="gp-nav-3">Problems and the graph</span>
       </a></li>
-      <li><a href="#section-04">
+      <li><a href="#s4">
         <span class="sidebar-nav-num">04</span>
-        <span id="gp-nav-04">Roadmap</span>
+        <span id="gp-nav-4">Registry and evidence</span>
       </a></li>
-      <li><a href="#section-05">
+      <li><a href="#s5">
         <span class="sidebar-nav-num">05</span>
-        <span id="gp-nav-05">Open questions</span>
+        <span id="gp-nav-5">AI alongside people</span>
       </a></li>
-      <li><a href="#section-06">
+      <li><a href="#s6">
         <span class="sidebar-nav-num">06</span>
-        <span id="gp-nav-06">Long-term vision</span>
+        <span id="gp-nav-6">Voting</span>
       </a></li>
-      <li><a href="#app-A">
+      <li><a href="#s7">
+        <span class="sidebar-nav-num">07</span>
+        <span id="gp-nav-7">Who gets to vote</span>
+      </a></li>
+      <li><a href="#s8">
+        <span class="sidebar-nav-num">08</span>
+        <span id="gp-nav-8">Exit and factions</span>
+      </a></li>
+      <li><a href="#s9">
+        <span class="sidebar-nav-num">09</span>
+        <span id="gp-nav-9">The record</span>
+      </a></li>
+      <li><a href="#s10">
+        <span class="sidebar-nav-num">10</span>
+        <span id="gp-nav-10">Open questions</span>
+      </a></li>
+      <li><a href="#gloss">
         <span class="sidebar-nav-num">A</span>
-        <span id="gp-nav-A">Glossary</span>
+        <span id="gp-nav-G">Glossary</span>
       </a></li>
     </ul>
   </aside>
 
   <main class="content">
 
-    <section class="section" id="section-00">
-      <div id="s00c">
+    <section class="section" id="s1">
+      <div id="s1c">
       <div class="section-header">
-        <h2 class="section-title">Context</h2>
+        <div class="section-number">01</div>
+        <h2 class="section-title">The problem</h2>
       </div>
       <div class="subsection">
-        <p>Noosphere is an infrastructure for collective decisions in which a vote is weighted by the quality of demonstrated argumentation rather than the size of a token stake. Architecturally it combines a blockchain (for the tamper-proof recording of decisions and transactions), a typed argumentation graph (to represent collective thought), and a pluralistic AI infrastructure layer (for assessment, translation, indexing, and work with the graph) — subject to the conditions that every AI decision is contestable through the same mechanism as any other claim in the system, and that the choice of which AI model to work with remains with the participant.</p>
-        <p>This document describes the system's architecture. Its purpose, scope, and the rationale for the approach are set out in a separate document.</p>
-        <p>Three architectural theses that frame the system:</p>
-        <p>First. A capture-resistant network is built not as a registry but as a graph of links between participants with their attached PoI profiles. Seizing the registry leaves an empty shell — the participants move to a fork. The right to fork is a structural defense.</p>
-        <p>Second. Sybil resistance is an emergent property of the intersection of layers, not of any single textual one. A multitude of empty accounts yields a multitude of zeros in the weight formula; but the quality of an argument is confirmed only by the argument itself, not by a unique human behind it. Identification (a unique, uncoerced participant), an economic ceiling on influence with capture devalued through forking, and live expert peer review close what the textual layer alone no longer holds. An attack requires breaching all layers at once — and by cost it again converges on legitimate participation.</p>
-        <p>Third. The AI infrastructure is pluralistic and contestable: no single model determines the final result, every judgment it makes becomes part of the graph and can be contested by the same mechanism as any claim.</p>
+        <p>The laws that millions of people live under are written by a handful. Everyone else finds out when the consequences arrive, and even then only in fragments: a headline, a retelling, whatever their own camp is saying. By then the argument is no longer about the problem. It is about sides.</p>
+        <p>Noosphere is a map of opinions and positions where a society works through a problem as a whole before deciding anything. The causes, what has been tried and how it went, who agrees with what and why — all of it sits in one place, and every claim can be checked, challenged or conceded.</p>
+        <p>Behind this is a working hypothesis: much of what divides people comes down to different inputs and an uncertain future. Give people the same picture and the camps start to come apart on their own — not because anyone was persuaded, but because there is less left to fight about. The prototype exists to test that hypothesis, not to proclaim it.</p>
+        <p>The second requirement is about influence. If a vote follows the discussion, its weight should reflect how well a person understands that particular question — not their money, their volume, or how many accounts they run. Sections 6 and 7 describe how that works and where the idea is weak.</p>
+        <p>This document is for engineers, funders, and anyone thinking about joining. Every mechanism is labelled with its status:</p>
+        <ul class="gp-list">
+          <li><span class="st st-live">live</span> — switched on at graph.noosphere.live;</li>
+          <li><span class="st st-hidden">hidden</span> — the code exists but is turned off on the test instance;</li>
+          <li><span class="st st-plan">planned</span> — designed or only intended.</li>
+        </ul>
+        <div class="gp-example">
+          <p class="gp-example-label">Running example · #21</p>
+          <p>One real thread from the prototype runs through this whole document: <a href="https://graph.noosphere.live/n/21">“Reserv+ as a condition for temporary protection in the EU”</a>. Since 31 July 2026, new applicants for temporary protection in the EU get it only if they comply with their military obligations under Ukrainian law — and each country’s authorities read that requirement differently. The thread was seeded by Claude (AI) from primary sources with verbatim excerpts, and is signed that way. The people replying are human. The thread itself is in Russian; quotes below are translated.</p>
+        </div>
       </div>
-    
       </div>
     </section>
 
-    <section class="section" id="section-02">
-      <div id="s02c">
+    <section class="section" id="s2">
+      <div id="s2c">
       <div class="section-header">
-        <div class="section-number">Part 2</div>
-        <h2 class="section-title">Architectural principles</h2>
+        <div class="section-number">02</div>
+        <h2 class="section-title">Where things stand</h2>
       </div>
       <div class="subsection">
-        <p>The architecture addresses a class of problems insufficiently covered by one-token-one-vote models: collective decisions where the weight of a vote should be determined by the quality of argumentation rather than the size of a stake; where argumentation is typed and inseparable from voting; where every system decision is contestable; where capture resistance is provided structurally (the right to fork) rather than by hoping an attack stays expensive; where identity is verified through demonstrated thinking rather than documents; where the AI infrastructure is pluralistic. These requirements are formalized below as eight architectural principles.</p>
-        <p>Each principle is independent in its rationale, but they are interconnected in operation. Changing one of them changes the consequences for the rest, which is why they are stated explicitly here as the foundation on which the technical components are built.</p>
-        <h3 class="subsection-title">2.1. Argument over stake</h3>
-        <p>A vote is weighted by the quality of the participant's demonstrated argumentation, not by the size of their stake in the system. Stake is present — as anti-spam, as commitment, as a mechanism of skin in the game — but not as the dominant factor in vote weight.</p>
-        <p>This solves the fundamental problem of one-token-one-vote DAO models: the impossibility, in principle, of separating the right to vote from the size of capital. In Noosphere the right to vote is earned through the demonstration of thinking; capital can amplify the weight of an already-earned vote, but cannot substitute for its absence.</p>
-        <p>Architectural consequence: the main weight in the vote formula comes from the PoI Score (Proof of Intelligence) — an assessment of the quality of a participant's argumentation. Stake enters the formula under a square root and with a ceiling (SphereCap), making added capital progressively less effective.</p>
-        <h3 class="subsection-title">2.2. Contestability of all infrastructure</h3>
-        <p>Every system decision is contestable through the standard argumentation mechanism. This applies not only to votes on substantive questions but to infrastructure-level decisions — clustering of positions, assessments of argument quality, translations, PoI calibration. Including, and especially, the decisions of AI components.</p>
-        <p>Architecturally this means AI has no privileged role as a final authority. AI makes the initial proposal (faster than people, cheaper, in real time), but that proposal becomes part of the argumentation graph and can be contested by any participant through the same mechanism as any substantive claim. A dispute is resolved through PoI-weighted voting, in which AI decisions have the same status as human arguments.</p>
-        <p>This is what fundamentally distinguishes the architecture from standard AI-powered systems, where AI is the final authority and the user either accepts the AI's decision or doesn't, but cannot meaningfully contest it within the system.</p>
-        <h3 class="subsection-title">2.3. Multilingualism as architectural condition</h3>
-        <p>No language is privileged in the system. This is not "support for several languages as a feature," but an architectural condition.</p>
-        <p>Every claim in the graph is stored in the original language version — the one the author created it in. The original is never replaced by a translation; a translation is a separate object in the graph with its own author (human or AI), its own PoI weight for the translation's author, its own history of contestation. A single original may have several competing translations into the same target language, each of which can be contested through the standard mechanism.</p>
-        <p>Architectural consequence: the Translation link type is on equal footing with the Argument and Endorsement types in the graph. A Translation is a form of claim about the identity of meaning between two texts in different languages, and that claim is contestable.</p>
-        <p>This is critical in Spheres where wordings are sensitive to nuances of translation: the choice of translation for a significant formulation is itself a substantive position, and the Sphere does not make that choice for its participants.</p>
-        <h3 class="subsection-title">2.4. Fork as capture defense</h3>
-        <p>The right to fork a Sphere is a structural defense against any attempt to capture it — including an attempt by the Noosphere team itself.</p>
-        <p>A Sphere in Noosphere is built not as a registry (a record in the system that can be captured by altering the record) but as a network of links between participants with their attached PoI profiles and argumentation graph. Seizing the registry — should someone gain control over a Sphere's metadata — leaves an empty shell: the participants, with their PoI profiles, move to a fork, taking the real content of the Sphere with them (the argumentation graph, reputation, the participants' trust in one another).</p>
-        <p>This changes the economics of an attack. Seizing the registry without seizing the participants is useless; seizing the participants requires their voluntary consent to follow into the captured Sphere, which in a hostile takeover is unlikely.</p>
-        <p>Architectural consequence: the fork mechanism is a first-class function of the system, available to participants by a vote within the Sphere, rather than a rare emergency action.</p>
-        <h3 class="subsection-title">2.5. On-chain what matters, off-chain what scales</h3>
-        <p>The architecture uses an explicit division: what is critical for non-forgeability lives on chain (Solana); what is needed for scalability and ease of operation lives off chain, but with a cryptographic link to on-chain.</p>
-        <p>On chain: hashes of graph nodes, votes and their results, the registry of participants and their PoI profiles, the Sphere treasury, multisig governance of execution, key events (Sphere creation, fork, closure).</p>
-        <p>Off chain: full argument texts (IPFS for active content, Arweave for permanent storage of important finalized artifacts), graph indexes (Neo4j or Dgraph), search infrastructure, the UI layer.</p>
-        <p>Cryptographic link: every node and every link has a hash recorded on chain. Altering off-chain content makes it impossible to match against the on-chain hash and is detected automatically.</p>
-        <h3 class="subsection-title">2.6. Spheres as networks, not registries</h3>
-        <p>This is a restatement of principle 2.4 in its architectural dimension. A Sphere in Noosphere is defined by the set of its participants and their links (a shared argumentation graph, a shared treasury, a shared voting history), not by a record in a single registry.</p>
-        <p>Architectural consequence: there is no single "center," control over which would mean control over the Sphere. A Sphere's metadata (name, description, parameters) is stored on chain and can be contested or changed through a vote of the Sphere's participants. Seizing any single point — servers, a node, metadata, keys — does not equal seizing the Sphere.</p>
-        <h3 class="subsection-title">2.7. AI as participant, not authority</h3>
-        <p>AI in the system is one participant among others, with its own type of constraints and its own strengths. AI is faster than people, cheaper, more available in real time; but AI has no privileged role in decision-making.</p>
-        <p>Every time AI makes a judgment — assessing a participant's PoI, classifying an argument, proposing a translation, detecting a pattern in the graph — that judgment is a visible proposal, contestable by the same mechanism as any claim in the system. If a participant considers an AI assessment wrong, they formulate a counterargument through the standard mechanism, and the dispute is resolved by PoI-weighted voting.</p>
-        <p>This does not mean every AI decision is necessarily contested — most will pass without dispute, because they will be adequate to the task. But the architectural possibility of contestation changes the status of AI: it ceases to be a final authority and becomes a high-throughput but procedurally checkable participant.</p>
-        <h3 class="subsection-title">2.8. AI Pluralism</h3>
-        <p>Not one AI model works in the system as part of the infrastructure — but a multiplicity of models, chosen by the participants. Each participant decides which model helps them work with the graph, ranks arguments for them, makes translations, proposes classifications.</p>
-        <p>This is the completion of the AI-as-participant principle: if AI is a participant, then it is impossible for there to be a single AI. Each human participant chooses their own AI partner, and the divergence between views of the graph through different models becomes visible and discussable.</p>
-        <p>Architectural consequence: a standardized Noosphere AI Layer interface, through which any model can be connected — cloud APIs (Claude, GPT, Gemini, Mistral), local models on the participant's device (via Ollama, llama.cpp), decentralized inference networks (Bittensor, Ritual). Noosphere is economically neutral to the choice of AI — the participant pays for inference directly to the provider or platform, with no Noosphere intermediation.</p>
-        <p>This removes the last place of hidden centralization in the system: the AI layer.</p>
+        <p>Noosphere is at pre-seed with a single founder. The prototype runs at <a href="https://graph.noosphere.live">graph.noosphere.live</a>; sign-up is invite-only and a closed test is under way. Testers are trying out the first half of the idea — understanding a problem. Deciding comes next. The prototype’s code is open under AGPL-3.0; the Noosphere name and logo are trademarks and are not covered by the code licence.</p>
+        <p class="block-label"><span class="st st-live">live</span></p>
+        <ul class="gp-list">
+          <li>Discussions rooted in one of five kinds: problem, question, proposal, thesis, analysis. Replies to a claim or to a fragment of it, concessions, values, links between problems (section 3).</li>
+          <li>The solutions registry and evidence under any discussion (section 4).</li>
+          <li>An AI companion for drafts, cross-language search for similar problems, text scoring, and argument strength computed without AI (section 5).</li>
+          <li>The position map and “who you agree with” (section 3).</li>
+          <li>A hash-chained event log and the one-hour rule (section 9).</li>
+          <li>Interface in Russian, Ukrainian and English; spam filtering on by default.</li>
+        </ul>
+        <p class="block-label"><span class="st st-hidden">hidden</span></p>
+        <ul class="gp-list">
+          <li>Voting with a dialogue and weights (section 6), along with public profiles and statistics.</li>
+        </ul>
+        <p class="block-label"><span class="st st-plan">planned</span></p>
+        <ul class="gp-list">
+          <li>There is no blockchain, token, treasury, self-governing communities or forking yet. Data lives in Postgres, text only. The prototype tests the mechanics of discussion and weighting; a chain becomes necessary once decisions need an external guarantee, and until then it would only make the model harder to change.</li>
+        </ul>
+        <h3 class="subsection-title">Stages <span class="st st-plan">planned</span></h3>
+        <p>The order is set; the dates are not. Each stage starts once the one before it has shown it works.</p>
+        <ul class="gp-list">
+          <li><strong>Understand.</strong> A closed test on real problems. Under way.</li>
+          <li><strong>Decide.</strong> Open dialogue-based voting to testers, show votes publicly, let people delete their account while keeping their contributions. The voting code is written; the rest is in progress.</li>
+          <li><strong>Verify the person.</strong> The next rungs of identity checks (section 7), once a vote starts to carry consequences.</li>
+          <li><strong>Anchor the record externally.</strong> Commit the log to Solana, snapshot the corpus to permanent storage, open it to outside AI (section 9).</li>
+          <li><strong>Token and communities.</strong> $NOS, communities with their own rules, forking (section 10).</li>
+        </ul>
       </div>
-    
       </div>
     </section>
 
-    <section class="section" id="section-03">
-      <div id="s03c">
+    <section class="section" id="s3">
+      <div id="s3c">
       <div class="section-header">
-        <div class="section-number">Part 3</div>
-        <h2 class="section-title">Technical components</h2>
+        <div class="section-number">03</div>
+        <h2 class="section-title">Problems and the graph</h2>
       </div>
       <div class="subsection">
-        <p>This part describes the core components of the system. Each component is presented with the specific technologies it is implemented on, and with explicit architectural forks where they exist.</p>
-        <h3 class="subsection-title">3.1. Argumentation Graph</h3>
-        <p>The structure of collective thought in Noosphere is represented as a directed acyclic graph (DAG) with typed nodes and links.</p>
-        <p class="block-label">Node types:</p>
-        <ul class="gp-list">
-          <li><em>Claim</em> — an assertion. The basic unit of content. An assertion of fact, value, forecast, or proposal.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Argument</em> — an argument for or against a claim. Contains a justification resting on one or more other claims or external evidence.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Endorsement</em> — support for an existing claim or argument without creating a new one. A lighter-weight form of participation than creating a full argument.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Translation</em> — a claim about the identity of meaning between two texts in different languages. A standalone node type, because a translation is itself a contestable claim.</li>
-        </ul>
-        <p class="block-label">Link types between nodes:</p>
-        <ul class="gp-list">
-          <li><em>SUPPORTS</em> — A supports B. An argument supports a claim.</li>
-          <li><em>REBUTS</em> — A refutes B. A counterargument against a claim or another argument.</li>
-          <li><em>UNDERCUTS</em> — A undermines the link between C and D, without attacking either C or D directly. An attack on the warrant, not on the claim.</li>
-          <li><em>QUALIFIES</em> — A qualifies the applicability of B, narrowing the domain in which B holds.</li>
-        </ul>
-        <p><strong>Constraints:</strong> cycles in the graph are disallowed by definition (it is a DAG). The Translation link is a special case that does not form typical cycles, because it connects nodes in different languages representing identical content.</p>
-        <p class="block-label">Storage:</p>
-        <ul class="gp-list">
-          <li>On-chain (Solana): the hash of each node and each link, metadata (author wallet, timestamp, type), the author's PoI weight at the moment of creation.</li>
-          <li>Off-chain: the full text of nodes in IPFS for active content and in Arweave for finalized significant artifacts; the graph structure in Neo4j (the preferred choice) or Dgraph.</li>
-        </ul>
-        <p><strong>Cryptographic link between layers:</strong> the hash of the full text (including the original language and metadata) is recorded on chain at the moment a node is created. Any off-chain substitution of the text makes the hash mismatch and is detected automatically.</p>
-        <p><strong>Open question (Part 5):</strong> the specific IPFS/Arweave hybrid strategy for different classes of content, accounting for cost and long-term reliability.</p>
-        <h3 class="subsection-title">3.2. PoI Score (Proof of Intelligence)</h3>
-        <p>The PoI Score is an assessment of the quality of a participant's demonstrated argumentation. It is not a reputation score in the ordinary sense (not a count of likes, not a social rating), but an assessment by five structural criteria, applied to the participant's actual argumentative activity.</p>
-        <p class="block-label">Five criteria:</p>
-        <ul class="gp-list">
-          <li><em>Argument structure</em> — how clearly the claim is stated, how cleanly premises are separated from conclusions, how sound the logical structure is.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Depth of knowledge</em> — how deep an understanding of the topic the participant demonstrates in their arguments. Not "knows many facts," but "understands the context and its complexity."</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Handling of counterarguments</em> — how the participant responds to counterarguments. Ignoring them, going ad hominem, answering superficially — a low score. Acknowledging the strengths of the opposing position, qualifying one's own, refuting on the merits — a high one.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Cognitive patterns</em> — stable patterns of thinking visible in the argumentation. Distinguishing cause from correlation, awareness of the limits of one's position, the ability to hold complexity.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Clarity of expression</em> — how clearly the thought is expressed. Not literary skill, but communicative clarity.</li>
-        </ul>
-        <p class="block-label">Two modes of assessment:</p>
-        <ul class="gp-list">
-          <li><em>General ongoing profile</em>: a cumulative assessment across the participant's entire argumentative activity in the system, with time-weighting (recent activity counts for more).</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Pre-vote assessment</em>: a targeted assessment of the participant's PoI with respect to a specific voting topic, conducted immediately before important decisions. It accounts for the specifics of the topic and the participant's competence in it.</li>
-        </ul>
-        <p><strong>Calibration dialogue:</strong> the initial PoI assessment happens through a structured dialogue with an AI component of the system. The dialogue is deliberately designed to be long, branching, with clarifying questions. The textual exchange alone carries no Sybil load — strong argumentation can be generated on the fly by an LLM; the load is carried by the coupling of calibration with the other layers (see 3.6): the identity layer (the dialogue is tied to a unique, uncoerced participant) and the social layer (contested cases escalate to live expert peer review, poorly reproduced by an LLM proxy). The AI model for calibration is chosen by the participant from those available in the system (see Part 3.8 on AI Pluralism), but fixed at the moment of calibration for reproducibility.</p>
-        <p class="block-label">Vote weight formula:</p>
-        <pre class="formula">weight = (PoI_user / avg_PoI_sphere) × √(min(staked_NOS, SphereCap))</pre>
-        <p>Where:</p>
-        <ul class="gp-list">
-          <li><em>PoI_user</em> — the participant's current PoI Score</li>
-          <li><em>avg_PoI_sphere</em> — the average PoI Score of the Sphere's participants</li>
-          <li><em>staked_NOS</em> — the amount of $NOS the participant has staked in this vote</li>
-          <li><em>SphereCap</em> — the stake ceiling, set by each Sphere independently</li>
-        </ul>
-        <p>The first part of the formula (the ratio to the Sphere's average PoI) works against anonymous accounts with zero history of thinking. Their weight is close to zero, regardless of stake size.</p>
-        <p>The second part (the square root of the stake, capped by SphereCap) works against a purely capital-based attack. The root and the ceiling make added capital progressively less effective.</p>
-        <p><strong>Contestability of PoI assessments:</strong> every PoI assessment is a decision by an AI component, and it can be contested through the standard mechanism. A participant who believes their PoI was assessed incorrectly formulates an argument through the same mechanism, and the dispute is resolved by peer review plus PoI-weighted voting.</p>
-        <p><strong>Peer review:</strong> in contested cases the PoI assessment is verified through a live dialogue between the participant and a topic expert verified within the Sphere. This is not a review of a transcript, but a real two-way conversation in which the expert assesses the participant's thinking.</p>
-        <p><strong>Open question (Part 5):</strong> protecting the calibration dialogue from prompt injection and from passing calibration via an LLM proxy optimized against the scoring prompt — that is, what proportion of contested cases must be forced into the identity and social layers.</p>
-        <h3 class="subsection-title">3.3. Sphere Lifecycle</h3>
-        <p>A Sphere is a collective subject united by a shared treasury, a shared argumentation graph, and shared voting rules. It has a lifecycle.</p>
-        <p><strong>Creation:</strong> a Sphere is created by an initiating group of participants (the threshold of count and aggregate PoI is set at the protocol level). At creation, parameters are defined: name, description (itself a claim, contestable after creation), initial SphereCap, base voting rules.</p>
-        <p><strong>Regular operation:</strong> participants propose claims, formulate arguments and counterarguments, vote on decisions. All artifacts are on chain (hashes) and off chain (full texts). Sphere decisions are executed through escrow mechanics and multisig.</p>
-        <p><strong>Escrow and earmarked spending:</strong> a Sphere can vote to spend $NOS on a specific purpose. Funds are reserved in escrow, released on completion of the purpose (with confirmation of fulfillment), returned to the treasury on non-fulfillment.</p>
-        <p><strong>Fork:</strong> any Sphere participant can initiate a fork. A fork creates a new Sphere with the same argumentation graph, the same voting history, the same participant PoI profiles. The treasury is split proportionally (the split rule is set by the originating Sphere). Participants decide for themselves which of the two Spheres to continue in. The right to fork acts as a structural defense against any attempts at capture.</p>
-        <p><strong>Closure:</strong> a Sphere can be closed by a vote of its participants. The history remains on chain forever; the treasury is distributed by the rule set by the originating Sphere.</p>
-        <h3 class="subsection-title">3.4. Treasury and financial mechanisms</h3>
-        <p>$NOS is the internal functional currency of Noosphere. Not a speculative asset; the purpose of its existence is to power mechanisms inside the system.</p>
-        <p class="block-label">Functions of $NOS:</p>
-        <ul class="gp-list">
-          <li><em>Stake in votes</em>: a participant stakes $NOS, expressing commitment and skin in the game. The stake enters the vote weight formula.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Escrow for earmarked spending</em>: a Sphere's treasury holds $NOS, allocated by vote to specific purposes.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Investment in Sphere projects</em>: participants can invest $NOS in specific initiatives within a Sphere, receiving a share in the results (where applicable). This creates a public, non-forgeable history of each participant's investment decisions.</li>
-        </ul>
-        <p class="block-label">Three layers of reputation (all on-chain, public):</p>
-        <ul class="gp-list">
-          <li><em>PoI Score</em> — the quality of argumentation.</li>
-          <li><em>Peer Review track record</em> — a history of expert assessments: which peer reviews the participant took part in, in what capacity, with what result.</li>
-          <li><em>Investment/Contribution History</em> — a public history of investments and contributions to projects within Spheres.</li>
-        </ul>
-        <p>These three layers are independent but visible together. They are not reducible to a single number — each shows a different side of reputation.</p>
-        <p><strong>Execution multisig:</strong> to execute a Sphere's mandate in off-chain actions, a multisig is used — a distributed signature of several holders. Signature holders are appointed by a Sphere vote, distributed geographically, obligated to execute the Sphere's decisions. Failure to fulfill the mandate is grounds for revoking a key through a Sphere vote.</p>
-        <h3 class="subsection-title">3.5. Contestability Layer</h3>
-        <p>Contestability in Noosphere is not an add-on mechanism but a cross-cutting property of the architecture. Every system decision — from an individual PoI assessment to an architectural proposal from the development team — is contestable by the same mechanism as any claim.</p>
-        <p class="block-label">What can be contested:</p>
-        <ul class="gp-list">
-          <li>The PoI assessment of a specific participant</li>
-          <li>The translation of an argument into another language</li>
-          <li>A clustering of positions proposed by AI</li>
-          <li>The classification of a link between graph nodes</li>
-          <li>Protocol parameters (through a vote)</li>
-          <li>Architectural decisions of the development team (through proposals with PoI-weighted voting)</li>
-          <li>The results of any specific AI model (with the ability to compare against other models — see Part 3.8)</li>
-        </ul>
-        <p class="block-label">How contestation works:</p>
-        <ul class="gp-list">
-          <li>The participant formulates a counterargument to the contested decision through the standard Argument mechanism, with a REBUTS or UNDERCUTS link type.</li>
-          <li>The counterargument is included in the graph alongside other claims.</li>
-          <li>A local dispute arises: the original decision vs the counterargument. Other participants can support one side or the other through their own arguments.</li>
-          <li>The dispute is resolved by PoI-weighted voting. If the counterargument wins — the original decision is revisited. If it loses — the decision stands, but the counterargument remains in the record as a fixed attempt at contestation.</li>
-        </ul>
-        <p><strong>What this changes:</strong> AI and the development team have only the influence that the participants' PoI-weighted voting grants them. They cannot impose a decision by bypassing the argumentation mechanism.</p>
-        <h3 class="subsection-title">3.6. Identity and Sybil Resistance</h3>
-        <p>The Noosphere architecture does not require KYC. A participant's identity is their wallet, attached PoI profile, and history of activity in the system.</p>
-        <p><strong>Pseudonymity as operational norm:</strong> participants can use pseudonyms unconnected to their legal identity. The PoI profile and reputation attach to the wallet and pseudonym, not to the person. This reduces the surface for targeted pressure on participants.</p>
-        <p><strong>Sybil resistance through PoI:</strong> creating additional wallets confers no advantage, because each new wallet has zero PoI and must accrue it through the demonstration of thinking. A multitude of empty accounts yields a multitude of zeros in the weight formula.</p>
-        <p><strong>Sybil resistance as intersection of layers:</strong> earlier formulations attributed resistance to the semantic layer — the assumption that quality argumentation cannot be produced at scale without a corresponding number of competent people. With the arrival of cheap text generation, that assumption is no longer self-sufficient: a model produces strong argumentation in a volume limited only by compute, and can be optimized against a known scoring prompt. Resistance persists, but as an emergent property of the intersection of four layers, none of which carries the load alone.</p>
-        <ul class="gp-list">
-          <li><em>The semantic layer</em> assesses the quality of an argument (structure, depth, handling of counterarguments, cognitive patterns, clarity), but confirms a property of the text, not the presence of a human behind it.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>The identity layer</em> (the Node: biometrics plus coercion-resistance) confirms a unique, uncoerced participant, but not the source of the text.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>The economic layer</em> (a ceiling on influence per participant, a public investment history, the right to fork) limits weight regardless of argument quality: capture does not scale beyond the influence ceiling and is devalued by forking.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>The social layer</em> (peer review as a live, real-time expert dialogue, the recurrence of PoI) relies on latency, improvisation, and cross-clarification, poorly reproduced by an LLM proxy with a human intermediary.</li>
-        </ul>
-        <p>An attack requires breaching all four layers at once: a unique, uncoerced human, independently conducting an expert dialogue at a high-PoI level, in numbers above the influence ceiling. By aggregate cost this again converges on legitimate participation rather than an attack.</p>
-        <p><strong>The hardware layer in the long term:</strong> the identity layer in its strictest form is implemented through an optional hardware layer (the Node) — a device with LiDAR for coercion-resistance, providing heightened protection in especially sensitive votes. This is not a mandatory condition of participation, but a reinforcement of the identity layer for votes that require heightened protection against coercion.</p>
-        <p><strong>Coercion-resistance as a class of problem:</strong> protection against coercion is not a binary flag (protected / not protected) but a class of problem that can be addressed with varying degrees of strictness. The architecture should raise the cost of a "gun to the head for 30 seconds" class of attack to a level of difficulty unacceptable for mass application.</p>
-        <h3 class="subsection-title">3.7. Argumentation Interaction Layer</h3>
-        <p>This section describes how a participant's interaction with the argumentation graph is structured during work — what happens when a participant writes a new claim, and how they work with the already-existing graph.</p>
-        <p class="block-label">What happens when a participant writes</p>
-        <p>At the moment a new claim is written, an AI component performs three parallel operations in real time:</p>
-        <ul class="gp-list">
-          <li><em>Semantic search</em> across the existing graph. The text is converted into an embedding and compared against the embeddings of existing nodes. The search works multilingually — a semantically close argument in Ukrainian will be found by a query in Russian.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Classification of the claim type</em>. The AI determines what exactly the person is about to say: a new Claim, support for an existing one, a rebuttal, a qualification, a restatement.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Construction of a map of the relevant graph fragment</em>. The AI finds not only similar arguments but also their counterarguments, supporting lines, successful rebuttals. The result is a local map of the discussion on the topic.</li>
-        </ul>
-        <p class="block-label">What is shown to the participant</p>
-        <p>Three blocks of information:</p>
-        <ul class="gp-list">
-          <li><em>Block 1: "Similar claims already in the Sphere"</em>. A list of 3–5 semantically close arguments, sorted by semantic proximity and the authors' PoI weight. For each — a short summary, how many times it has been supported, whether there are successful counterarguments.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Block 2: "The structure of the discussion on this topic"</em>. A visualization of how the argumentation has already branched: the main lines, the main counterarguments, the most-supported nodes.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Block 3: "Possible actions"</em>. The AI offers the participant explicit options for what they can do.</li>
-        </ul>
-        <p class="block-label">Six action options:</p>
-        <ul class="gp-list">
-          <li><em>Endorse an existing claim</em> — support without creating a new node; the participant's PoI weight is added to the existing one.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Sign on with addition</em> — support with a qualification, creating a new node with a QUALIFIES or SUPPORTS link to the existing one.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Restate in another framing</em> — adding an alternative formulation of the same position with an explicit equivalence link.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Contest with REBUTS or UNDERCUTS</em> — if the AI has determined that the participant objects to an existing claim, an explicit counter-objection is offered.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Create new Claim/Argument</em> — creating a full new node, with a warning about close existing ones.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Ask for clarification</em> — if the formulation is ambiguous, the AI asks the participant to clarify what they mean.</li>
-        </ul>
-        <p class="block-label">Operating principles:</p>
-        <ul class="gp-list">
-          <li>The participant's decision is recorded. If the AI proposed a classification and the participant ignored it — that choice is logged, and with systematic disregard of AI prompts the participant's PoI on the "argument structure" criterion suffers.</li>
-        </ul>
-        <ul class="gp-list">
-          <li>AI prompts are contestable. This is an application of the Contestability principle: if a participant believes their argument differs substantively from a similar one — that is a formal objection, recorded in the log.</li>
-        </ul>
-        <ul class="gp-list">
-          <li>Control stays with the participant. The AI never blocks the creation of a new node. The final action is the human's.</li>
-        </ul>
-        <p><strong>Link to PoI Score:</strong> a participant who knows how to embed claims correctly into the existing graph — supporting where they agree, contesting where they disagree, seeing the structure — demonstrates a high level of thinking. PoI on the "handling of counterarguments" criterion rises. A participant who ignores the structure and breeds noise loses on that criterion.</p>
-        <p class="block-label">Multiplicity of graph representations</p>
-        <p>Beyond interaction at the moment of writing, a participant works with the graph while viewing it. Here the architecture provides four main modes of sorting and filtering:</p>
-        <ul class="gp-list">
-          <li><em>Mode 1: AI-curated</em>. The AI decides what to show first, how to cluster, which arguments to highlight. It uses all the signals available to it. The default mode for a new user.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Mode 2: Human-curated</em>. Sorting only by explicit human actions — the number of Endorsements (weighted by the endorsers' PoI), success in peer review, voting results. The AI does not influence the order.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Mode 3: Hybrid</em>. A combination of the previous two with a configurable weight, 50/50 by default.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Mode 4: Chronological</em>. Chronological order with no content-based sorting.</li>
-        </ul>
-        <p>Plus filters: by language (originals in certain languages only, or including translations), by node type (Claims only, Arguments only), by the author's PoI weight (a minimum threshold), by time.</p>
-        <p class="block-label">Principles of representation multiplicity:</p>
-        <ul class="gp-list">
-          <li><em>Persistence of user settings</em>. The choice of mode is saved as part of the participant's profile.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Transparency of what is shown</em>. In any mode the participant sees a label explaining the sorting: "AI-curated, hybrid 70/30, filter: originals in Russian only, minimum author PoI 50."</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Mode comparison in one action</em>. The ability to see, with one button, how the same graph fragment looks in another mode.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Logging of mode-choice statistics</em>. Statistics of which modes participants choose in which Sphere are public information. The divergence between AI-sorting and Human-sorting is itself substantively valuable.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Contestability of the modes themselves</em>. If a participant believes the AI-sorting in a Sphere is systematically biased — they can formally contest it through the standard mechanism.</li>
-        </ul>
-        <p><strong>Open questions (Part 5):</strong> the exact balance between collapsing and nuance in semantic search; the formalization of the semantic-proximity threshold; the visual design of switching between competing translations in the UI.</p>
-        <h3 class="subsection-title">3.8. AI Pluralism Layer</h3>
-        <p>The architectural layer through which any AI model can be connected to work with Noosphere. This is where the AI Pluralism principle (Part 2.8) is realized technically.</p>
-        <p class="block-label">The standardized Noosphere AI Layer interface</p>
-        <p>For any model to be connectable, there is a formal API describing what an AI must be able to do in the system:</p>
-        <ul class="gp-list">
-          <li>Rank graph nodes (for the AI-curated representation mode)</li>
-          <li>Perform semantic search (multilingual)</li>
-          <li>Classify claims (determining the type of intended link)</li>
-          <li>Assess PoI by the five criteria (for the calibration dialogue and for ongoing assessment)</li>
-          <li>Produce translations (as a first iteration, contestable by other translations)</li>
-          <li>Cluster positions (for the aggregated representation of a Sphere)</li>
-        </ul>
-        <p>Each model implements this interface through a wrapper for commercial APIs, through a local server for open-source models, through a node of a decentralized inference network. Wrappers develop as open-source modules in the Noosphere repository.</p>
-        <p class="block-label">Levels of model connection</p>
-        <ul class="gp-list">
-          <li><em>Cloud APIs</em> (Claude, GPT, Gemini, Mistral, and others): via an API key provided by the participant. The participant pays for inference directly to the provider.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Local models on the participant's device</em>: via Ollama, LM Studio, llama.cpp. Free for the participant, but requires a powerful computer.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Decentralized inference networks</em> (Bittensor, Ritual, Akash): payment in crypto, with no centralized provider. Ideologically aligned with the project.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>The Sphere's default AI</em>: for participants who haven't configured their own, the Sphere may provide a base model for payment in $NOS, as a service. This default is itself contestable by the Sphere — which model is the default is decided by a vote.</li>
-        </ul>
-        <p class="block-label">Transparency of which model is working</p>
-        <p>The UI always shows which model produces a given result: "Ranked: Claude Sonnet 4.7," "Translation proposed: GPT-5," "Semantic search: Llama 3 local." This is critical for the participant to understand what they are seeing, and for contestation: if several participants see a different picture because they use different models, the divergence must be attributed.</p>
-        <p class="block-label">Contestation of results between models</p>
-        <p>If different models give different results — that is normal, but visible and contestable. If Claude ranks argument X high and GPT ranks it low, and this matters for understanding the Sphere — participants can record the divergence as a phenomenon and discuss it through the standard argumentation mechanism. This is a new class of meta-argumentation: not "is X right or not," but "different AIs assess X differently, what does that mean."</p>
-        <p class="block-label">Caching and reproducibility</p>
-        <p>The results of a specific model on specific inputs are cached: hash of the input plus model plus result, all with a timestamp. The hash of the cache record is written on chain; off chain — the full result. This ensures reproducibility — another participant saying "Claude ranks it thus" can cite a specific cache record, and any third participant sees the same result.</p>
-        <p class="block-label">Noosphere's economic neutrality</p>
-        <p>Noosphere takes no commission on inference and does not control the flow of money to AI providers. This is fundamental: if Noosphere took a commission on AI usage, it would have an incentive to promote specific models or suppress others. The neutrality of the economics makes the choice of AI truly free.</p>
-        <p class="block-label">Model quality affects its usage</p>
-        <p>AI models are themselves subject to contestation through the PoI mechanics. If a model systematically gives poor results — it receives a low PoI as a participant in the system. Over time, participants don't choose it, and it drops out of active use. This creates an incentive for AI providers to improve the quality of their models' work in the context of Noosphere, rather than merely marketing them.</p>
-        <p class="block-label">Protection against manipulation through AI choice</p>
-        <p>An attack is possible: a participant chooses a model deliberately biased in their favored direction. The defense: the choice of model does not affect voting directly. A vote is weighted by PoI and stake, not by AI assistance. AI works at the level of representation and prompts, but not at the level of formal weight. A participant viewing a Sphere through a biased AI has the same vote weight as one working with another model.</p>
-        <p class="block-label">Evolution of the interface</p>
-        <p>The Noosphere AI Layer is itself versioned. As AI technologies develop (reasoning, agentic work, new modalities), the interface may expand. The development of the interface is a Sphere decision through the standard argumentation mechanism, not a decision of the development team.</p>
-        <p><strong>Open questions (Part 5):</strong> the specific format of the standardized API; the validation mechanism for wrappers of new models; the economics of the "Sphere's default AI" — who pays for inference when a participant hasn't configured their own AI.</p>
+        <h3 class="subsection-title">The problem as the unit <span class="st st-live">live</span></h3>
+        <p>At the top sits neither a topic nor a claim but a problem: a stated harm with people affected and a scale. Topics are just tags. A problem moves through states — framing, causes, what has been tried and how it went, debate, solutions. An empty solutions slot reads as an invitation, not a gap in the product.</p>
+        <p>A discussion can also be rooted in a question, a proposal, a thesis or an analysis. Only problems carry a state card.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · state card</p>
+          <p>The cause is recorded with its source: Council Implementing Decision (EU) 2026/1912. A separate line says what is missing: no public data on practice in sixteen countries, the Commission’s promised guidance has not appeared, and not a single known court ruling on a refusal. The gap is recorded as plainly as the facts.</p>
+        </div>
+
+        <h3 class="subsection-title">Links between problems <span class="st st-live">live</span></h3>
+        <p>Problems are linked by “B gives rise to A”. Nobody assigns a problem’s level by hand; it is derived from the links. Cycles are not forbidden, they are shown: if two harms feed each other, that is the substance, and a data structure should not hide it.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · link</p>
+          <p>#21 stems from a broader problem, <a href="https://graph.noosphere.live/n/5">#5 “Ukrainians’ rights abroad are tied to military registration”</a>: consulates refuse service to men without a military registration document, and the EU requirement is one more consequence of the same tie.</p>
+        </div>
+
+        <h3 class="subsection-title">Replying to a specific claim <span class="st st-live">live</span></h3>
+        <p>Replies go not into a shared feed but to a specific node, and every reply has a type: for, against, clarification, question, or restatement. A restatement is a “did I get you right?” check before any argument on the merits; the author confirms or corrects it. You can highlight a fragment of someone else’s text and reply to exactly that, or undercut it — not dispute the conclusion, but show it does not follow from the premise. The fragment is pinned to a version of the text and a verbatim quote, so the reply never loses its target.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · undercut</p>
+          <p>Argument #23 is about fairness: some carry the obligation while “others get protection precisely for not carrying it”. Reply #25 goes after those exact words: Ukrainian border guards stamp an exit only on request, and many people who left legally have no stamp. Nobody has refuted #23’s conclusion, but the premise beneath it is no longer beyond dispute.</p>
+        </div>
+
+        <h3 class="subsection-title">Positions, concessions, values <span class="st st-live">live</span></h3>
+        <p>Under any claim you can mark “agree” or “disagree” and, if you like, say why. The history of those marks is kept, so you can see how a view changed. Marks affect neither an argument’s score nor the weight of a vote.</p>
+        <p>A concession is a separate act: “I concede”, with a verbatim quote of what you concede. Partial agreement stops being a defeat and becomes a visible step. Backing a new factory is not the same as backing deforestation: people agree on more than the split into camps suggests, but an ordinary argument never lets them see it.</p>
+        <p>An argument can name the value it rests on — security, fairness, freedom — and its reasoning pattern in Walton’s sense: analogy, expert opinion, consequences. That shows where people disagree about facts and where they disagree about what matters more.</p>
+
+        <h3 class="subsection-title">Reading a thread <span class="st st-live">live</span></h3>
+        <p>A thread can be read as a tree or as a flat graph. The graph flags unanswered objections, open questions, and arguments that hold. The position map under the root shows who held their view, who never tested it, and who changed their mind. The numbers come only from the log of marks, and groups smaller than three are folded so no one can be singled out. “Who you agree with” shows people with a similar set of agreements: by name to you, anonymously to everyone else.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · as of 7 November</p>
+          <p>Twenty replies, including six unanswered objections and eight open questions. Unverified reports are posted as questions: “Can anyone confirm that at the Romanian border they ask for military status documents, including Reserv+?” Until someone does, it is not a fact, and the graph shows it that way.</p>
+        </div>
       </div>
-    
       </div>
     </section>
 
-    <section class="section" id="section-04">
-      <div id="s04c">
+    <section class="section" id="s4">
+      <div id="s4c">
       <div class="section-header">
-        <div class="section-number">Part 4</div>
-        <h2 class="section-title">Roadmap</h2>
+        <div class="section-number">04</div>
+        <h2 class="section-title">The solutions registry and evidence</h2>
       </div>
       <div class="subsection">
-        <p>The roadmap consists of a stage zero of preparation (the infrastructure minimum) and subsequent technical stages, each with explicit completion criteria. The next stage does not open until the criterion of the previous one is met. These are not deadlines in the calendar sense — they are a sequence with verifiable conditions for transition.</p>
-        <h3 class="subsection-title">Stage 0. Infrastructure minimum and base protection</h3>
-        <p>A technical MVP with three test Spheres runs on Solana. The execution multisig is deployed and distributed among 5–7 holders. PoI calibration completes a full cycle for at least 50 test participants. All artifacts are on chain and verifiable. The multilingual architecture is validated in real use (at least one argument with a translation, at least one contestation of a translation). The contestability of the AI infrastructure is validated (at least one successful contestation). A base version of the Noosphere AI Layer works with at least two models (one cloud and one local).</p>
-        <h3 class="subsection-title">Stage 1. First substantive vote</h3>
-        <p>The first substantive Sphere vote — on the mechanism for distributing fees within the protocol. The goal of the stage is to test the mechanism under the load of a real decision with real consequences. The vote completes a full cycle, the decision is technically implemented in the protocol, all stages are documented on chain. Bugs in PoI calibration and voting are caught and logged. At least 200 participants have completed calibration. Argumentation has taken place in at least two languages with working translation contestation.</p>
-        <h3 class="subsection-title">Stage 2. Spheres for internal decisions</h3>
-        <p>Launch of Spheres for the project's internal questions — development priorities, budget allocation, choice of infrastructure partners. Real spending with real money. At least three cycles of "vote → spend funds → report on fulfillment." A working mechanism for publishing financial reports. At least 1000 participants in the system. The right to fork tested by at least one practice fork. Confirmed: spending on behalf of a Sphere is executed through multisig based on a vote result. The Noosphere AI Layer supports at least four models of different types.</p>
-        <h3 class="subsection-title">Stage 3. Scaling the number of Spheres</h3>
-        <p>Opening of Spheres for arbitrary domains by third-party initiators. Lowering the Sphere-creation threshold to a level at which the right of exit (fork) is real. Working through inter-Sphere interaction: transfer of reputation between Spheres, citation of decisions, coordination. Load testing of graph indexing and semantic search at increased volume. Stabilization of PoI calibration on a heterogeneous audience. Completion criterion: stable operation with at least ten parallel active Spheres with independent SphereCap parameters.</p>
-        <h3 class="subsection-title">Stage 4. Own testnet</h3>
-        <p>Launch of an own Noosphere Protocol testnet with PoI as a native element of consensus — a validator's weight depends on their PoI alongside their stake. Transfer of the argument-over-stake principle from the application level to the protocol level. Parallel operation of Solana and the testnet, working through the migration of graphs and reputation between them. Completion criterion: a test Sphere fully functions on the own testnet, including voting, graph, and treasury.</p>
-        <h3 class="subsection-title">Stage 5. Decentralization of inference and the hardware layer</h3>
-        <p>Moving the AI Layer onto decentralized inference networks as a full option alongside cloud APIs and local models. Opening the Node specification, the dev kit, the release of the first run of node devices with an optional coercion-resistance function. Completion criterion: a significant share of inference passes through decentralized networks; working physical nodes in participants' hands.</p>
-        <h3 class="subsection-title">Stage 6. Mainnet</h3>
-        <p>Launch of the Noosphere Protocol mainnet. Spheres existing on Solana migrate with their graphs and reputation. Completion criterion: the bulk of activity is moved to the own mainnet, Solana shifts into the role of a bridge or is taken out of the critical path.</p>
+        <h3 class="subsection-title">Solutions registry <span class="st st-live">live</span></h3>
+        <p>Every problem accumulates a registry: what was tried, by whom, where, when, and how it turned out. Each outcome is labelled — success, partial, failure, mixed, unclear — and failures are recorded alongside successes, because someone else’s failure is cheaper than your own. Entries are not locked to one country: what did not work in one place is visible to people about to try it in another.</p>
+        <p>The registry is useful even in a small pilot and gains value over time; this kind of knowledge is hard to assemble anywhere else. Only text is stored — a link to the source and an excerpt from it.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · registry</p>
+          <p>Five entries. Rights advocates in Bulgaria filed a freedom-of-information request with the refugee agency about why women were being refused. Partial outcome: the agency confirmed that “internal instructions” exist but did not disclose them. The entry notes why the step matters to others: it proves the practice is not one officer’s mistake. The other four, including the Commission’s clarification with its promised guidance, are marked “outcome unclear”.</p>
+        </div>
+
+        <h3 class="subsection-title">Evidence <span class="st st-live">live</span></h3>
+        <p>Under any discussion, evidence is collected in three kinds: the rule (what a law or decision says), reports (what media and organisations say), and people’s experience. Each item has a source and, as a rule, a verbatim excerpt, and the server checks the excerpt against the page itself, without AI: a quote that does not match or could not be checked is flagged, and a “rule” without a verified quote is published as a report. People can mark an item “same for me” or “different for me”, and the system shows how many of those marks came from independent people (section 7). A problem’s scale is also a section of its evidence.</p>
+        <p>Noosphere does not advise; it collects. The AI acts as a librarian: it answers only from the collected evidence, with links, and does not remember anyone’s personal situation.</p>
+        <p>Evidence is meant to underpin collective action, up to and including lawsuits: people with the same experience find each other through documents rather than rumour. There is no mechanism for that yet <span class="st st-plan">planned</span>.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · evidence</p>
+          <p>As of 7 November the thread holds 91 items. One is a rule, with an excerpt from the Council’s announcement: “It will not apply to those already benefiting from temporary protection in the EU.” For anyone who got protection before 31 July, this is the most important line in the thread, and it has been checked word for word.</p>
+        </div>
       </div>
-    
       </div>
     </section>
 
-    <section class="section" id="section-05">
-      <div id="s05c">
+    <section class="section" id="s5">
+      <div id="s5c">
       <div class="section-header">
-        <div class="section-number">Part 5</div>
+        <div class="section-number">05</div>
+        <h2 class="section-title">AI alongside people</h2>
+      </div>
+      <div class="subsection">
+        <p>In Noosphere, AI helps people think and find things, but people have the final say. The companion advises; the author publishes. AI may suggest the value behind an argument or a concession; a person sets it. And where a mistake would cost the most, the model is trusted with nothing at all.</p>
+        <p>Today the models are Anthropic’s, accessed through a shared project key; each account gets a small AI budget, paid for by the project. Similarity search runs on a local model, with no external service.</p>
+
+        <h3 class="subsection-title">Draft companion <span class="st st-live">live</span></h3>
+        <p>While someone writes a reply, the companion reviews the draft: does it match the chosen type, how could it be stronger (one hint, no numbers, so nobody learns to game a metric), is there already an answer or objection to the same point in the thread. “Send as is” is always available. If the AI is unavailable, the text goes out without a hint.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · companion</p>
+          <p>A tester replying to #22, “The requirement is justified: Ukraine is defending itself…”, will see that objection #24 — checks were handed to agencies that cannot read Ukrainian documents — is already in the thread. They can strengthen it instead of writing a parallel copy.</p>
+        </div>
+
+        <h3 class="subsection-title">Similar across languages <span class="st st-live">live</span></h3>
+        <p>When someone opens a new problem, the system looks for similar ones by meaning rather than wording, in any language. A match is a warning, not a block: the author decides whether it is a duplicate. Only the interface is translated; participants’ texts stay in the language they were written in.</p>
+
+        <h3 class="subsection-title">Argument scoring <span class="st st-live">live</span></h3>
+        <p>Every published text is scored once, in the context of the claim it replies to. An argument is scored on five axes: clarity, depth, engagement with the strongest objection, grounding in evidence, and awareness of its own limits. Questions have their own axes: how sharply they cut to the point, and whether they open something new. The score is used for sorting and as an argument’s starting strength in a dispute; the per-axis breakdown is shown under the text.</p>
+        <p>It is the text that is scored, not the person. The score does not accumulate into a reputation and does not feed into voting weight. Seeded arguments and posts by the service AI account are not scored at all, which is why Claude (AI)’s arguments in #21 have no score.</p>
+
+        <h3 class="subsection-title">Argument strength, without AI <span class="st st-live">live</span></h3>
+        <p>Whether an argument survived a dispute cannot be read off its text; it shows only in the thread beneath it. So strength is computed by a deterministic function over the reply tree (DF-QuAD gradual semantics): attacks and supports combine, an objection that has itself been answered takes almost nothing away, and clarifications and questions do not count. Nothing is stored; everything is recomputed and can be checked by hand. People see words, not numbers: “holds”, “weakened”, “untested”.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · strength</p>
+          <p>Both arguments defending the requirement, #22 and #23, are currently “weakened”: nobody has answered the objections against them. The problem itself “holds”. If someone answers #24 or #25 convincingly, the recomputation restores their strength — no model involved.</p>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="section" id="s6">
+      <div id="s6c">
+      <div class="section-header">
+        <div class="section-number">06</div>
+        <h2 class="section-title">Voting</h2>
+      </div>
+      <div class="subsection">
+        <p>Voting is the step after understanding, and right now it is <span class="st st-hidden">hidden</span>. The code is written but switched off on the test instance while testers work through the first half. Votes are designed to be deliberative: their outcome controls nothing automatically.</p>
+
+        <h3 class="subsection-title">Weight comes from a conversation, not a history <span class="st st-hidden">hidden</span></h3>
+        <p>Most people read rather than write. Weight built from your own posts would zero out the careful reader and reward whoever writes the most. So voting weight comes from a fresh conversation with AI about the very question being voted on. Whether the person ever posted in the thread does not matter.</p>
+        <pre class="formula">weight = 1 + 4 × (score / maximum)      range 1…5</pre>
+        <p>The floor is one, not zero. Anyone who skips the conversation or does poorly still votes, with weight 1: the conversation reveals, it does not filter. In the prototype the ceiling is five; each community will set the exact multiplier for itself.</p>
+
+        <h3 class="subsection-title">Interlocutor and judge are separate <span class="st st-hidden">hidden</span></h3>
+        <p>The conversation is led by an interlocutor. It sees a frozen snapshot of the thread and the person’s replies, but it does not know the criteria, gives no scores and reports no progress. When the person decides they are ready, a judge reads the whole conversation once and scores it. The separation is load-bearing: an interlocutor that knew the rubric would coach toward it, and the score would measure its hints rather than the person’s understanding. The judge model is fixed for the whole vote so that everyone is scored on the same terms.</p>
+        <p>The judge looks for six things: can the person lay out the main positions, including the one they are voting against; state the strongest argument against their own choice; name the point where the sides genuinely part ways; tell what is unresolved from what is established; name the consequences of the decision and the cost of getting it wrong; and pull all of it into one picture. The material is this thread, not general knowledge — otherwise the test would measure erudition rather than engagement.</p>
+
+        <h3 class="subsection-title">Votes are public <span class="st st-plan">planned</span></h3>
+        <p>It has been decided that a vote, its weight and the conversation behind it are visible to everyone, except for sensitive data: email, the login after an account is erased, personal details inside the text. The system does not compute or store reputation; its only duty is to make voting history readable, and people draw their own conclusions about each other. The interface does not show any of this yet.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · if there were a vote</p>
+          <p>Suppose a deliberative vote opened on #21 about what to ask of the authorities. The interlocutor might ask how temporary protection differs from refugee status, why the legal-exit point undermines the fairness argument, and what is known about practice in Poland. Someone who knows only “for” or “against” votes with weight 1; someone who works through both sides and names what remains unproven ends up closer to 5.</p>
+        </div>
+        <p>An honest caveat: a language model already passes this conversation at 74 out of 100, which is a weight of almost 4. The prototype models the mechanics of weighting; it is not protected against bots. Sections 7 and 10 deal with what follows from that.</p>
+      </div>
+      </div>
+    </section>
+
+    <section class="section" id="s7">
+      <div id="s7c">
+      <div class="section-header">
+        <div class="section-number">07</div>
+        <h2 class="section-title">Who gets to vote</h2>
+      </div>
+      <div class="subsection">
+        <p>A good text proves only that someone wrote a good text. It does not prove there is a unique human behind it — least of all now, when machines write too. So personhood is established not by the score but by a separate ladder of checks. Each rung switches on when votes start to decide more, not before: demanding a passport to join a discussion would drive away exactly the people who most need it.</p>
+        <ul class="gp-list">
+          <li><strong>Invitations</strong> <span class="st st-live">live</span>. Sign-up only with a code issued by the project. The next step on this rung is a web of trust, where participants hand out codes themselves.</li>
+          <li><strong>Signals</strong> <span class="st st-live">partly live</span>. Accounts that network signals suggest belong to one person are merged when counting: evidence shows “independent N”, not the raw number of marks. Other signals of what an account costs to run are not built yet.</li>
+          <li><strong>Passport without disclosure</strong> <span class="st st-plan">planned</span>. A zero-knowledge proof: the system learns that a unique person with a real document stands behind the account, but sees neither the name nor the number. In progress, not on the test instance.</li>
+          <li><strong>The Node device</strong> <span class="st st-plan">planned</span>. Only for national and city-scale votes, where coercion is possible (section 10).</li>
+        </ul>
+        <p>There is no live expert review at this stage. So no conclusions about security should be drawn from the prototype: it shows how weighting works, not that weighting cannot be gamed.</p>
+      </div>
+      </div>
+    </section>
+
+    <section class="section" id="s8">
+      <div id="s8c">
+      <div class="section-header">
+        <div class="section-number">08</div>
+        <h2 class="section-title">Exit and factions</h2>
+      </div>
+      <div class="subsection">
+        <h3 class="subsection-title">Exit is free <span class="st st-rule">principle</span></h3>
+        <p>Anyone can leave at any time — no conversation, no weight, no one’s permission. No future mechanism will be put in front of the exit: not a vote, not a threshold, not a fee. This is the main defence against capture. Whoever seizes the platform gets an empty shell: the discussions are open, and the people leave and carry on elsewhere. An idea strangled at birth never comes to life, so the right to leave is not up for a vote by any majority.</p>
+        <p>What exactly people take with them — their own posts, a thread, the whole graph — is not decided yet. There is no fork mechanism in the code <span class="st st-plan">planned</span>.</p>
+
+        <h3 class="subsection-title">A faction is a set of agreements, not a membership <span class="st st-live">live</span></h3>
+        <p>Nobody joins a faction. The system computes it: a faction is the people with a similar set of agreements on specific claims. Someone can side with one group on the law and with another on how it is applied, and that is visible. It removes the forced choice of “whose side are you on”: people vote for something specific instead of against someone.</p>
+        <div class="gp-example">
+          <p class="gp-example-label">#21 · factions</p>
+          <p>A supporter of the requirement in #22 and an opponent in #26 can both agree with #28 — that enforcement has already gone beyond the text of the decision. In an ordinary argument that would be lost. On the position map it is common ground to start from.</p>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="section" id="s9">
+      <div id="s9c">
+      <div class="section-header">
+        <div class="section-number">09</div>
+        <h2 class="section-title">The record</h2>
+      </div>
+      <div class="subsection">
+        <h3 class="subsection-title">The one-hour rule <span class="st st-live">live</span></h3>
+        <p>A published text is never edited — not by its author, not by a moderator, not by AI. Others reply to it, quote it, and build concessions on it; a retroactive edit would break everything stacked on top. Within an hour of publishing, and only while nobody has replied, a text can be taken down. After that, the author can retract it — it is marked as retracted and drops out of the strength calculation — or append a note.</p>
+
+        <h3 class="subsection-title">A hash-chained log <span class="st st-live">live</span></h3>
+        <p>Every action goes into an append-only event log. Each entry carries the hash of the one before, and a single command verifies the whole chain: if a row was edited, removed or backdated, the chain breaks at that point. The position map is computed from this log, not from the current state of the database.</p>
+
+        <h3 class="subsection-title">An external anchor <span class="st st-plan">planned</span></h3>
+        <p>For now the chain is verified by whoever holds the database. The next step is to commit the Merkle root of each batch of events to Solana once the one-hour window closes, and to store a snapshot of the corpus in permanent storage such as Arweave. Then anyone could spot tampering without trusting the project. Open reading for outside AI belongs here too: any assistant can read the discussions directly and for free, so that no single model holds the picture of a problem.</p>
+
+        <h3 class="subsection-title">Deleting an account <span class="st st-plan">planned</span></h3>
+        <p>Texts remain under an irrevocable licence: others have replied to them, and removing them would tear holes in other people’s reasoning. Account deletion that erases personal data while leaving contributions in place is built in a separate branch and has not been deployed yet.</p>
+      </div>
+      </div>
+    </section>
+
+    <section class="section" id="s10">
+      <div id="s10c">
+      <div class="section-header">
+        <div class="section-number">10</div>
         <h2 class="section-title">Open questions</h2>
       </div>
       <div class="subsection">
-        <p>This section is an explicit list of what is unresolved in the v0.5 architecture. Open questions are an invitation to substantive discussion, not a sign of the document's weakness. Each question has a context (why it is open), the options considered (what has already been thought through), and a current status.</p>
-        <h3 class="subsection-title">Architectural questions</h3>
-        <p class="block-label">5.1. IPFS/Arweave hybrid strategy for different classes of content</p>
-        <p><em>Context:</em> off-chain storage of full texts and other significant artifacts has two main options — IPFS (cheaper, requires constant pinning, no 10+ year guarantee) and Arweave (more expensive, permanent storage, a long-term retention guarantee).</p>
-        <p><em>Options considered:</em></p>
+        <p>These are the things the project has no answer to yet. A leaning is named only where a decision has already been recorded.</p>
         <ul class="gp-list">
-          <li>Everything on Arweave — financially unacceptable for active content</li>
-          <li>Everything on IPFS with active pinning — insufficiently reliable for finalized significant artifacts</li>
-          <li>Hybrid by content type: active discussions on IPFS, finalized decisions and important documents on Arweave</li>
+          <li><strong>Weight and agents.</strong> A model passes the conversation as well as many people do (section 6). AI may help a person understand a thread, but the conversation itself has to be taken by the person, not by their agent. How to ensure that is undecided.</li>
+          <li><strong>When a vote binds.</strong> What has to happen for a vote’s outcome to decide anything, and who decides that — postponed.</li>
+          <li><strong>Forking.</strong> What people take with them when they leave, and how to handle hard cases where both sides need the same thread.</li>
+          <li><strong>Scoring across languages.</strong> Does the model score Russian, Ukrainian, English and its weaker languages the same way? Without measurements, parity cannot be promised.</li>
+          <li><strong>Who pays for AI.</strong> Today there is one provider and a shared project key. How to get to several models without handing any of them the role of default judge, and how participation should be paid for, is undecided. Open reading for outside AI is part of the answer, not all of it.</li>
+          <li><strong>Public votes and pressure.</strong> Votes and conversations are visible to all and kept forever, while participants write under pseudonyms. Where is the line beyond which openness starts working against the freedom to vote?</li>
         </ul>
-        <p><em>Current leaning:</em> hybrid. But the specific criteria for moving an artifact from "active" to "finalized" are not defined.</p>
-        <p class="block-label">5.2. Protecting the PoI calibration dialogue from prompt injection and LLM proxies</p>
-        <p><em>Context:</em> PoI calibration is conducted through an AI component. With cheap text generation, an attacker can pass calibration through their own LLM, optimized against the known scoring prompt — texts that pass the filter without any real thinking. The textual layer alone does not cut off this attack (see 3.6); the question is how calibration leans on the identity and social layers.</p>
-        <p><em>Options considered:</em></p>
-        <ul class="gp-list">
-          <li>Randomizing the order and wording of dialogue questions</li>
-          <li>Checking consistency across several calibration sessions separated in time</li>
-          <li>Human peer review after the AI's initial assessment in contested cases</li>
-          <li>Tying calibration to the identity layer (a unique, uncoerced participant) for higher-sensitivity votes</li>
-        </ul>
-        <p><em>Current leaning:</em> a combination of approaches with escalation of contested cases to live peer review; the exact balance and escalation threshold are not defined.</p>
-        <p class="block-label">5.3. UI for competing translations: visual neutrality</p>
-        <p><em>Context:</em> a single original may have several competing translations into the same language. The UI must show the competition without making any one translation visually dominant by default.</p>
-        <p><em>Options considered:</em></p>
-        <ul class="gp-list">
-          <li>By default, show the translation by the author with the highest PoI weight, with an explicit indicator that alternatives exist</li>
-          <li>Show all competing translations simultaneously</li>
-          <li>Alternate which translation is shown at random across sessions</li>
-        </ul>
-        <p><em>Current leaning:</em> the first option with obvious switching, but the visual design needs work.</p>
-        <p class="block-label">5.4. Indexing the multilingual graph</p>
-        <p><em>Context:</em> off-chain graph indexing must support both full-text search per language and semantic search via multilingual embeddings.</p>
-        <p><em>Options considered:</em></p>
-        <ul class="gp-list">
-          <li>Separate indexes per language + a separate semantic index</li>
-          <li>A single system via multilingual embeddings</li>
-          <li>A hybrid prioritizing exact language match over semantic match</li>
-        </ul>
-        <p><em>Current leaning:</em> hybrid. The exact weighting parameters are not defined.</p>
-        <p class="block-label">5.5. Exact balance of collapsing vs nuance in semantic search</p>
-        <p><em>Context:</em> AI helps a participant decide whether their claim is new or close to an existing one. Collapsing too aggressively loses nuance; collapsing too weakly creates noise.</p>
-        <p><em>Options considered:</em></p>
-        <ul class="gp-list">
-          <li>A fixed semantic-proximity threshold as a global parameter</li>
-          <li>An adaptive threshold, changeable by each Sphere through a vote</li>
-          <li>An "AI confidence" scale with several levels of prompts: from mandatory to advisory</li>
-        </ul>
-        <p><em>Current leaning:</em> the third option. The exact levels are not defined.</p>
-        <p class="block-label">5.6. Specific format of the standardized Noosphere AI Layer API</p>
-        <p><em>Context:</em> connecting any models requires a formal interface.</p>
-        <p><em>Options considered:</em></p>
-        <ul class="gp-list">
-          <li>gRPC with strict typed contracts</li>
-          <li>REST API with JSON schemas</li>
-          <li>An OpenAI-compatible API as the base standard (extended for Noosphere's needs)</li>
-        </ul>
-        <p><em>Current leaning:</em> the third option — broad compatibility with existing wrappers and a low barrier to connecting new models.</p>
-        <p class="block-label">5.7. Validation mechanism for wrappers of new models</p>
-        <p><em>Context:</em> anyone can write a wrapper to connect a new model to Noosphere. How to guard against poorly implemented wrappers that distort results?</p>
-        <p><em>Options considered:</em></p>
-        <ul class="gp-list">
-          <li>An audit of wrappers by the development team before admission</li>
-          <li>Open-source wrappers with public code review</li>
-          <li>A standardized test set on which a wrapper must show certain results</li>
-        </ul>
-        <p><em>Current leaning:</em> a combination of the second and third. Authoritarian auditing by a single team contradicts the project's general principles.</p>
-        <h3 class="subsection-title">Economic questions</h3>
-        <p class="block-label">5.8. Specific scheme for distributing $NOS at launch</p>
-        <p><em>Status:</em> in development as a separate economic document.</p>
-        <p class="block-label">5.9. SphereCap parameters and the logic of setting them</p>
-        <p><em>Current leaning:</em> the starting SphereCap value is tied to the average stake of the first cohort of participants; changing SphereCap happens through a Sphere vote with a raised approval threshold.</p>
-        <p class="block-label">5.10. Economics of the "Sphere's default AI"</p>
-        <p><em>Context:</em> for participants who haven't configured their own AI, the Sphere may provide a base model for payment in $NOS. Who exactly pays? The Sphere from its treasury? The participant from their stake? Both?</p>
-        <p><em>Options considered:</em></p>
-        <ul class="gp-list">
-          <li>The Sphere pays fully, costs covered from the treasury</li>
-          <li>The participant pays themselves through small deductions from their stake</li>
-          <li>Hybrid: base usage free (from the treasury), intensive usage at the participant's expense</li>
-        </ul>
-        <p><em>Current leaning:</em> the third option. The exact thresholds are not defined.</p>
+
+        <h3 class="subsection-title">Direction <span class="st st-plan">planned</span></h3>
+        <p><strong>Communities.</strong> On top of the shared graph, communities with their own rules: what counts as a decision, how a vote is opened, which rung of verification applies when. There will be no closed communities: everything stays readable, and leaving is always possible.</p>
+        <p><strong>The Node.</strong> For votes where coercion is possible, an open specification for a device that confirms a living person without revealing who they are. Partners would build it, not the project, and ordinary participation will never require one.</p>
+        <p><strong>The token.</strong> $NOS is intended as a utility token. Its tokenomics will be published before launch. There is no token today, and taking part in the prototype gives no right to tokens or to any reward.</p>
       </div>
-    
       </div>
     </section>
 
-    <section class="section" id="section-06">
-      <div id="s06c">
+    <section class="section" id="gloss">
+      <div id="sGc">
       <div class="section-header">
-        <div class="section-number">Part 6</div>
-        <h2 class="section-title">Long-term vision</h2>
-      </div>
-      <div class="subsection">
-        <p>This section describes the direction in which the project develops beyond the horizon of the current roadmap. This is a vision, not a plan. Specific timelines and forms depend on the success of the preceding stages and the project's real dynamics.</p>
-        <h3 class="subsection-title">6.1. From Solana to an own protocol</h3>
-        <p>Solana is scaffolding for the 0–2 year horizon. It provides the transaction speed and low cost needed at the stage of proving the mechanics work. Solana's architectural constraints (the degree of validator centralization, regulatory exposure) are acceptable for this stage, but in the long term require migration.</p>
-        <p>On the 2–4 year horizon — the launch of an own Noosphere Protocol testnet with PoI as a native element of consensus. This means the PoI of validator participants influences their weight in validation, alongside stake — which carries the "argument over stake" principle from the application level down to the level of the protocol itself.</p>
-        <p>On the 4–6 year horizon — the Noosphere Protocol mainnet. Spheres existing on Solana migrate with their graphs and reputation.</p>
-        <h3 class="subsection-title">6.2. The hardware layer</h3>
-        <p>The Node is a device optimized for mass distribution, with the base functionality of a Noosphere Protocol node and an optional coercion-resistance function (via a LiDAR sensor). This is not a mandatory condition of participation, but an additional protection layer for votes that require heightened resistance to coercion.</p>
-        <p>The hardware roadmap is tied to the documentary film project "Asymmetry" — the devices appear in the film as part of its world, the dev kit opens during production, the first production run is ready by the time of the premiere.</p>
-        <p>The long-term hardware trust model: an open specification based on RISC-V + OpenTitan; decentralized production across several independent factories with robotic assembly and on-chain attestation of every device.</p>
-        <h3 class="subsection-title">6.3. The ecosystem of Spheres</h3>
-        <p>In the long term, Noosphere is not a single platform with several Spheres, but an infrastructure for an arbitrary number of Spheres across different domains: governance, science, education, economics, culture. Inter-Sphere interaction is a separate architectural layer providing the transfer of reputation, the citation of decisions, and coordination between Spheres.</p>
-        <h3 class="subsection-title">6.4. Evolution of the role of AI</h3>
-        <p>In the v0.5 architecture, AI is a participant in the system with its own type of constraints, and there is a multiplicity of AI models chosen by participants. In the long term, AI components may acquire their own PoI profile, accrued through their argumentative activity, and become full participants in votes alongside humans. The ethical boundaries of such a development are a separate class of open questions, requiring work long before the technical possibility arrives.</p>
-        <h3 class="subsection-title">6.5. AI Pluralism as an ecosystem</h3>
-        <p>As the system develops, an ecosystem may form around the Noosphere AI Layer: specialized models for different tasks and Spheres (legal, scientific, cultural, sector-specific); competition among wrappers for quality and speed; a market of AI services within Spheres. This means Noosphere becomes not merely a platform for collective decisions, but an infrastructure in which different approaches to working with human thought through AI evolve.</p>
-      </div>
-    
-      </div>
-    </section>
-
-    <section class="section" id="app-A">
-      <div id="sAc">
-      <div class="section-header">
-        <div class="section-number">Appendix A</div>
+        <div class="section-number">A</div>
         <h2 class="section-title">Glossary</h2>
       </div>
       <div class="subsection">
         <ul class="gp-list">
-          <li><em>Sphere</em> — a collective subject of Noosphere, united by a shared treasury, argumentation graph, and voting rules.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>PoI (Proof of Intelligence)</em> — an assessment of the quality of a participant's demonstrated argumentation by five structural criteria.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Claim</em> — an assertion in the argumentation graph.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Argument</em> — an argument for or against a claim.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Endorsement</em> — support for an existing node without creating a new one.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Translation</em> — a node in the graph representing the translation of another node into another language; itself a contestable claim.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Relation types</em> — SUPPORTS, REBUTS, UNDERCUTS, QUALIFIES, plus Translation as a special type.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>SphereCap</em> — the stake ceiling in the vote weight formula, set by each Sphere independently.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Contestability</em> — a property of the architecture whereby every system decision is contestable by the same mechanism as any claim.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Fork</em> — the creation of a new Sphere on the basis of an existing one, with the transfer of graph and reputation; a defense mechanism against capture.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>$NOS</em> — the internal functional currency of Noosphere.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Multisig</em> — a mechanism for executing a Sphere's decisions in off-chain actions through the distributed signature of several holders.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Coercion-resistance</em> — a class of coercion-protection problem, addressed by a combination of software and hardware measures.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Noosphere AI Layer</em> — a standardized interface through which any AI model can be connected to work with Noosphere.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>AI Pluralism</em> — an architectural principle whereby not one AI model works in the system, but a multiplicity of models chosen by each participant.</li>
-        </ul>
-        <ul class="gp-list">
-          <li><em>Argumentation Interaction Layer</em> — the architectural layer describing a participant's interaction with the graph at the moment of writing and viewing.</li>
+          <li><em>Problem</em> — a stated harm with people affected and a scale; the top level of a discussion.</li>
+          <li><em>Root</em> — what a discussion starts from: a problem, question, proposal, thesis or analysis.</li>
+          <li><em>Argument</em> — a reply to a specific claim, with a required type: for, against, clarification, question, restatement.</li>
+          <li><em>Undercut</em> — a reply aimed not at the conclusion but at its basis: a highlighted fragment it does not follow from.</li>
+          <li><em>Concession</em> — “I concede”, with a verbatim quote of what is conceded.</li>
+          <li><em>Solutions registry</em> — what was tried, where, and how it went, failures included.</li>
+          <li><em>Evidence</em> — rules, reports and personal experience, each with a source and a server-checked excerpt.</li>
+          <li><em>Argument score</em> — a one-time score of a published text; not a score of the person and not the weight of a vote.</li>
+          <li><em>Argument strength</em> — whether an argument survived the dispute; computed from the thread, without AI.</li>
+          <li><em>Position map</em> — who held their view, who never tested it, who changed their mind; from the log of marks only.</li>
+          <li><em>Faction</em> — people with a similar set of agreements; nobody joins one.</li>
+          <li><em>Voting dialogue</em> — a conversation with AI about the thread before voting; yields a weight from 1 to 5.</li>
+          <li><em>One-hour rule</em> — a text can be taken down within an hour if no one has replied; it can never be edited.</li>
+          <li><em>$NOS</em> — a planned utility token; tokenomics before launch.</li>
         </ul>
       </div>
-    
       </div>
     </section>
 
@@ -844,7 +634,7 @@ body {
 </section>
 
 <footer class="footer">
-  <div>NOOSPHERE / 2026</div>
+  <div>NOOSPHERE / NOVEMBER 2026</div>
   <div>v 0.6 / DRAFT</div>
 </footer>
 
@@ -866,15 +656,16 @@ langSelect.addEventListener('change', () => selectLang(langSelect.value));
 
 const EN_DATA = {
   code:'en', dir:'ltr',
-  heroTitle:'System <em>architecture</em>',
-  heroSubtitle:'The technical components, architectural principles, and open questions of an infrastructure for collective decisions: a typed argumentation graph, PoI-weighted voting, and a pluralistic AI layer.',
+  heroTitle:'How Noosphere <em>works</em>',
+  heroSubtitle:'What already runs in the prototype, what is only designed so far, and which questions are still open. Greypaper v0.6, November 2026.',
   sidebarLabel:'Contents',
-  nav:['Context','Architectural principles','Technical components','Roadmap','Open questions','Long-term vision','Glossary'],
+  nav:['The problem','Where things stand','Problems and the graph','Registry and evidence','AI alongside people','Voting','Who gets to vote','Exit and factions','The record','Open questions','Glossary'],
   ctaDivider:'Get in touch',
   ctaTitle:'Telegram <br>\n    or <em>email.</em>',
   ctaSub:'Tell us who you are and what you can offer.'
 };
-['s00','s02','s03','s04','s05','s06','sA'].forEach(id => {
+const SECTION_IDS = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','sG'];
+SECTION_IDS.forEach(id => {
   const el = document.getElementById(id + 'c');
   if (el) EN_DATA[id] = el.innerHTML;
 });
@@ -884,9 +675,9 @@ function applyLang(t) {
   document.getElementById('gp-title').innerHTML = t.heroTitle;
   document.getElementById('gp-subtitle').textContent = t.heroSubtitle;
   document.getElementById('gp-sb-label').textContent = t.sidebarLabel;
-  const navIds = ['gp-nav-00','gp-nav-02','gp-nav-03','gp-nav-04','gp-nav-05','gp-nav-06','gp-nav-A'];
+  const navIds = ['gp-nav-1','gp-nav-2','gp-nav-3','gp-nav-4','gp-nav-5','gp-nav-6','gp-nav-7','gp-nav-8','gp-nav-9','gp-nav-10','gp-nav-G'];
   navIds.forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = t.nav[i]; });
-  ['s00','s02','s03','s04','s05','s06','sA'].forEach(id => {
+  SECTION_IDS.forEach(id => {
     const el = document.getElementById(id + 'c');
     if (el && t[id]) el.innerHTML = t[id];
   });
