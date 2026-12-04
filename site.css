@@ -60,6 +60,7 @@ ol.list li::before { content: counter(n); width: auto; height: auto; background:
 .toc a { display: block; padding: 7px 0; font-family: var(--display); font-size: 16px; line-height: 1.35; color: var(--muted); text-decoration: none; transition: color .25s; }
 .toc a:hover, .toc a.active { color: var(--text); }
 .page.home { padding-top: 40px; }
+@media (min-width: 760px) { #how .lead { font-size: 19px; } #how .lead:first-of-type { white-space: nowrap; } } /* первая фраза — в одну строку */
 .contact { max-width: var(--maxw); margin: 0 auto; padding: 30px 22px 0; text-align: center; }
 .contact h2 { margin-bottom: 14px; }
 .contact p { margin-bottom: 30px; }
