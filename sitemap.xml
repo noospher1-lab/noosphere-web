@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://noosphere.live/ru</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://noosphere.live/ru"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noosphere.live/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noosphere.live/"/>
+  </url>
+  <url>
+    <loc>https://noosphere.live/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://noosphere.live/ru"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noosphere.live/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noosphere.live/"/>
+  </url>
+  <url>
+    <loc>https://noosphere.live/greypaper/ru</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://noosphere.live/greypaper/ru"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noosphere.live/greypaper/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noosphere.live/greypaper/en"/>
+  </url>
+  <url>
+    <loc>https://noosphere.live/greypaper/en</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://noosphere.live/greypaper/ru"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noosphere.live/greypaper/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noosphere.live/greypaper/en"/>
+  </url>
+  <url>
+    <loc>https://noosphere.live/contributors/ru</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://noosphere.live/contributors/ru"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noosphere.live/contributors/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noosphere.live/contributors/en"/>
+  </url>
+  <url>
+    <loc>https://noosphere.live/contributors/en</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://noosphere.live/contributors/ru"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noosphere.live/contributors/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noosphere.live/contributors/en"/>
+  </url>
+  <url>
+    <loc>https://noosphere.live/license</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+</urlset>
