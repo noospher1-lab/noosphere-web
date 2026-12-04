@@ -11,48 +11,9 @@
 <meta name="theme-color" content="#03050a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=JetBrains+Mono:wght@400;500&family=Saira:wght@400&family=Exo+2:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Inter:wght@400;500;600&family=Saira:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 <style>
-  :root {
-    --bg:        #03050a;
-    --bg-soft:   #070b14;
-    --ivory:     #e8e2d6;
-    --ivory-dim: #9a958b;
-    --bronze:    #d8af6e;
-    --blue:      #5fa8ff;
-    --line:      rgba(232,226,214,0.10);
-    --maxw:      760px;
-  }
-
-  * { box-sizing: border-box; }
-
-  html, body {
-    margin: 0; padding: 0;
-    background: var(--bg);
-    color: var(--ivory);
-    font-family: 'Newsreader', Georgia, serif;
-    font-weight: 300;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  body {
-    background:
-      radial-gradient(ellipse 90% 60% at 50% 0%, rgba(20,32,58,0.55), transparent 70%),
-      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(40,28,12,0.35), transparent 70%),
-      var(--bg);
-    background-attachment: fixed;
-  }
-
-  ::selection { background: rgba(95,168,255,0.25); color: #fff; }
-
-  .mono {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 400;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-  }
-
   /* ---------- шапка: одна полоса с первого экрана ----------
      Слева знак, справа кнопки (.top-nav). Вверху страницы прозрачная, с
      начала прокрутки — полупрозрачное стекло (класс .visible): текст под ней
@@ -61,8 +22,8 @@
     position: fixed; top: 0; left: 0; right: 0; z-index: 50;
     display: flex; align-items: center; gap: 14px;
     min-height: 72px; padding: 14px 22px;
-    background: transparent; border-bottom: 1px solid transparent;
-    transition: background 0.4s ease, border-color 0.4s ease;
+    background: transparent; 
+    transition: background 0.4s ease;
   }
   header.visible {
     background: rgba(3,5,10,0.5);
@@ -102,7 +63,7 @@
     position: absolute; left: 50%; top: 50%; z-index: 2;
     transform: translate(-50%, -50%);
     padding-left: 0.34em; /* гасит хвостовой трекинг, чтобы центр слова совпал с ядром */
-    font-family: 'Saira', 'JetBrains Mono', sans-serif; font-weight: 400;
+    font-family: 'Saira', sans-serif; font-weight: 400;
     letter-spacing: 0.34em; font-size: clamp(26px, 7.2vw, 54px);
     text-transform: uppercase; line-height: 1; white-space: nowrap;
   }
@@ -116,25 +77,19 @@
     content: ""; position: absolute; inset: -12%; z-index: -1; pointer-events: none;
     background: radial-gradient(closest-side, rgba(11,16,32,0.9), transparent);
   }
-  .hero-word::before {
-    content: ""; position: absolute; z-index: -1;
-    left: -14%; right: -14%; top: 50%; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(95,168,255,0.35), rgba(255,250,235,0.5), rgba(216,175,110,0.35), transparent);
-  }
   /* Две строки героя: обещание способности, а не описание продукта.
      Вторая тише и уже первой — читается как продолжение, а не как второй
      заголовок. */
   .hero-line {
     margin: 26px 0 0; max-width: 46ch;
-    font-family: 'Newsreader', Georgia, serif; font-weight: 400;
+    font-family: var(--display); font-weight: 400;
     font-size: clamp(24px, 4.4vw, 40px);
-    line-height: 1.2; letter-spacing: -0.01em; color: var(--ivory);
+    line-height: 1.2; letter-spacing: -0.01em; color: var(--text);
   }
-  .hero-line em { font-style: italic; color: var(--bronze); }
   .hero-sub {
     margin: 16px 0 0; max-width: 66ch;
     font-size: clamp(15px, 2.1vw, 19px); line-height: 1.55;
-    color: var(--ivory-dim);
+    color: var(--body);
   }
   /* Низкие окна: под сферой теперь стоит текст, а не одна строка. Размер
      сферы не трогаем — сжимаем типографику, а указатель прокрутки убираем
@@ -142,9 +97,6 @@
   @media (max-height: 780px) {
     .hero-line { font-size: clamp(22px, 3.2vw, 30px); margin-top: 18px; }
     .hero-sub { font-size: clamp(14px, 1.9vw, 16px); margin-top: 12px; max-width: 62ch; }
-  }
-  @media (max-height: 700px) {
-    .hero-scroll { display: none; }
   }
   /* Узкие экраны: трекинг в 0.34em растягивает лого почти во всю ширину, и
      заголовок под ним слипается с ним даже при том же отступе, что на
@@ -178,192 +130,16 @@
     .hero-word { font-size: clamp(16px, 2.6vw, 26px); letter-spacing: 0.28em; padding-left: 0.28em; }
     .hero-line { grid-column: 2; grid-row: 2; margin: 0; font-size: clamp(19px, 2.9vw, 28px); }
     .hero-sub { grid-column: 2; grid-row: 3; margin: 10px 0 0; font-size: clamp(13px, 1.8vw, 16px); line-height: 1.5; }
-    .hero-scroll { display: none; }
   }
-  /* Кнопка — то же затмение, что и знак: тёмная внутри, ободок голубой →
-     золотой → голубой, слабая корона вокруг. Один вид на всю страницу. */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-height: 54px; padding: 0 44px; border-radius: 999px;
-    border: 1.5px solid transparent;
-    background: linear-gradient(#0a1020, #0a1020) padding-box,
-      linear-gradient(90deg, #78acff 0%, #b7c5d4 24%, #f6deaa 50%, #b7c5d4 76%, #78acff 100%) border-box;
-    font-family: 'Saira', 'Exo 2', sans-serif; font-weight: 400; font-size: 18px; letter-spacing: 0.06em;
-    color: #f6ead0; text-decoration: none; white-space: nowrap;
-    box-shadow: 0 0 30px rgba(246,214,160,0.24);
-    transition: box-shadow 0.3s, color 0.3s;
-  }
-  .btn:hover { color: #fff; box-shadow: 0 0 46px rgba(246,214,160,0.46); }
-  .btn:focus-visible, .nav-link:focus-visible, .lang-select:focus-visible { outline: 2px solid #78acff; outline-offset: 4px; }
-  .btn.small { min-height: 40px; padding: 0 22px; font-size: 15px; letter-spacing: 0.04em; box-shadow: none; }
-  .btn.small:hover { box-shadow: 0 0 22px rgba(246,214,160,0.34); }
   .hero-cta { margin: 32px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative; z-index: 1; }
   .hero-cta .btn { min-width: 260px; }
-  .cta-alt { margin: 0; font-size: 16px; color: var(--ivory-dim); }
+  .cta-alt { margin: 0; font-size: 16px; color: var(--body); }
   .hero-line, .hero-sub { position: relative; z-index: 1; }
   @media (orientation: landscape) and (max-height: 500px) {
     .hero-cta { grid-column: 2; grid-row: 4; align-items: flex-start; margin-top: 16px; gap: 10px; }
     .hero-cta .btn { min-height: 46px; min-width: 0; padding: 0 34px; }
     .cta-alt { font-size: 14px; }
   }
-  .hero-scroll { display: none !important; }
-  .hero-scroll {
-    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
-    font-family: 'JetBrains Mono', monospace; font-size: 10px;
-    letter-spacing: 0.3em; text-transform: uppercase; color: var(--ivory-dim);
-    animation: bob 2.4s ease-in-out infinite;
-  }
-  @keyframes bob { 0%,100%{ transform: translate(-50%,0); opacity:0.5; } 50%{ transform: translate(-50%,6px); opacity:1; } }
-
-  /* ---------- section shell ---------- */
-  main { position: relative; z-index: 2; }
-  section.layer {
-    max-width: var(--maxw);
-    margin: 0 auto;
-    padding: 15svh 22px;
-    border-top: 1px solid var(--line);
-  }
-  section.layer:first-of-type { border-top: none; }
-
-  .eyebrow {
-    display: flex; align-items: baseline; gap: 14px;
-    margin-bottom: 30px;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.24em; text-transform: uppercase;
-    color: var(--ivory-dim);
-  }
-  .eyebrow .step {
-    color: var(--bg); background: var(--bronze);
-    padding: 2px 9px; border-radius: 2px; font-weight: 500;
-    letter-spacing: 0.1em;
-  }
-  .eyebrow .rule { flex: 1; height: 1px; background: var(--line); }
-
-  h2 {
-    font-family: 'Newsreader', serif; font-weight: 400;
-    font-size: clamp(30px, 5.2vw, 50px);
-    line-height: 1.08; letter-spacing: -0.01em;
-    margin: 0 0 34px; color: var(--ivory);
-  }
-  h2 em { font-style: italic; color: var(--bronze); }
-
-  h3 {
-    font-family: 'JetBrains Mono', monospace; font-weight: 500;
-    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--blue); margin: 46px 0 14px;
-  }
-
-  p.lead {
-    font-size: clamp(20px, 2.6vw, 25px);
-    line-height: 1.5; color: var(--ivory);
-    margin: 0 0 26px;
-  }
-  p {
-    font-size: 18px; line-height: 1.66; color: #cfc9bd;
-    margin: 0 0 20px;
-  }
-  p strong { color: var(--ivory); font-weight: 400; }
-
-  .pullquote {
-    font-family: 'Newsreader', serif; font-style: italic;
-    font-weight: 300; font-size: clamp(22px, 3.4vw, 30px);
-    line-height: 1.4; color: var(--ivory);
-    margin: 40px 0; padding-left: 26px;
-    border-left: 2px solid var(--bronze);
-  }
-  .pullquote.blue { border-left-color: var(--blue); }
-
-  /* requirement / failure lists — structural, not decorative */
-  .grid-list { margin: 30px 0; border-top: 1px solid var(--line); }
-  .grid-list .row {
-    display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px;
-    padding: 20px 0; border-bottom: 1px solid var(--line);
-    align-items: baseline;
-  }
-  .grid-list .row .k {
-    font-family: 'JetBrains Mono', monospace; font-size: 13px;
-    letter-spacing: 0.04em; color: var(--blue); text-transform: none;
-  }
-  .grid-list .row .v { font-size: 16px; line-height: 1.55; color: #cfc9bd; }
-  @media (max-width: 560px) {
-    .grid-list .row { grid-template-columns: 1fr; gap: 6px; }
-  }
-
-  /* Четыре способности. Та же сетка «мono-ключ слева / текст справа», что и
-     у .grid-list, но с настоящими заголовками: это не перечень свойств, а
-     четыре ступени, и каждая должна читаться как отдельное обещание. */
-  .abilities { list-style: none; margin: 34px 0 0; padding: 0; border-top: 1px solid var(--line); }
-  .abilities li {
-    display: grid; grid-template-columns: auto 1fr; gap: 0 22px;
-    padding: 26px 0; border-bottom: 1px solid var(--line);
-  }
-  .abilities .n {
-    grid-row: 1 / span 2; padding-top: 7px;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
-    letter-spacing: 0.18em; color: var(--blue);
-  }
-  .abilities h3 {
-    grid-column: 2; margin: 0 0 10px;
-    font-family: 'Newsreader', Georgia, serif; font-weight: 400;
-    font-size: clamp(20px, 2.6vw, 25px); line-height: 1.25;
-    letter-spacing: -0.005em; text-transform: none; color: var(--ivory);
-  }
-  .abilities p { grid-column: 2; margin: 0; font-size: 17px; line-height: 1.62; }
-  @media (max-width: 560px) {
-    .abilities li { grid-template-columns: 1fr; }
-    .abilities .n { grid-row: auto; padding-top: 0; margin-bottom: 10px; }
-    .abilities h3, .abilities p { grid-column: 1; }
-  }
-
-  /* список без нумерации: каждая строка — отдельное обещание */
-  .opens { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .opens li { padding: 20px 0; border-bottom: 1px solid var(--line); font-size: clamp(19px, 2.4vw, 23px); line-height: 1.45; color: var(--ivory); }
-
-  .link-types {
-    display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 10px;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
-    letter-spacing: 0.12em; text-transform: uppercase;
-  }
-  .link-types span {
-    padding: 5px 12px; border: 1px solid var(--line); border-radius: 2px;
-    color: var(--ivory-dim);
-  }
-
-  section .btn { margin: 26px 0 10px; }
-  /* ссылка — тонкий ободок «затмения» снизу, как у кнопок (та же в nav.css) */
-  .cta-alt a, main p a, footer a { color: #f0dcb2; text-decoration: none; border: 0; padding-bottom: 3px;
-    background: linear-gradient(90deg, #78acff 0%, #b7c5d4 24%, #f6deaa 50%, #b7c5d4 76%, #78acff 100%) 0 100% / 100% 1px no-repeat;
-    -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: color .25s, background-size .25s, text-shadow .25s; }
-  .cta-alt a:hover, main p a:hover, footer a:hover { color: #fff6e0; background-size: 100% 2px; text-shadow: 0 0 18px rgba(246,214,160,.45); }
-  .cta-alt a:focus-visible, main p a:focus-visible, footer a:focus-visible { outline: 2px solid #78acff; outline-offset: 4px; border-radius: 2px; }
-  .cta-alt a, main p a.go, .cta-note a, footer a { font-family: 'Saira', 'Exo 2', sans-serif; font-weight: 400; letter-spacing: .04em; text-transform: none; }
-  .cta-note {
-    margin-top: 14px; font-family: 'JetBrains Mono', monospace;
-    font-size: 12px; letter-spacing: 0.06em; color: var(--ivory-dim);
-  }
-
-  footer {
-    max-width: var(--maxw); margin: 0 auto;
-    padding: 14svh 22px 10svh; border-top: 1px solid var(--line);
-    text-align: center;
-  }
-  footer .fword {
-    display: inline-block; padding-left: 0.3em;
-    font-family: 'Saira', sans-serif; font-weight: 400;
-    letter-spacing: 0.3em; font-size: 20px; text-transform: uppercase;
-    background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  footer .meta {
-    margin-top: 22px; font-family: 'JetBrains Mono', monospace;
-    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
-    color: var(--ivory-dim); line-height: 2;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-scroll { animation: none; }
-  }
-
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
     header { min-height: 64px; padding: 10px 16px; }
     .header-word { font-size: 13px; letter-spacing: 0.22em; }
@@ -384,16 +160,16 @@
   .side-nav { margin-right: auto; }
   .side-nav-toggle, .side-nav-links .menu-only { display: none; }
   .nav-link, .lang-select {
-    font-family: 'Saira', 'Exo 2', sans-serif; font-size: 15px; letter-spacing: 0.04em;
+    font-family: var(--display); font-size: 15px; letter-spacing: 0.04em;
     color: #b7c5d4; text-decoration: none; white-space: nowrap; transition: color 0.25s;
   }
   .nav-link { padding: 10px 0; }
-  .nav-link:hover, .lang-select:hover { color: #f6deaa; }
-  .nav-link.login { color: var(--ivory); }
+  .nav-link:hover, .lang-select:hover { color: #fff; }
+  .nav-link.login { color: var(--text); }
   .lang-select-wrap { position: relative; }
   .lang-select { appearance: none; -webkit-appearance: none; background: none; border: 0; padding: 10px 18px 10px 0; cursor: pointer; }
   .lang-select-wrap::after { content: '\25BE'; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); color: #b7c5d4; font-size: 11px; pointer-events: none; }
-  .lang-select option { background: #070b14; color: var(--ivory); }
+  .lang-select option { background: #070b14; color: var(--text); }
 
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
     .top-nav { left: auto; right: 8px; height: 64px; gap: 4px; }
@@ -404,16 +180,16 @@
       display: flex; flex-direction: column; justify-content: center; gap: 6px;
       width: 44px; height: 44px; padding: 0 11px; cursor: pointer; border: 0; background: none;
     }
-    .side-nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--ivory); transition: transform 0.28s ease, opacity 0.2s ease; }
+    .side-nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--text); transition: transform 0.28s ease, opacity 0.2s ease; }
     .side-nav-links {
       display: none; position: absolute; top: calc(100% + 6px); right: 6px;
       flex-direction: column; min-width: 210px; padding: 8px 0;
-      background: rgba(6,10,20,0.98); border: 1px solid var(--line); border-radius: 14px;
+      background: rgba(6,10,20,0.98); border: 1px solid rgba(232,240,250,.12); border-radius: 14px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.5);
     }
     .side-nav.open .side-nav-links { display: flex; }
     .side-nav-links .menu-only { display: block; }
-    .side-nav-links .nav-link { font-size: 16px; padding: 12px 20px; color: var(--ivory); }
+    .side-nav-links .nav-link { font-size: 16px; padding: 12px 20px; color: var(--text); }
     .side-nav.open .side-nav-toggle span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
     .side-nav.open .side-nav-toggle span:nth-child(2) { opacity: 0; }
     .side-nav.open .side-nav-toggle span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
@@ -434,7 +210,7 @@
     <button class="side-nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="side-nav-links"><span></span><span></span><span></span></button>
     <div class="side-nav-links" id="side-nav-links">
       <a class="nav-link menu-only" href="https://graph.noosphere.live/?register=1">Регистрация</a>
-      <a class="nav-link" href="/greypaper/ru">Greypaper</a>
+      <a class="nav-link" href="/greypaper/ru">Грейпейпер</a>
       <a class="nav-link menu-only" href="/" lang="en">English</a>
     </div>
   </nav>
@@ -456,21 +232,19 @@
     <a class="btn" href="https://graph.noosphere.live/?register=1">Регистрация</a>
     <p class="cta-alt">Уже есть аккаунт? <a href="https://graph.noosphere.live/?login=1">Войти</a></p>
   </div>
-  <div class="hero-scroll">Листайте</div>
 </div>
 
-<main>
+<main class="page home">
 
-  <section class="layer" id="about">
+  <section class="section" id="about">
     <p class="lead">Решение в Пекине меняет цены в Нью-Йорке. Решение в Вашингтоне бьёт по экономике Европы. Война в Европе оставляет без хлеба Африку. И голодные дети в Конго спускаются в шахты за кобальтом для смартфона, который ты сейчас держишь в руках.</p>
     <p class="lead">Система, где за нас решают представители, больше не работает. Пора брать ответственность за наше будущее в свои руки.</p>
-    <p class="pullquote">Noosphere — базовый инструмент прямой осведомлённой демократии для миллиардов людей.</p>
+    <p class="statement">Noosphere — базовый инструмент прямой осведомлённой демократии для миллиардов людей.</p>
   </section>
 
-  <section class="layer" id="opens">
-    <div class="eyebrow"><span class="step">01</span><span class="rule"></span></div>
+  <section class="section" id="opens">
     <h2>Какие возможности это открывает</h2>
-    <ul class="opens">
+    <ul class="list big">
       <li>Остановить войны решением людей, которых они касаются, без политиков.</li>
       <li>Радикально снизить коррупцию: каждое решение и его основания видны всем.</li>
       <li>Самим принимать законы и менять те, которые не работают.</li>
@@ -479,29 +253,24 @@
     </ul>
   </section>
 
-  <section class="layer" id="how">
-    <div class="eyebrow"><span class="step">02</span><span class="rule"></span></div>
+  <section class="section" id="how">
     <h2>Как</h2>
     <p class="lead">Разбираешься в проблеме целиком, видишь все позиции, голосуешь. Кто разобрался в вопросе, получает больший вес голоса.</p>
     <p class="lead">Прототип запущен, код открыт. Как устроена система — в <a href="/greypaper/ru">грейпейпере</a>.</p>
   </section>
 
-  <section class="layer" id="contact">
-    <div class="eyebrow"><span>Связаться</span><span class="rule"></span></div>
-    <h2>Запросить <em>доступ.</em></h2>
-    <p class="lead">Напиши, кто ты и какая проблема тебя интересует.</p>
-    <a class="btn" href="https://t.me/noosphere1">Telegram</a>
-    <p class="cta-note"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
-  </section>
-
 </main>
 
-<footer>
+<section class="contact" id="contact">
+  <h2>Запросить <em>доступ.</em></h2>
+  <p>Напиши, кто ты и какая проблема тебя интересует.</p>
+  <a class="btn" href="https://t.me/noosphere1">Telegram</a>
+  <p class="mail"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
+</section>
+
+<footer class="footer">
   <div class="fword">Noosphere</div>
-  <div class="meta">
-    Декабрь 2026 / Draft<br>
-    Опубликовано под <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
-  </div>
+  <nav><a href="/greypaper/ru">Грейпейпер</a><a href="/contributors/ru">Люди</a><a href="/license">Лицензия CC BY 4.0</a></nav>
 </footer>
 
 <script>

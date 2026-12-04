@@ -5,174 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Noosphere — License</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Saira:wght@400&family=Exo+2:wght@400&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #03050a;
-  --blue: #5fa8ff;
-  --bg-elevated: #11171f;
-  --text: #e8e2d6;
-  --text-muted: #8a93a0;
-  --text-faint: #4b5562;
-  --accent: #d8af6e;
-  --border: #1c232c;
-  --max-width: 680px;
-}
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  background:
-    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(20,32,58,0.55), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(40,28,12,0.35), transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
-  color: var(--text);
-  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  font-size: 19px;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-::selection { background: var(--accent); color: var(--bg); }
-
-header.top-bar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 18px 32px;
-  background: rgba(3,5,10,0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
-  pointer-events: none;
-}
-header.top-bar > * { pointer-events: auto; }
-.logo {
-  display: flex; align-items: center; gap: 10px;
-  font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--text); text-decoration: none;
-}
-.logo-canvas { width: 36px; height: 36px; display: block; }
-.logo-word {
-  font-family: 'Saira', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase;
-  background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-@media (max-width: 520px), (min-width: 601px) and (max-width: 1140px) { .logo-word { display: none; } } /* рядом с полным меню слово не помещается */
-
-.lang-select-wrap { position: relative; }
-.lang-select {
-  appearance: none; -webkit-appearance: none;
-  background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
-  padding: 8px 30px 8px 14px; border-radius: 3px; cursor: pointer; outline: none;
-}
-.lang-select:focus { border-color: var(--accent); }
-.lang-select-wrap::after {
-  content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  color: var(--accent); font-size: 10px; pointer-events: none;
-}
-
-/* top-right nav row (matches manifesto / greypaper) */
-.top-right { display: flex; flex-direction: row; align-items: center; gap: 14px; }
-.nav-menu { display: flex; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
-.nav-menu a { color: var(--text-muted); text-decoration: none; text-align: center; padding: 8px 13px; border: 1px solid var(--border); border-radius: 3px; background: rgba(17,23,31,0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: color 0.25s, border-color 0.25s, background 0.25s; }
-.nav-menu a:hover { color: var(--text); border-color: var(--accent); background: rgba(17,23,31,0.9); }
-.nav-menu a.active { color: var(--accent); border-color: var(--accent); }
-.nav-toggle { display: none; }
-
-main {
-  max-width: var(--max-width); margin: 0 auto; padding: 112px 24px 96px;
-}
-.kicker {
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--text-faint); margin-bottom: 16px;
-}
-h1 {
-  font-family: 'Newsreader', serif; font-weight: 500; font-size: 44px; letter-spacing: -0.01em;
-  margin-bottom: 28px; color: var(--text);
-}
-.lead {
-  font-size: 21px; color: var(--text); opacity: 0.92; margin-bottom: 48px;
-}
-h2 {
-  font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--accent); margin: 44px 0 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
-}
-ul.freedoms { list-style: none; }
-ul.freedoms li {
-  position: relative; padding-left: 28px; margin-bottom: 16px; font-size: 19px;
-}
-ul.freedoms li::before {
-  content: ''; position: absolute; left: 0; top: 13px; width: 8px; height: 1px; background: var(--accent);
-}
-.term { margin-bottom: 28px; }
-.term-title {
-  font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em;
-  color: var(--text); margin-bottom: 6px; display: flex; align-items: center; gap: 10px;
-}
-.term-title::before { content: ''; width: 14px; height: 1px; background: var(--accent); display: inline-block; }
-.term-body { color: var(--text-muted); font-size: 18px; }
-blockquote.attribution {
-  border-left: 2px solid var(--accent); background: var(--bg-elevated);
-  padding: 20px 24px; margin: 0 0 20px; font-size: 17px; color: var(--text-muted);
-  font-family: 'JetBrains Mono', monospace; line-height: 1.6;
-}
-.footer-note {
-  margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--border);
-  font-size: 16px; color: var(--text-faint); line-height: 1.6;
-}
-.cc-link {
-  display: inline-block; margin-top: 16px;
-  font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.06em;
-  color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
-}
-.cc-link:hover { border-color: var(--accent); }
-
-footer.footer {
-  max-width: var(--max-width); margin: 0 auto; padding: 0 24px 64px;
-  display: flex; justify-content: space-between;
-  font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-html[dir="rtl"] ul.freedoms li { padding-left: 0; padding-right: 28px; }
-html[dir="rtl"] ul.freedoms li::before { left: auto; right: 0; }
-html[dir="rtl"] .term-title { flex-direction: row-reverse; }
-html[dir="rtl"] blockquote.attribution { border-left: none; border-right: 2px solid var(--accent); }
-html[dir="rtl"] .footer-note, html[dir="rtl"] footer.footer { direction: rtl; }
-
-@media (max-width: 600px) {
-  h1 { font-size: 34px; }
-  .lead { font-size: 19px; }
-  header.top-bar { padding: 14px 20px; }
-  main { padding-top: 88px; }
-  .top-right { position: relative; gap: 10px; }
-  .lang-select { width: calc(2ch + 34px); font-size: 10px; padding: 6px 22px 6px 10px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
-  .nav-toggle {
-    display: flex; flex-direction: column; justify-content: center; gap: 4px;
-    width: 38px; height: 38px; padding: 0 10px; cursor: pointer;
-    background: none; border: 1px solid var(--border); border-radius: 3px;
-    transition: border-color 0.2s;
-  }
-  .nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--text-muted); transition: transform 0.28s ease, opacity 0.2s ease; }
-  .nav-toggle:hover { border-color: var(--accent); }
-  .nav-menu {
-    display: none; position: absolute; top: calc(100% + 10px); right: 0;
-    flex-direction: column; gap: 0; min-width: 168px;
-    background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
-    padding: 6px 0; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-  }
-  .top-right.open .nav-menu { display: flex; }
-  .nav-menu a { border: none; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 11px 18px; font-size: 11px; letter-spacing: 0.14em; opacity: 0.7; }
-  .nav-menu a.active { opacity: 1; }
-  .top-right.open .nav-toggle span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
-  .top-right.open .nav-toggle span:nth-child(2) { opacity: 0; }
-  .top-right.open .nav-toggle span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Inter:wght@400;500;600&family=Saira:wght@400&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/nav.css">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
 
@@ -184,50 +21,41 @@ html[dir="rtl"] .footer-note, html[dir="rtl"] footer.footer { direction: rtl; }
     <div class="lang-select-wrap">
       <select class="lang-select" id="lang-select" aria-label="Language"></select>
     </div>
-    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a class="menu-only" href="https://graph.noosphere.live/?register=1" data-ru="Регистрация">Sign up</a><a href="/" id="nav-home" data-ru="Главная">Home</a><a href="/greypaper/en" id="nav-greypaper" data-ru="Grey Paper">Grey Paper</a><a href="/contributors/en" id="nav-contributors" data-ru="Люди">People</a><a href="/dialogue/en" id="nav-dialogue" data-ru="Диалог">Dialogue</a><a href="/license" class="active" data-ru="Лицензия">License</a></nav>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a class="menu-only" href="https://graph.noosphere.live/?register=1" data-ru="Регистрация">Sign up</a><a href="/" id="nav-home" data-ru="Главная">Home</a><a href="/greypaper/en" id="nav-greypaper" data-ru="Грейпейпер">Greypaper</a><a href="/contributors/en" id="nav-contributors" data-ru="Люди">People</a><a href="/license" class="active" data-ru="Лицензия">License</a></nav>
   </div>
 </header>
 
-<main>
-  <div class="kicker" id="lic-kicker">Legal</div>
+<main class="page legal">
   <h1 id="lic-title"></h1>
   <p class="lead" id="lic-lead"></p>
 
   <h2 id="lic-freedoms-title"></h2>
-  <ul class="freedoms">
+  <ul class="list">
     <li id="lic-freedom-1"></li>
     <li id="lic-freedom-2"></li>
   </ul>
 
   <h2 id="lic-terms-title"></h2>
-  <div class="term">
-    <div class="term-title" id="lic-term1-title"></div>
-    <div class="term-body" id="lic-term1"></div>
-  </div>
-  <div class="term">
-    <div class="term-title" id="lic-term2-title"></div>
-    <div class="term-body" id="lic-term2"></div>
-  </div>
-  <div class="term">
-    <div class="term-title" id="lic-term3-title"></div>
-    <div class="term-body" id="lic-term3"></div>
-  </div>
+  <h3 id="lic-term1-title"></h3>
+  <p id="lic-term1"></p>
+  <h3 id="lic-term2-title"></h3>
+  <p id="lic-term2"></p>
+  <h3 id="lic-term3-title"></h3>
+  <p id="lic-term3"></p>
 
   <h2 id="lic-excl-title"></h2>
-  <p class="term-body" id="lic-excl"></p>
+  <p id="lic-excl"></p>
 
   <h2 id="lic-attribution-title"></h2>
-  <blockquote class="attribution" id="lic-attribution-example"></blockquote>
+  <blockquote id="lic-attribution-example"></blockquote>
 
-  <div class="footer-note">
-    <p id="lic-footer-note"></p>
-    <a class="cc-link" id="lic-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer"></a>
-  </div>
+  <p class="meta-line" id="lic-footer-note"></p>
+  <p><a id="lic-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer"></a></p>
 </main>
 
 <footer class="footer">
-  <div>NOOSPHERE / 2026</div>
-  <div>CC BY 4.0</div>
+  <div class="fword">Noosphere</div>
+  <nav><a href="/greypaper/en" id="foot-greypaper" data-ru="Грейпейпер">Greypaper</a><a href="/contributors/en" id="foot-contributors" data-ru="Люди">People</a><a href="/license" data-ru="Лицензия CC BY 4.0">CC BY 4.0 license</a></nav>
 </footer>
 
 <script>
@@ -253,7 +81,7 @@ en: {
   attributionTitle: 'Suggested attribution',
   attributionExample: '”© Noosphere — originally published at noosphere.live — licensed under CC BY 4.0.” If you changed the material: “Adapted from material © Noosphere (noosphere.live), licensed under CC BY 4.0 — changes were made to the original.”',
   footerNote: 'This page is a human-readable summary of — and not a substitute for — the full legal text of the license.',
-  linkLabel: 'Read the full legal text of CC BY 4.0 →'
+  linkLabel: 'Read the full legal text of CC BY 4.0 →'
 },
 ru: {
   kicker: 'Правовая информация', title: 'Лицензия',
@@ -268,7 +96,7 @@ ru: {
   attributionTitle: 'Рекомендуемая атрибуция',
   attributionExample: '«© Noosphere — впервые опубликовано на noosphere.live — распространяется по лицензии CC BY 4.0». Если материал был изменён: «На основе материалов © Noosphere (noosphere.live), лицензия CC BY 4.0 — в оригинал внесены изменения».',
   footerNote: 'Эта страница — упрощённое изложение (а не замена) полного юридического текста лицензии.',
-  linkLabel: 'Читать полный текст лицензии CC BY 4.0 →'
+  linkLabel: 'Читать полный текст лицензии CC BY 4.0 →'
 },
 uk: {
   kicker: 'Правова інформація', title: 'Ліцензія',
@@ -283,7 +111,7 @@ uk: {
   attributionTitle: 'Рекомендована атрибуція',
   attributionExample: '«© Noosphere — вперше опубліковано на noosphere.live — поширюється за ліцензією CC BY 4.0». Якщо матеріал було змінено: «На основі матеріалів © Noosphere (noosphere.live), ліцензія CC BY 4.0 — до оригіналу внесено зміни».',
   footerNote: 'Ця сторінка — спрощений виклад (а не заміна) повного юридичного тексту ліцензії.',
-  linkLabel: 'Читати повний текст ліцензії CC BY 4.0 →'
+  linkLabel: 'Читати повний текст ліцензії CC BY 4.0 →'
 },
 es: {
   kicker: 'Legal', title: 'Licencia',
@@ -298,7 +126,7 @@ es: {
   attributionTitle: 'Atribución sugerida',
   attributionExample: '«© Noosphere — publicado originalmente en noosphere.live — bajo licencia CC BY 4.0». Si modificó el material: «Adaptado de material © Noosphere (noosphere.live), bajo licencia CC BY 4.0 — se realizaron cambios al original».',
   footerNote: 'Esta página es un resumen en lenguaje sencillo —y no un sustituto— del texto legal completo de la licencia.',
-  linkLabel: 'Leer el texto legal completo de CC BY 4.0 →'
+  linkLabel: 'Leer el texto legal completo de CC BY 4.0 →'
 },
 zh: {
   kicker: '法律信息', title: '许可协议',
@@ -328,7 +156,7 @@ fr: {
   attributionTitle: 'Attribution suggérée',
   attributionExample: '« © Noosphere — publié à l’origine sur noosphere.live — sous licence CC BY 4.0 ». Si le contenu a été modifié : « Adapté de documents © Noosphere (noosphere.live), sous licence CC BY 4.0 — des modifications ont été apportées à l’original ».',
   footerNote: 'Cette page est un résumé en langage clair — et non un substitut — du texte juridique complet de la licence.',
-  linkLabel: 'Lire le texte juridique complet de la licence CC BY 4.0 →'
+  linkLabel: 'Lire le texte juridique complet de la licence CC BY 4.0 →'
 },
 de: {
   kicker: 'Rechtliches', title: 'Lizenz',
@@ -358,7 +186,7 @@ pt: {
   attributionTitle: 'Atribuição sugerida',
   attributionExample: '«© Noosphere — publicado originalmente em noosphere.live — sob licença CC BY 4.0». Caso o material tenha sido alterado: «Adaptado de material © Noosphere (noosphere.live), sob licença CC BY 4.0 — foram feitas alterações ao original».',
   footerNote: 'Esta página é um resumo em linguagem simples — e não um substituto — do texto legal completo da licença.',
-  linkLabel: 'Ler o texto legal completo da CC BY 4.0 →'
+  linkLabel: 'Ler o texto legal completo da CC BY 4.0 →'
 },
 ja: {
   kicker: '法的情報', title: 'ライセンス',
@@ -433,7 +261,7 @@ it: {
   attributionTitle: 'Attribuzione suggerita',
   attributionExample: '«© Noosphere — pubblicato originariamente su noosphere.live — con licenza CC BY 4.0». Se il materiale è stato modificato: «Adattato da materiale © Noosphere (noosphere.live), con licenza CC BY 4.0 — sono state apportate modifiche all’originale».',
   footerNote: 'Questa pagina è un riassunto in linguaggio semplice — e non un sostituto — del testo legale completo della licenza.',
-  linkLabel: 'Leggi il testo legale completo della CC BY 4.0 →'
+  linkLabel: 'Leggi il testo legale completo della CC BY 4.0 →'
 }
 };
 
@@ -446,7 +274,7 @@ LANGS.forEach(code => {
 });
 
 const fields = [
-  ['lic-kicker','kicker'], ['lic-title','title'], ['lic-lead','lead'],
+  ['lic-title','title'], ['lic-lead','lead'],
   ['lic-freedoms-title','freedomsTitle'], ['lic-freedom-1','freedom1'], ['lic-freedom-2','freedom2'],
   ['lic-terms-title','termsTitle'],
   ['lic-term1-title','term1Title'], ['lic-term1','term1'],
@@ -467,11 +295,12 @@ function applyLang(code) {
   document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
   // шапка на языке страницы: русский — по-русски, остальные — по-английски
   const ru = code === 'ru';
-  document.querySelectorAll('header.top-bar [data-ru]').forEach(el => { el.dataset.en = el.dataset.en || el.textContent; el.textContent = ru ? el.dataset.ru : el.dataset.en; });
+  document.querySelectorAll('[data-ru]').forEach(el => { el.dataset.en = el.dataset.en || el.textContent; el.textContent = ru ? el.dataset.ru : el.dataset.en; });
   const nh = document.getElementById('nav-home'); if (nh) nh.href = code === 'en' ? '/' : '/' + code;
   const nm = document.getElementById('nav-manifesto'); if (nm) nm.href = '/manifesto/' + code;
   const ng = document.getElementById('nav-greypaper'); if (ng) ng.href = '/greypaper/' + code;
-  const nd = document.getElementById('nav-dialogue'); if (nd) nd.href = '/dialogue/' + code;
+  const fg = document.getElementById('foot-greypaper'); if (fg) fg.href = '/greypaper/' + code;
+  const fc = document.getElementById('foot-contributors'); if (fc) fc.href = '/contributors/' + (code === 'ru' ? 'ru' : 'en');
   const nc = document.getElementById('nav-contributors'); if (nc) nc.href = '/contributors/' + (code === 'ru' ? 'ru' : 'en');
   select.value = code;
   try { localStorage.setItem('_lang', code); } catch (e) {}

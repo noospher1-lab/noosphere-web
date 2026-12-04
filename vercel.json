@@ -12,8 +12,9 @@
     { "source": "/manifesto-en", "destination": "/manifesto/en", "permanent": true },
     { "source": "/greypaper", "destination": "/greypaper/ru", "permanent": true },
     { "source": "/greypaper-en", "destination": "/greypaper/en", "permanent": true },
-    { "source": "/dialogue", "destination": "/dialogue/ru", "permanent": true },
-    { "source": "/dialogue-en", "destination": "/dialogue/en", "permanent": true },
+    { "source": "/dialogue", "destination": "/ru", "permanent": false },
+    { "source": "/dialogue/ru", "destination": "/ru", "permanent": false },
+    { "source": "/dialogue-en", "destination": "/", "permanent": false },
     { "source": "/contributors", "destination": "/contributors/ru", "permanent": true },
     { "source": "/contributors-en", "destination": "/contributors/en", "permanent": true },
 
@@ -22,12 +23,11 @@
     { "source": "/:lang(ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/", "permanent": false },
     { "source": "/manifesto/:lang(ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/manifesto/en", "permanent": false },
     { "source": "/greypaper/:lang(ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/greypaper/en", "permanent": false },
-    { "source": "/dialogue/:lang(ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/dialogue/en", "permanent": false }
+    { "source": "/dialogue/:lang(en|ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/manifesto/:lang(ru|en)", "destination": "/manifesto/closed" },
-    { "source": "/greypaper/:lang(en)", "destination": "/greypaper/_i18n" },
-    { "source": "/dialogue/:lang(en)", "destination": "/dialogue/_i18n" }
+    { "source": "/greypaper/:lang(en)", "destination": "/greypaper/_i18n" }
   ],
   "headers": [
     {

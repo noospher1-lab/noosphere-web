@@ -7,380 +7,12 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Saira:wght@400&family=Exo+2:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Inter:wght@400;500;600&family=Saira:wght@400&display=swap" rel="stylesheet">
 
-<style>
-:root {
-  --bg: #03050a;
-  --blue: #5fa8ff;
-  --bg-elevated: #11171f;
-  --text: #e8e2d6;
-  --text-muted: #8a93a0;
-  --text-faint: #4b5562;
-  --accent: #d8af6e;
-  --border: #1c232c;
-  --max-width: 720px;
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-
-body {
-  background:
-    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(20,32,58,0.55), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(40,28,12,0.35), transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
-  color: var(--text);
-  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  font-size: 19px;
-  line-height: 1.65;
-  font-weight: 400;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-
-::selection { background: var(--accent); color: var(--bg); }
-
-/* Top bar */
-.top-bar {
-  position: fixed; top: 0; left: 0; right: 0;
-  padding: 20px 32px;
-  display: flex; justify-content: space-between; align-items: center;
-  z-index: 50;
-  background: rgba(3,5,10,0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
-  pointer-events: none;
-}
-.top-bar > * { pointer-events: auto; }
-.logo {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; font-weight: 500;
-  letter-spacing: 0.15em;
-  color: var(--text); text-decoration: none;
-  text-transform: uppercase;
-  display: flex; align-items: center; gap: 10px;
-}
-.logo-canvas { width: 36px; height: 36px; display: block; }
-.lang-switch {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; letter-spacing: 0.1em;
-  display: flex; gap: 4px;
-}
-.lang-switch button {
-  background: none; border: none;
-  color: var(--text-muted);
-  padding: 4px 8px; cursor: pointer;
-  font-family: inherit; font-size: inherit;
-  letter-spacing: inherit;
-  transition: color 0.2s;
-}
-.lang-switch button.active { color: var(--accent); }
-.lang-switch button:hover { color: var(--text); }
-.lang-divider { color: var(--text-faint); padding: 4px 0; }
-
-.top-right { display: flex; flex-direction: row; align-items: center; gap: 14px; }
-.nav-menu { display: flex; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
-.nav-menu a { color: var(--text-muted); text-decoration: none; text-align: center; padding: 8px 13px; border: 1px solid var(--border); border-radius: 3px; background: rgba(17,23,31,0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: color 0.25s, border-color 0.25s, background 0.25s; }
-.nav-menu a:hover { color: var(--text); border-color: var(--accent); background: rgba(17,23,31,0.9); }
-.nav-menu a.active { color: var(--accent); border-color: var(--accent); }
-@media (max-width: 600px) { .nav-menu { gap: 12px; font-size: 9px; letter-spacing: 0.12em; } }
-
-/* Corner brackets */
-.corner-bracket {
-  position: absolute; width: 24px; height: 24px;
-  border-color: var(--accent); opacity: 0.5;
-}
-.corner-bracket.tl {
-  top: 80px; left: 24px;
-  border-top: 1px solid; border-left: 1px solid;
-}
-.corner-bracket.tr {
-  top: 80px; right: 24px;
-  border-top: 1px solid; border-right: 1px solid;
-}
-
-/* Hero */
-.hero {
-  min-height: 92vh;
-  display: flex; flex-direction: column; justify-content: center;
-  padding: 120px 32px 80px;
-  max-width: 1200px; margin: 0 auto;
-  position: relative;
-}
-.hero-title {
-  font-family: 'Newsreader', serif;
-  font-size: clamp(44px, 7.5vw, 88px);
-  font-weight: 500; line-height: 1.04;
-  letter-spacing: -0.02em;
-  margin-bottom: 40px; max-width: 900px;
-}
-.hero-title em { font-style: italic; font-weight: 400; color: var(--accent); }
-.hero-subtitle {
-  font-size: 22px; line-height: 1.5;
-  color: var(--text-muted);
-  max-width: 640px;
-  font-weight: 400;
-}
-
-/* Content */
-.content-wrap {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 32px 120px;
-}
-
-.section {
-  padding: 72px 0;
-  border-top: 1px solid var(--border);
-  scroll-margin-top: 80px;
-}
-
-.section-number {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; letter-spacing: 0.2em;
-  color: var(--text-faint);
-  margin-bottom: 20px;
-  display: flex; align-items: center; gap: 12px;
-}
-.section-number::after {
-  content: ''; flex: 1; height: 1px;
-  background: var(--border); max-width: 80px;
-}
-.section-title {
-  font-family: 'Newsreader', serif;
-  font-size: clamp(30px, 4.5vw, 42px);
-  font-weight: 500; line-height: 1.12;
-  letter-spacing: -0.02em;
-  margin-bottom: 16px;
-}
-.section-subtitle {
-  font-family: 'Newsreader', serif;
-  font-style: italic; font-size: 20px;
-  line-height: 1.5; color: var(--text-muted);
-  font-weight: 400;
-  margin-bottom: 40px;
-}
-
-.section p {
-  margin-bottom: 24px;
-  font-size: 19px;
-  line-height: 1.65;
-}
-.section p:last-child { margin-bottom: 0; }
-.section em { font-style: italic; color: var(--text); }
-.section strong { font-weight: 600; color: var(--text); }
-
-.pullquote {
-  border-left: 2px solid var(--accent);
-  padding: 8px 0 8px 24px;
-  margin: 40px 0;
-  font-style: italic;
-  font-size: 22px;
-  line-height: 1.5;
-  color: var(--text);
-}
-
-/* Role cards */
-.roles { margin-top: 48px; display: flex; flex-direction: column; gap: 24px; }
-
-.role {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-left: 1px solid var(--accent);
-  padding: 36px 32px;
-  transition: border-color 0.3s;
-}
-.role.primary { border-left-width: 2px; }
-.role:hover { border-color: var(--text-faint); border-left-color: var(--accent); }
-
-.role-tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px; letter-spacing: 0.25em;
-  color: var(--accent); text-transform: uppercase;
-  margin-bottom: 18px;
-  display: flex; align-items: center; gap: 12px;
-}
-.role-tag .priority {
-  color: var(--text-faint);
-  letter-spacing: 0.15em;
-}
-.role-title {
-  font-family: 'Newsreader', serif;
-  font-size: 26px; font-weight: 600;
-  line-height: 1.25; letter-spacing: -0.01em;
-  margin-bottom: 18px;
-  color: var(--text);
-}
-.role p {
-  font-size: 18px; line-height: 1.6;
-  color: var(--text-muted);
-  margin-bottom: 16px;
-}
-.role p:last-child { margin-bottom: 0; }
-.role p strong { color: var(--text); font-weight: 600; }
-.role-stack {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; letter-spacing: 0.08em;
-  color: var(--text-faint);
-  margin-top: 20px; padding-top: 20px;
-  border-top: 1px solid var(--border);
-  display: flex; flex-wrap: wrap; gap: 10px 18px;
-}
-.role-stack span { color: var(--text-muted); }
-
-/* CTA */
-.cta-section {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 100px 32px 160px;
-  text-align: center;
-  position: relative;
-}
-.cta-divider {
-  display: flex; align-items: center; justify-content: center; gap: 16px;
-  margin-bottom: 72px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px; letter-spacing: 0.3em;
-  color: var(--text-faint);
-}
-.cta-divider::before, .cta-divider::after {
-  content: ''; height: 1px; width: 60px;
-  background: var(--border);
-}
-.cta-title {
-  font-family: 'Newsreader', serif;
-  font-size: clamp(30px, 4.5vw, 48px);
-  font-weight: 500; line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin-bottom: 28px;
-  max-width: 680px;
-  margin-left: auto; margin-right: auto;
-}
-.cta-title em { font-style: italic; color: var(--accent); }
-.cta-subtitle {
-  font-size: 19px; line-height: 1.6;
-  color: var(--text-muted);
-  max-width: 540px;
-  margin: 0 auto 56px;
-}
-.cta-button {
-  display: inline-flex; align-items: center; gap: 16px;
-  padding: 20px 32px;
-  background: transparent;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px; font-weight: 500;
-  letter-spacing: 0.15em; text-transform: uppercase;
-  text-decoration: none; cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.cta-button:hover { background: var(--accent); color: var(--bg); }
-.cta-button-arrow {
-  width: 16px; height: 1px;
-  background: currentColor;
-  position: relative;
-  transition: width 0.3s;
-}
-.cta-button-arrow::after {
-  content: ''; position: absolute;
-  right: 0; top: -3px;
-  width: 7px; height: 7px;
-  border-right: 1px solid currentColor;
-  border-top: 1px solid currentColor;
-  transform: rotate(45deg);
-}
-.cta-button:hover .cta-button-arrow { width: 24px; }
-.cta-note {
-  margin-top: 24px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; letter-spacing: 0.1em;
-  color: var(--text-faint);
-}
-
-.footer {
-  border-top: 1px solid var(--border);
-  padding: 40px 32px;
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex; justify-content: space-between; align-items: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px; letter-spacing: 0.15em;
-  color: var(--text-faint);
-  text-transform: uppercase;
-}
-
-@media (max-width: 900px) {
-  .hero { padding: 100px 24px 60px; }
-  .top-bar { padding: 16px 20px; }
-  .content-wrap { padding: 0 24px 80px; }
-  .cta-section { padding: 80px 24px 120px; }
-  body { font-size: 18px; }
-  .section p { font-size: 18px; }
-  .role { padding: 28px 24px; }
-  .role p { font-size: 17px; }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.hero-title { animation: fadeUp 0.8s ease 0.3s both; }
-.hero-subtitle { animation: fadeUp 0.8s ease 0.5s both; }
-
-/* language switcher (single <select>, like /license) */
-.lang-select-wrap { position: relative; }
-.lang-select {
-  appearance: none; -webkit-appearance: none;
-  background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
-  padding: 8px 30px 8px 14px; border-radius: 3px; cursor: pointer; outline: none;
-}
-.lang-select:hover, .lang-select:focus { border-color: var(--accent); }
-.lang-select-wrap::after {
-  content: '\25BE'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  color: var(--accent); font-size: 10px; pointer-events: none;
-}
-.lang-select option { background: var(--bg-elevated); color: var(--text); }
-
-  /* mobile: collapse doc nav into a hamburger dropdown */
-  .nav-toggle { display: none; }
-  @media (max-width: 600px) {
-    .top-right { position: relative; flex-direction: row; align-items: center; gap: 10px; }
-    .lang-select { width: calc(2ch + 34px); font-size: 10px; padding: 6px 22px 6px 10px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
-    .nav-toggle {
-      display: flex; flex-direction: column; justify-content: center; gap: 4px;
-      width: 38px; height: 38px; padding: 0 10px; cursor: pointer;
-      background: none; border: 1px solid var(--border); border-radius: 3px;
-      transition: border-color 0.2s;
-    }
-    .nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--text-muted); transition: transform 0.28s ease, opacity 0.2s ease; }
-    .nav-toggle:hover { border-color: var(--accent); }
-    .nav-menu {
-      display: none; position: absolute; top: calc(100% + 10px); right: 0;
-      flex-direction: column; gap: 0; min-width: 168px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
-      padding: 6px 0; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-    }
-    .top-right.open .nav-menu { display: flex; }
-    .nav-menu a { border: none; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 11px 18px; font-size: 11px; letter-spacing: 0.14em; opacity: 0.7; }
-    .nav-menu a.active { opacity: 1; }
-    .top-right.open .nav-toggle span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
-    .top-right.open .nav-toggle span:nth-child(2) { opacity: 0; }
-    .top-right.open .nav-toggle span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
-  }
-.logo-word {
-  font-family: 'Saira', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase;
-  background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-@media (max-width: 520px), (min-width: 601px) and (max-width: 1140px) { .logo-word { display: none; } } /* рядом с полным меню слово не помещается */
-</style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/nav.css">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
 
@@ -393,83 +25,48 @@ body {
     <div class="lang-select-wrap">
       <select class="lang-select" id="lang-select" aria-label="Language"></select>
     </div>
-    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a class="menu-only" href="https://graph.noosphere.live/?register=1">Регистрация</a><a href="/ru">Главная</a><a href="/greypaper/ru">Grey Paper</a><a href="/contributors/ru" class="active">Люди</a><a href="/dialogue/ru">Диалог</a><a href="/license">Лицензия</a></nav>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a class="menu-only" href="https://graph.noosphere.live/?register=1">Регистрация</a><a href="/ru">Главная</a><a href="/greypaper/ru">Грейпейпер</a><a href="/contributors/ru" class="active">Люди</a><a href="/license">Лицензия</a></nav>
   </div>
 </header>
 
-<section class="hero">
-  <div class="corner-bracket tl"></div>
-  <div class="corner-bracket tr"></div>
-
-
-  <h1 class="hero-title">
-    Мы нуждаемся <em>в людях.</em>
-  </h1>
-
-  <p class="hero-subtitle">
-    Ноосфера строится для людей и благодаря им же. Каждый может внести свой вклад в развитие.
-  </p>
-</section>
-
-<div class="content-wrap">
-
-  <!-- Роли -->
-  <section class="section">
-    <div class="section-number">Кто нужен</div>
-
-    <div class="roles">
-
-      <div class="role primary">
-        <div class="role-tag">
-          Технический со-основатель
-          <span class="priority">· приоритет</span>
-        </div>
-        <div class="role-title">Solana / Rust / ZKP</div>
-        <p>Опыт в Solana и Rust. Понимание ZKP (Groth16, PLONK). Распределённые системы. Желательно — опыт работы с консенсусными механизмами.</p>
-        <p>Готовность строить протокол с нуля и пройти путь от слоя поверх Solana до собственной сети.</p>
-      </div>
-
-      <div class="role">
-        <div class="role-tag">Советники</div>
-        <div class="role-title">Узкая экспертиза</div>
-        <p>Криптография, механизм-дизайн, токеномика, аппаратная безопасность. Точечное участие в конкретных решениях, не постоянная занятость.</p>
-      </div>
-
-      <div class="role">
-        <div class="role-tag">Все остальные</div>
-        <div class="role-title">Свежий взгляд и критика</div>
-        <p>Если ты прочитал манифест и тебе есть что дать проекту — идею, связь, конструктивную критику, новый угол зрения — напиши. Это тоже вклад.</p>
-      </div>
-
-    </div>
-  </section>
-
-</div>
-
-<section class="cta-section">
-  <div class="cta-divider">
-    <span>Связаться</span>
+<div class="page">
+  <div class="page-head">
+    <h1>Мы нуждаемся <em>в людях.</em></h1>
+    <p class="lead">Ноосфера строится для людей и благодаря им же. Каждый может внести свой вклад в развитие.</p>
   </div>
 
-  <h2 class="cta-title">
-    Telegram <br>
-    или <em>почта.</em>
-  </h2>
+  <main>
+    <section class="role">
+      <h2>Участники первых обсуждений</h2>
+      <p>Сейчас это самое нужное. Прототип работает, и ему нужны живые люди с разными взглядами, которые готовы разобрать реальную проблему и ответить тем, с кем не согласны.</p>
+      <p>Напиши, какая проблема тебя касается, и мы пришлём приглашение.</p>
+    </section>
+    <section class="role">
+      <h2>Технический сооснователь</h2>
+      <p>Прототип написан на Python и PostgreSQL. Дальше — запись журнала в Solana, подтверждение человека по паспорту с нулевым разглашением, закрытое голосование и приложение.</p>
+      <p>Нужен опыт в Rust и Solana, понимание ZK-доказательств и распределённых систем. И готовность пройти путь от прототипа до собственной сети.</p>
+    </section>
+    <section class="role">
+      <h2>Советники</h2>
+      <p>Криптография и приватность, устройство голосований, аппаратная безопасность, право и защита данных. Точечное участие в конкретных решениях, не постоянная занятость.</p>
+    </section>
+    <section class="role">
+      <h2>Критики</h2>
+      <p>Прочитай <a href="/greypaper/ru">грейпейпер</a> и найди слабое место. В нём есть список <a href="/greypaper/ru#s5">открытых вопросов</a>: ответ на любой из них — тоже вклад.</p>
+    </section>
+  </main>
+</div>
 
-  <p class="cta-subtitle">
-    Напиши, кто ты и что можешь предложить.
-  </p>
-
-  <a href="https://t.me/noosphere1" class="cta-button">
-    <span>Telegram</span>
-    <span class="cta-button-arrow"></span>
-  </a>
-
-  <div class="cta-note"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></div>
+<section class="contact" id="contact">
+  <h2>Telegram или <em>почта.</em></h2>
+  <p>Напиши, кто ты и что можешь предложить.</p>
+  <a class="btn" href="https://t.me/noosphere1">Telegram</a>
+  <p class="mail"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
 </section>
 
 <footer class="footer">
-  <div>NOOSPHERE / 2026</div>
+  <div class="fword">Noosphere</div>
+  <nav><a href="/greypaper/ru">Грейпейпер</a><a href="/contributors/ru">Люди</a><a href="/license">Лицензия CC BY 4.0</a></nav>
 </footer>
 
 <script src="/brand.js"></script>
