@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Noosphere — See How We Think</title>
+<title>Noosphere</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -315,6 +315,10 @@
     .abilities h3, .abilities p { grid-column: 1; }
   }
 
+  /* список без нумерации: каждая строка — отдельное обещание */
+  .opens { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .opens li { padding: 20px 0; border-bottom: 1px solid var(--line); font-size: clamp(19px, 2.4vw, 23px); line-height: 1.45; color: var(--ivory); }
+
   .link-types {
     display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 10px;
     font-family: 'JetBrains Mono', monospace; font-size: 12px;
@@ -446,8 +450,8 @@
     <canvas id="heroCanvas" aria-hidden="true"></canvas>
     <div class="hero-word" role="img" aria-label="Noosphere"><span style="--c:120,172,255;--g:10px">N</span><span style="--c:140,180,242;--g:12px">O</span><span style="--c:183,197,212;--g:14px">O</span><span style="--c:226,214,183;--g:16px">S</span><span style="--c:246,222,170;--g:18px">P</span><span style="--c:226,214,183;--g:16px">H</span><span style="--c:183,197,212;--g:14px">E</span><span style="--c:140,180,242;--g:12px">R</span><span style="--c:120,172,255;--g:10px">E</span></div>
   </div>
-  <h1 class="hero-line">Laws are written by a few. <span style="display:inline-block"><em>Everyone</em> lives by them.</span></h1>
-  <p class="hero-sub">Noosphere is a map of opinions and positions where people work through every problem together, as a whole &mdash; and look for a solution to each one.</p>
+  <h1 class="hero-line">Democracy is not about <em>elections.</em></h1>
+  <p class="hero-sub">It is responsibility for your own life, for the future of our children and of the whole planet.</p>
   <div class="hero-cta">
     <a class="btn" href="https://graph.noosphere.live/?register=1">Sign up</a>
     <p class="cta-alt">Already have an account? <a href="https://graph.noosphere.live/?login=1">Log in</a></p>
@@ -457,90 +461,37 @@
 
 <main>
 
-  <!-- ============ WHAT YOU GET ============ -->
   <section class="layer" id="about">
-    <div class="eyebrow"><span class="step">00</span><span>Noosphere</span><span class="rule"></span><span>How it works</span></div>
-    <h2>From opinion to decision. <em>Four steps.</em></h2>
-
-    <ol class="abilities">
-      <li>
-        <span class="n">01</span>
-        <h3>Share what you think and what you know</h3>
-        <p>Everyone says what they think about a problem and what they know about it. Not into a feed where it sinks within the hour, but into a shared discussion tree: every argument stands on its own, visible to all.</p>
-      </li>
-      <li>
-        <span class="n">02</span>
-        <h3>Ask, clarify, object</h3>
-        <p>Others ask questions, pin down details and push back. You answer a thought, not a person.</p>
-      </li>
-      <li>
-        <span class="n">03</span>
-        <h3>See the whole map</h3>
-        <p>The replies add up to a map: what answers what, which arguments held up under objection, which questions are still open, where people agree and what exactly they disagree about. Problems are linked, so you can see which one feeds which.</p>
-      </li>
-      <li>
-        <span class="n">04</span>
-        <h3>Find a solution</h3>
-        <p>The problem, its causes, and what has already been tried elsewhere and how it turned out &mdash; gathered in one place. The decision rests on the whole picture, not on the part a narrow circle happened to see.</p>
-      </li>
-    </ol>
-
-    <p class="pullquote">When people start from the same information, their decisions converge far more often than you&rsquo;d think.</p>
-
-    <p class="lead">This is not a concept and not a promise. The graph is already running &mdash; not a mockup and not a video, but the thing described in the greypaper, live.</p>
-
-    <a class="btn" href="https://graph.noosphere.live">Look inside &rarr;</a>
+    <p class="lead">A decision in Beijing changes prices in New York. A decision in Washington hits the economy of Europe. A war in Europe leaves Africa without bread. And hungry children in Congo go down into the mines for the cobalt in the smartphone you are holding right now.</p>
+    <p class="lead">The system where representatives decide for us no longer works. It is time to take responsibility for our future into our own hands.</p>
+    <p class="pullquote">Noosphere is a basic tool of direct, informed democracy for billions of people.</p>
   </section>
 
-  <!-- ============ MANIFESTO ============ -->
-  <section class="layer" id="manifesto">
-    <div class="eyebrow"><span class="step">01</span><span>Manifesto</span><span class="rule"></span><span>Why</span></div>
-    <h2>Why the present form of collective life <em>stopped doing its job</em> — and what comes next.</h2>
-
-    <p class="lead">Five sections — from a diagnosis of existing governance to the device on which the independence of the new infrastructure rests.</p>
-
-    <div class="grid-list">
-      <div class="row"><div class="k">governance</div><div class="v">Why the form that holds together the collective life of billions has stopped doing the job it claims to do.</div></div>
-      <div class="row"><div class="k">belonging</div><div class="v">How the existing form holds billions of people through a mechanism disguised as a natural bond.</div></div>
-      <div class="row"><div class="k">visibility</div><div class="v">What Noosphere does, and why it never existed before.</div></div>
-      <div class="row"><div class="k">intelligence</div><div class="v">Why complex thought stopped being individual — and what follows for the architecture.</div></div>
-      <div class="row"><div class="k">independence</div><div class="v">Why a dedicated device is not a feature of Noosphere but its structural foundation.</div></div>
-    </div>
-
+  <section class="layer" id="opens">
+    <div class="eyebrow"><span class="step">01</span><span class="rule"></span></div>
+    <h2>What this makes possible</h2>
+    <ul class="opens">
+      <li>Stop a war by the decision of the people it affects, without politicians.</li>
+      <li>Radically reduce corruption: every decision and the grounds for it are visible to all.</li>
+      <li>Make laws ourselves, and change the ones that do not work ourselves.</li>
+      <li>Come to an agreement with those who were on the other side yesterday.</li>
+      <li>See where you yourself were wrong.</li>
+    </ul>
   </section>
 
-  <!-- ============ GREYPAPER ============ -->
-  <section class="layer" id="greypaper">
-    <div class="eyebrow"><span class="step">02</span><span>Greypaper</span><span class="rule"></span><span>How</span></div>
-    <h2>Thought stored not as content, but as <em>structured, evolving relationships.</em></h2>
-
-    <p class="lead">What already runs in the prototype, what is only designed so far, and which questions are still open.</p>
-
-    <p>Replies go not into a shared feed but to a specific claim, and every reply has a type. You can highlight a fragment of someone else&rsquo;s text and undercut it: not dispute the conclusion, but show it does not follow from the premise.</p>
-
-    <div class="link-types">
-      <span>For</span><span>Against</span><span>Clarification</span><span>Question</span><span>Restatement</span>
-    </div>
-
-    <p>It is the text that is scored, not the person: the score does not accumulate into a reputation and does not feed into voting weight. Voting weight comes from a fresh conversation with AI about the very question being voted on, not from money, volume, or the number of accounts. Voting is hidden for now: the code is written but switched off on the test instance.</p>
-
-    <div class="link-types">
-      <span>The problem</span><span>Where things stand</span><span>Problems and the graph</span><span>Registry and evidence</span><span>AI alongside people</span><span>Voting</span><span>Who gets to vote</span><span>Exit and factions</span><span>The record</span><span>Open questions</span><span>Glossary</span>
-    </div>
-
-    <p><a class="go" href="/greypaper/en">Read the greypaper &rarr;</a></p>
+  <section class="layer" id="how">
+    <div class="eyebrow"><span class="step">02</span><span class="rule"></span></div>
+    <h2>How</h2>
+    <p class="lead">You work through the whole problem, see every position, and vote. Those who have worked through the question get a greater voting weight.</p>
+    <p class="lead">The prototype is running, the code is open. How the system works is in the <a href="/greypaper/en">greypaper</a>.</p>
   </section>
 
-  <!-- ============ PROTOTYPE ============ -->
-  <section class="layer" id="prototype">
-    <div class="eyebrow"><span class="step">03</span><span>Prototype</span><span class="rule"></span><span>Try it</span></div>
-    <h2>The argumentation graph <em>already runs.</em></h2>
-
-    <p class="lead">A working prototype: a typed graph, live scoring of arguments, branching positions. Not a mockup and not a video &mdash; the thing described in the greypaper, running.</p>
-
-    <p>The prototype is open to a small closed group: access is handed out by hand, and it is shaped by the people using it. An objection formulated inside the graph is the most useful kind of feedback there is.</p>
-
-    <p class="cta-note">Access by invitation. Write if you want a code: <a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
+  <section class="layer" id="contact">
+    <div class="eyebrow"><span>Contact</span><span class="rule"></span></div>
+    <h2>Request <em>access.</em></h2>
+    <p class="lead">Write who you are and which problem interests you.</p>
+    <a class="btn" href="https://t.me/noosphere1">Telegram</a>
+    <p class="cta-note"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
   </section>
 
 </main>
@@ -548,6 +499,7 @@
 <footer>
   <div class="fword">Noosphere</div>
   <div class="meta">
+    December 2026 / Draft<br>
     Released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
   </div>
 </footer>

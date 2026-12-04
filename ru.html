@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Noosphere — Увидеть, как мы мыслим</title>
+<title>Noosphere</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -315,6 +315,10 @@
     .abilities h3, .abilities p { grid-column: 1; }
   }
 
+  /* список без нумерации: каждая строка — отдельное обещание */
+  .opens { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .opens li { padding: 20px 0; border-bottom: 1px solid var(--line); font-size: clamp(19px, 2.4vw, 23px); line-height: 1.45; color: var(--ivory); }
+
   .link-types {
     display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 10px;
     font-family: 'JetBrains Mono', monospace; font-size: 12px;
@@ -446,8 +450,8 @@
     <canvas id="heroCanvas" aria-hidden="true"></canvas>
     <div class="hero-word" role="img" aria-label="Noosphere"><span style="--c:120,172,255;--g:10px">N</span><span style="--c:140,180,242;--g:12px">O</span><span style="--c:183,197,212;--g:14px">O</span><span style="--c:226,214,183;--g:16px">S</span><span style="--c:246,222,170;--g:18px">P</span><span style="--c:226,214,183;--g:16px">H</span><span style="--c:183,197,212;--g:14px">E</span><span style="--c:140,180,242;--g:12px">R</span><span style="--c:120,172,255;--g:10px">E</span></div>
   </div>
-  <h1 class="hero-line">Законы пишут единицы. <span style="display:inline-block">Живут по&nbsp;ним <em>все.</em></span></h1>
-  <p class="hero-sub">Noosphere — карта мнений и позиций, где общество сообща разбирается в&nbsp;каждой проблеме целиком. И&nbsp;ищет решение каждой из&nbsp;них.</p>
+  <h1 class="hero-line">Демократия&nbsp;— это не&nbsp;про&nbsp;<em>выборы.</em></h1>
+  <p class="hero-sub">Это ответственность за свою жизнь, за будущее наших детей и всей планеты.</p>
   <div class="hero-cta">
     <a class="btn" href="https://graph.noosphere.live/?register=1">Регистрация</a>
     <p class="cta-alt">Уже есть аккаунт? <a href="https://graph.noosphere.live/?login=1">Войти</a></p>
@@ -457,90 +461,37 @@
 
 <main>
 
-  <!-- ============ ЧТО ТЫ ПОЛУЧАЕШЬ ============ -->
   <section class="layer" id="about">
-    <div class="eyebrow"><span class="step">00</span><span>Noosphere</span><span class="rule"></span><span>Как это работает</span></div>
-    <h2>От мнения — к&nbsp;решению. <em>Четыре шага.</em></h2>
-
-    <ol class="abilities">
-      <li>
-        <span class="n">01</span>
-        <h3>Поделиться мнением и знаниями</h3>
-        <p>Каждый говорит, что думает о проблеме и что о ней знает. Не в ленту, где всё тонет через час, а в общее дерево обсуждения: каждый довод стоит отдельно и виден всем.</p>
-      </li>
-      <li>
-        <span class="n">02</span>
-        <h3>Спросить, уточнить, возразить</h3>
-        <p>Другие задают вопросы, уточняют детали и возражают. Отвечают не человеку, а конкретной мысли.</p>
-      </li>
-      <li>
-        <span class="n">03</span>
-        <h3>Увидеть карту целиком</h3>
-        <p>Из ответов складывается карта: что на что отвечает, какие доводы выдержали возражения, какие вопросы ещё открыты, где люди сходятся и в чём именно спор. Проблемы связаны между собой — видно, какая порождает какую.</p>
-      </li>
-      <li>
-        <span class="n">04</span>
-        <h3>Найти решение</h3>
-        <p>Проблема, её причины и то, что уже пробовали в других местах и чем это закончилось, собраны в одном месте. Решение опирается на всю картину, а не на ту её часть, которую видел узкий круг.</p>
-      </li>
-    </ol>
-
-    <p class="pullquote">Когда у людей одни и те же входящие данные, их решения сходятся гораздо чаще, чем кажется.</p>
-
-    <p class="lead">Это не концепция и не обещание. Граф уже работает — не макет и не видео, а то, что описано в greypaper, вживую.</p>
-
-    <a class="btn" href="https://graph.noosphere.live">Заглянуть внутрь →</a>
+    <p class="lead">Решение в Пекине меняет цены в Нью-Йорке. Решение в Вашингтоне бьёт по экономике Европы. Война в Европе оставляет без хлеба Африку. И голодные дети в Конго спускаются в шахты за кобальтом для смартфона, который ты сейчас держишь в руках.</p>
+    <p class="lead">Система, где за нас решают представители, больше не работает. Пора брать ответственность за наше будущее в свои руки.</p>
+    <p class="pullquote">Noosphere — базовый инструмент прямой осведомлённой демократии для миллиардов людей.</p>
   </section>
 
-  <!-- ============ MANIFESTO ============ -->
-  <section class="layer" id="manifesto">
-    <div class="eyebrow"><span class="step">01</span><span>Манифест</span><span class="rule"></span><span>Зачем</span></div>
-    <h2>Почему нынешняя форма коллективной жизни <em>перестала справляться</em> — и что приходит ей на смену.</h2>
-
-    <p class="lead">Пять разделов — от диагноза существующего управления до устройства, на котором держится независимость новой инфраструктуры.</p>
-
-    <div class="grid-list">
-      <div class="row"><div class="k">управление</div><div class="v">Почему форма, на которой сегодня держится коллективная жизнь миллиардов людей, перестала справляться со своей заявленной задачей.</div></div>
-      <div class="row"><div class="k">принадлежность</div><div class="v">Как существующая форма удерживает миллиарды людей через механизм, замаскированный под естественную связь.</div></div>
-      <div class="row"><div class="k">видимость</div><div class="v">Что Noosphere делает, и почему этого никогда раньше не существовало.</div></div>
-      <div class="row"><div class="k">интеллект</div><div class="v">Почему сложное мышление перестало быть индивидуальным — и что из этого следует для архитектуры.</div></div>
-      <div class="row"><div class="k">независимость</div><div class="v">Почему собственное устройство — не функция Noosphere, а её структурный фундамент.</div></div>
-    </div>
-
+  <section class="layer" id="opens">
+    <div class="eyebrow"><span class="step">01</span><span class="rule"></span></div>
+    <h2>Что это открывает</h2>
+    <ul class="opens">
+      <li>Остановить войну решением людей, которых она касается, без политиков.</li>
+      <li>Радикально снизить коррупцию: каждое решение и его основания видны всем.</li>
+      <li>Самим принимать законы и самим менять те, что не работают.</li>
+      <li>Договориться с теми, с кем вчера был по разные стороны.</li>
+      <li>Понять, где ошибался ты сам.</li>
+    </ul>
   </section>
 
-  <!-- ============ GREYPAPER ============ -->
-  <section class="layer" id="greypaper">
-    <div class="eyebrow"><span class="step">02</span><span>Грейпейпер</span><span class="rule"></span><span>Как</span></div>
-    <h2>Мысль хранится не как содержимое, а как <em>структурированные, развивающиеся связи.</em></h2>
-
-    <p class="lead">Что уже работает в прототипе, что пока только спроектировано и какие вопросы остаются открытыми.</p>
-
-    <p>Отвечают не в общую ленту, а на конкретную мысль, и тип ответа обязателен. Можно выделить фрагмент чужого текста и подорвать основание: не спорить с выводом, а показать, что он не следует из посылки.</p>
-
-    <div class="link-types">
-      <span>За</span><span>Против</span><span>Уточнение</span><span>Вопрос</span><span>Пересказ</span>
-    </div>
-
-    <p>Оценивается текст, а не человек: оценка не копится в репутацию и не переходит в вес голоса. Вес голоса даёт свежий разговор с ИИ о том самом вопросе, по которому голосуют, а не деньги, громкость или число аккаунтов. Голосование пока скрыто: код написан, но на стенде выключен.</p>
-
-    <div class="link-types">
-      <span>Задача</span><span>Где проект сейчас</span><span>Проблема и граф</span><span>Реестр и сведения</span><span>ИИ рядом с человеком</span><span>Голосование</span><span>Кто голосует</span><span>Выход и фракции</span><span>Запись</span><span>Открытые вопросы</span><span>Глоссарий</span>
-    </div>
-
-    <p><a class="go" href="/greypaper/ru">Читать грейпейпер →</a></p>
+  <section class="layer" id="how">
+    <div class="eyebrow"><span class="step">02</span><span class="rule"></span></div>
+    <h2>Как</h2>
+    <p class="lead">Разбираешься в проблеме целиком, видишь все позиции, голосуешь. Кто разобрался в вопросе, получает больший вес голоса.</p>
+    <p class="lead">Прототип запущен, код открыт. Как устроена система — в <a href="/greypaper/ru">грейпейпере</a>.</p>
   </section>
 
-  <!-- ============ PROTOTYPE ============ -->
-  <section class="layer" id="prototype">
-    <div class="eyebrow"><span class="step">03</span><span>Прототип</span><span class="rule"></span><span>Попробовать</span></div>
-    <h2>Граф аргументации <em>уже работает.</em></h2>
-
-    <p class="lead">Рабочий прототип: типизированный граф, живая оценка аргументов, ветвление позиций. Не макет и не видео — то же самое, что описано в грейпейпере, только запущенное.</p>
-
-    <p>Прототип открыт для закрытой группы: мы раздаём доступ вручную и правим его по отзывам тех, кто им пользуется. Возражение, сформулированное внутри графа, — самый полезный вид обратной связи.</p>
-
-    <p class="cta-note">Доступ по приглашению. Напишите, если хотите код: <a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
+  <section class="layer" id="contact">
+    <div class="eyebrow"><span>Связаться</span><span class="rule"></span></div>
+    <h2>Запросить <em>доступ.</em></h2>
+    <p class="lead">Напиши, кто ты и какая проблема тебя интересует.</p>
+    <a class="btn" href="https://t.me/noosphere1">Telegram</a>
+    <p class="cta-note"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
   </section>
 
 </main>
@@ -548,6 +499,7 @@
 <footer>
   <div class="fword">Noosphere</div>
   <div class="meta">
+    Декабрь 2026 / Draft<br>
     Опубликовано под <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
   </div>
 </footer>

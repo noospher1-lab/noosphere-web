@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Greypaper v0.6 — Noosphere</title>
-<meta name="description" content="How Noosphere works: what runs in the graph.noosphere.live prototype, what is designed, and what is still open. Version 0.6, November 2026.">
+<title>Greypaper v0.7 — Noosphere</title>
+<meta name="description" content="How Noosphere works: what runs in the graph.noosphere.live prototype, what is designed, and what is still open. Version 0.7, December 2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Saira:wght@400&family=Exo+2:wght@400&display=swap" rel="stylesheet">
@@ -40,6 +40,25 @@ body {
 .top-bar > * { pointer-events: auto; }
 .logo { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.15em; color: var(--text); text-decoration: none; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
 .logo-canvas { width: 36px; height: 36px; display: block; }
+.lang-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 5px 11px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: color 0.2s, border-color 0.2s; }
+.lang-btn:hover { color: var(--accent); border-color: var(--accent); }
+.lang-btn-arrow { opacity: 0.6; font-size: 9px; }
+.lang-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(5,7,10,0.97); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.lang-overlay.open { opacity: 1; pointer-events: auto; }
+.lang-overlay-inner { text-align: center; max-width: 580px; width: 90%; padding: 64px 40px; position: relative; }
+.lang-overlay-title { font-family: 'Newsreader', serif; font-size: 22px; font-weight: 400; font-style: italic; line-height: 1.8; color: var(--text-muted); margin-bottom: 44px; }
+.lang-overlay-title strong { font-weight: 500; color: var(--text); font-style: normal; }
+.lang-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 32px; }
+.lang-tile { background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 16px 8px; cursor: pointer; font-family: 'JetBrains Mono', monospace; transition: border-color 0.2s, color 0.2s, background 0.2s; text-align: center; display: flex; flex-direction: column; gap: 5px; text-decoration: none; }
+.lang-tile:hover { border-color: var(--text-faint); color: var(--text); }
+.lang-tile.active { border-color: var(--accent); color: var(--accent); background: rgba(216,175,110,0.05); }
+.lang-tile-code { font-size: 12px; letter-spacing: 0.15em; font-weight: 500; }
+.lang-tile-name { font-size: 10px; letter-spacing: 0.03em; opacity: 0.75; }
+.lang-overlay-esc { position: absolute; top: -8px; right: 0; background: none; border: none; color: var(--text-faint); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; cursor: pointer; padding: 8px; transition: color 0.2s; }
+.lang-overlay-esc:hover { color: var(--text-muted); }
+@media (max-width: 640px) { .lang-grid { grid-template-columns: repeat(3, 1fr); } .lang-overlay-inner { padding: 40px 20px; } }
+@media (max-width: 420px) { .lang-grid { grid-template-columns: repeat(2, 1fr); } }
+
 .top-right { display: flex; flex-direction: row; align-items: center; gap: 14px; }
 .nav-menu { display: flex; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
 .nav-menu a { color: var(--text-muted); text-decoration: none; text-align: center; padding: 8px 13px; border: 1px solid var(--border); border-radius: 3px; background: rgba(17,23,31,0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: color 0.25s, border-color 0.25s, background 0.25s; }
@@ -63,20 +82,6 @@ body {
 .enter-link.ghost:hover { background: var(--accent); color: var(--bg); }
 .nav-menu a.nav-login { display: none; }
 @media (max-width: 600px) { .nav-menu { gap: 12px; font-size: 9px; letter-spacing: 0.12em; } }
-.lang-btn { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.12em; background:none; border:1px solid var(--border); color:var(--text-muted); padding:5px 11px; cursor:pointer; display:flex; align-items:center; gap:6px; transition:color 0.2s, border-color 0.2s; }
-.lang-btn:hover { color:var(--text); border-color:var(--text-faint); }
-.lang-overlay { position:fixed; inset:0; z-index:2000; background:rgba(5,7,10,0.97); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.35s ease; }
-.lang-overlay.open { opacity:1; pointer-events:auto; }
-.lang-overlay-inner { width:min(520px,90vw); }
-.lang-overlay-title { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.25em; color:var(--text-faint); text-transform:uppercase; margin-bottom:24px; text-align:center; }
-.lang-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:32px; }
-.lang-tile { background:none; border:1px solid var(--border); color:var(--text-muted); padding:16px 8px; cursor:pointer; font-family:'JetBrains Mono',monospace; transition:border-color 0.2s, color 0.2s, background 0.2s; text-align:center; display:flex; flex-direction:column; gap:5px; }
-.lang-tile:hover { border-color:var(--text-faint); color:var(--text); }
-.lang-tile.active { border-color:var(--accent); color:var(--accent); background:rgba(216,175,110,0.05); }
-.lang-tile-code { font-size:13px; font-weight:500; letter-spacing:0.1em; }
-.lang-tile-name { font-size:10px; letter-spacing:0.05em; opacity:0.7; }
-.lang-overlay-close { display:block; margin:0 auto; background:none; border:none; color:var(--text-faint); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.2em; cursor:pointer; padding:8px 16px; transition:color 0.2s; text-transform:uppercase; }
-.lang-overlay-close:hover { color:var(--text); }
 .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 120px 32px 80px; max-width: 1200px; margin: 0 auto; position: relative; }
 .corner-bracket { position: absolute; width: 24px; height: 24px; border-color: var(--accent); opacity: 0.5; }
 .corner-bracket.tl { top: 80px; left: 24px; border-top: 1px solid; border-left: 1px solid; }
@@ -117,6 +122,9 @@ body {
 .gp-list li { position: relative; padding-left: 22px; margin-bottom: 12px; font-size: 18px; line-height: 1.6; color: var(--text); }
 .gp-list li::before { content: ''; position: absolute; left: 0; top: 12px; width: 6px; height: 6px; background: var(--accent); opacity: 0.7; }
 .gp-list li strong { color: var(--text); }
+ol.gp-list { counter-reset: gp; }
+ol.gp-list li { counter-increment: gp; padding-left: 30px; }
+ol.gp-list li::before { content: counter(gp); width: auto; height: auto; background: none; top: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6rem; color: var(--accent); opacity: 1; }
 .formula { background: var(--bg-elevated); border-left: 1px solid var(--accent); padding: 24px 28px; margin: 32px 0; font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 1.6; color: var(--accent); overflow-x: auto; white-space: pre; letter-spacing: 0.02em; }
 .cta-section { max-width: 1200px; margin: 0 auto; padding: 120px 32px 160px; text-align: center; position: relative; }
 .cta-divider { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 80px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.3em; color: var(--text-faint); }
@@ -124,12 +132,16 @@ body {
 .cta-title { font-family: 'Newsreader', serif; font-size: clamp(32px, 5vw, 56px); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; margin: 0 auto 32px; max-width: 700px; }
 .cta-title em { font-style: italic; color: var(--accent); }
 .cta-subtitle { font-size: 19px; line-height: 1.6; color: var(--text-muted); max-width: 560px; margin: 0 auto 56px; }
-.cta-button { display: inline-flex; align-items: center; gap: 16px; padding: 20px 32px; background: transparent; border: 1px solid var(--accent); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-.cta-button:hover { background: var(--accent); color: var(--bg); }
+.cta-button { display: inline-flex; align-items: center; gap: 16px; padding: 20px 32px; background: transparent; border: 1px solid var(--accent); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+.cta-button.disabled { border-color: var(--border); color: var(--text-faint); cursor: not-allowed; pointer-events: none; }
+.cta-button:not(.disabled):hover { background: var(--accent); color: var(--bg); }
 .cta-button-arrow { width: 16px; height: 1px; background: currentColor; position: relative; transition: width 0.3s; }
 .cta-button-arrow::after { content: ''; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-right: 1px solid currentColor; border-top: 1px solid currentColor; transform: rotate(45deg); }
-.cta-button:hover .cta-button-arrow { width: 24px; }
+.cta-button:not(.disabled):hover .cta-button-arrow { width: 24px; }
 .cta-note { margin-top: 24px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--text-faint); }
+.cta-progress-indicator { margin-top: 24px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--text-muted); }
+.cta-progress-bar { width: 200px; height: 1px; background: var(--border); margin: 12px auto 0; position: relative; overflow: hidden; }
+.cta-progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
 .footer { border-top: 1px solid var(--border); padding: 40px 32px; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--text-faint); text-transform: uppercase; }
 @media (max-width: 900px) {
   .content-layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
@@ -144,7 +156,6 @@ body {
   .content p { font-size: 18px; }
   .gp-list li { font-size: 17px; }
   .formula { font-size: 13px; }
-  .lang-grid { grid-template-columns: repeat(3,1fr); }
 }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 .hero-title { animation: fadeUp 0.8s ease 0.3s both; }
@@ -161,7 +172,7 @@ body {
 }
 .lang-select:hover, .lang-select:focus { border-color: var(--accent); }
 .lang-select-wrap::after {
-  content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  content: '\25BE'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
   color: var(--accent); font-size: 10px; pointer-events: none;
 }
 .lang-select option { background: var(--bg-elevated); color: var(--text); }
@@ -240,61 +251,40 @@ body {
 <section class="hero">
   <div class="corner-bracket tl"></div>
   <div class="corner-bracket tr"></div>
-  <h1 class="hero-title" id="gp-title">How Noosphere <em>works</em></h1>
-  <p class="hero-subtitle" id="gp-subtitle">What already runs in the prototype, what is only designed so far, and which questions are still open. Greypaper v0.6, November 2026.</p>
+  <h1 class="hero-title">How Noosphere <em>works</em></h1>
   <div class="hero-bottom">
-    <div>NOOSPHERE / GREYPAPER v0.6 / NOVEMBER 2026</div>
+    <div>NOOSPHERE / GREYPAPER v0.7 / DECEMBER 2026</div>
     <div class="scroll-indicator"><span>SCROLL</span><div class="scroll-line"></div></div>
   </div>
 </section>
 
 <div class="content-layout">
   <aside class="sidebar">
-    <div class="sidebar-label" id="gp-sb-label">Contents</div>
+    <div class="sidebar-label">Contents</div>
     <ul class="sidebar-nav">
       <li><a href="#s1" class="active">
         <span class="sidebar-nav-num">01</span>
-        <span id="gp-nav-1">The problem</span>
+        <span>Problem and hypothesis</span>
       </a></li>
       <li><a href="#s2">
         <span class="sidebar-nav-num">02</span>
-        <span id="gp-nav-2">Where things stand</span>
+        <span>System</span>
       </a></li>
       <li><a href="#s3">
         <span class="sidebar-nav-num">03</span>
-        <span id="gp-nav-3">Problems and the graph</span>
+        <span>Technical part</span>
       </a></li>
       <li><a href="#s4">
         <span class="sidebar-nav-num">04</span>
-        <span id="gp-nav-4">Registry and evidence</span>
+        <span>Threat model</span>
       </a></li>
       <li><a href="#s5">
         <span class="sidebar-nav-num">05</span>
-        <span id="gp-nav-5">AI alongside people</span>
+        <span>Open questions</span>
       </a></li>
       <li><a href="#s6">
         <span class="sidebar-nav-num">06</span>
-        <span id="gp-nav-6">Voting</span>
-      </a></li>
-      <li><a href="#s7">
-        <span class="sidebar-nav-num">07</span>
-        <span id="gp-nav-7">Who gets to vote</span>
-      </a></li>
-      <li><a href="#s8">
-        <span class="sidebar-nav-num">08</span>
-        <span id="gp-nav-8">Exit and factions</span>
-      </a></li>
-      <li><a href="#s9">
-        <span class="sidebar-nav-num">09</span>
-        <span id="gp-nav-9">The record</span>
-      </a></li>
-      <li><a href="#s10">
-        <span class="sidebar-nav-num">10</span>
-        <span id="gp-nav-10">Open questions</span>
-      </a></li>
-      <li><a href="#gloss">
-        <span class="sidebar-nav-num">A</span>
-        <span id="gp-nav-G">Glossary</span>
+        <span>Status</span>
       </a></li>
     </ul>
   </aside>
@@ -302,313 +292,144 @@ body {
   <main class="content">
 
     <section class="section" id="s1">
-      <div id="s1c">
       <div class="section-header">
         <div class="section-number">01</div>
-        <h2 class="section-title">The problem</h2>
+        <h2 class="section-title">Problem and hypothesis</h2>
       </div>
       <div class="subsection">
-        <p>The laws that millions of people live under are written by a handful. Everyone else finds out when the consequences arrive, and even then only in fragments: a headline, a retelling, whatever their own camp is saying. By then the argument is no longer about the problem. It is about sides.</p>
-        <p>Noosphere is a map of opinions and positions where a society works through a problem as a whole before deciding anything. The causes, what has been tried and how it went, who agrees with what and why — all of it sits in one place, and every claim can be checked, challenged or conceded.</p>
-        <p>Behind this is a working hypothesis: much of what divides people comes down to different inputs and an uncertain future. Give people the same picture and the camps start to come apart on their own — not because anyone was persuaded, but because there is less left to fight about. The prototype exists to test that hypothesis, not to proclaim it.</p>
-        <p>The second requirement is about influence. If a vote follows the discussion, its weight should reflect how well a person understands that particular question — not their money, their volume, or how many accounts they run. Sections 6 and 7 describe how that works and where the idea is weak.</p>
-        <p>This document is for engineers, funders, and anyone thinking about joining. Every mechanism is labelled with its status:</p>
-        <ul class="gp-list">
-          <li><span class="st st-live">live</span> — switched on at graph.noosphere.live;</li>
-          <li><span class="st st-hidden">hidden</span> — the code exists but is turned off on the test instance;</li>
-          <li><span class="st st-plan">planned</span> — designed or only intended.</li>
-        </ul>
-        <div class="gp-example">
-          <p class="gp-example-label">Running example · #21</p>
-          <p>One real thread from the prototype runs through this whole document: <a href="https://graph.noosphere.live/n/21">“Reserv+ as a condition for temporary protection in the EU”</a>. Since 31 July 2026, new applicants for temporary protection in the EU get it only if they comply with their military obligations under Ukrainian law — and each country’s authorities read that requirement differently. The thread was seeded by Claude (AI) from primary sources with verbatim excerpts, and is signed that way. The people replying are human. The thread itself is in Russian; quotes below are translated.</p>
-        </div>
-      </div>
+<p>Decisions that millions live by are made by a narrow circle of people. Most do not work through the whole question and see only part of the picture: the part their channel showed them, presented the way it was shown. Many things they are not told about at all. The project’s hypothesis: if everyone can take part in decisions at any level and receive complete and reliable information while doing so, decisions will be better than in any existing system. This will radically reduce corruption, make the economy more efficient and speed up the development of society.</p>
+<p>Noosphere is an open system in which people work through a problem and settle it by voting. Its goal is to become a basic tool of direct democracy.</p>
       </div>
     </section>
 
     <section class="section" id="s2">
-      <div id="s2c">
       <div class="section-header">
         <div class="section-number">02</div>
-        <h2 class="section-title">Where things stand</h2>
+        <h2 class="section-title">System</h2>
       </div>
       <div class="subsection">
-        <p>Noosphere is at pre-seed with a single founder. The prototype runs at <a href="https://graph.noosphere.live">graph.noosphere.live</a>; sign-up is invite-only and a closed test is under way. Testers are trying out the first half of the idea — understanding a problem. Deciding comes next. The prototype’s code is open under AGPL-3.0; the Noosphere name and logo are trademarks and are not covered by the code licence.</p>
-        <p class="block-label"><span class="st st-live">live</span></p>
-        <ul class="gp-list">
-          <li>Discussions rooted in one of five kinds: problem, question, proposal, thesis, analysis. Replies to a claim or to a fragment of it, concessions, values, links between problems (section 3).</li>
-          <li>The solutions registry and evidence under any discussion (section 4).</li>
-          <li>An AI companion for drafts, cross-language search for similar problems, text scoring, and argument strength computed without AI (section 5).</li>
-          <li>The position map and “who you agree with” (section 3).</li>
-          <li>A hash-chained event log and the one-hour rule (section 9).</li>
-          <li>Interface in Russian, Ukrainian and English; spam filtering on by default.</li>
-        </ul>
-        <p class="block-label"><span class="st st-hidden">hidden</span></p>
-        <ul class="gp-list">
-          <li>Voting with a dialogue and weights (section 6), along with public profiles and statistics.</li>
-        </ul>
-        <p class="block-label"><span class="st st-plan">planned</span></p>
-        <ul class="gp-list">
-          <li>There is no blockchain, token, treasury, self-governing communities or forking yet. Data lives in Postgres, text only. The prototype tests the mechanics of discussion and weighting; a chain becomes necessary once decisions need an external guarantee, and until then it would only make the model harder to change.</li>
-        </ul>
-        <h3 class="subsection-title">Stages <span class="st st-plan">planned</span></h3>
-        <p>The order is set; the dates are not. Each stage starts once the one before it has shown it works.</p>
-        <ul class="gp-list">
-          <li><strong>Understand.</strong> A closed test on real problems. Under way.</li>
-          <li><strong>Decide.</strong> Open dialogue-based voting to testers, show votes publicly, let people delete their account while keeping their contributions. The voting code is written; the rest is in progress.</li>
-          <li><strong>Verify the person.</strong> The next rungs of identity checks (section 7), once a vote starts to carry consequences.</li>
-          <li><strong>Anchor the record externally.</strong> Commit the log to Solana, snapshot the corpus to permanent storage, open it to outside AI (section 9).</li>
-          <li><strong>Token and communities.</strong> $NOS, communities with their own rules, forking (section 10).</li>
-        </ul>
-      </div>
+<h3 class="subsection-title">From problem to decision</h3>
+<ol class="gp-list">
+  <li><strong>Problem.</strong> Any participant describes a problem or asks a question. Problems are linked as causes and effects.</li>
+  <li><strong>Discussion.</strong> A reply is given to a specific thought or a fragment of it, and has a type: for, against, clarification, question. Any thought can be marked “agree” or “disagree”. All publications are paid: each one is assessed by AI.</li>
+  <li><strong>Registry of solutions and evidence.</strong> Under every problem: what has been tried, where, when and with what outcome. Next to it: laws, media reports and personal experience, each with a source and a verbatim excerpt.</li>
+  <li><strong>Opinion map.</strong> Everything said is stored in the discussion graph, while the participant sees a map: several positions on the question, how many supporters each has, where errors were found, which questions are unanswered. A position forms by itself out of participants’ agreement with specific thoughts. The map is the main interface.</li>
+  <li><strong>Voting.</strong> People vote on a question. Anyone can propose their own option or an addition to someone else’s. Everyone has a vote.</li>
+  <li><strong>Voting weight.</strong> Before voting, a participant can go through the opinion map: AI takes them through the strongest argument of each position and shows what they have missed. Those who have gone through the map get a greater voting weight.</li>
+  <li><strong>Decision.</strong> The result of a vote is binding on the members of the community. Those who disagree with the decision choose: live by it, leave, or create a new community together with others who disagree.</li>
+</ol>
+<h3 class="subsection-title">Supporting parts</h3>
+<ul class="gp-list">
+  <li><strong>AI.</strong> Helps people write, searches the evidence, sorts arguments. It publishes nothing in its own name.</li>
+  <li><strong>Proof of a human.</strong> First a passport, then The Node, a device that confirms a living person by fingerprint. One person, one vote, without KYC. You can write anonymously, under a separate pseudonym in each topic.</li>
+  <li><strong>Open and secret vote.</strong> In an open vote, the vote is visible under the participant’s account; in a secret one it is anonymous. In both cases the system does not know the participant’s real name.</li>
+  <li><strong>Log.</strong> A published text is not edited. All actions go into an immutable log whose fingerprints are recorded on a blockchain.</li>
+  <li><strong>Communities.</strong> Groups of participants with their own rules on top of the shared graph: what counts as a decision, when to open a vote, what weight multiplier to use.</li>
+  <li><strong>Exit.</strong> Everything is open: anyone can copy the discussions in full and continue elsewhere.</li>
+</ul>
       </div>
     </section>
 
     <section class="section" id="s3">
-      <div id="s3c">
       <div class="section-header">
         <div class="section-number">03</div>
-        <h2 class="section-title">Problems and the graph</h2>
+        <h2 class="section-title">Technical part</h2>
       </div>
       <div class="subsection">
-        <h3 class="subsection-title">The problem as the unit <span class="st st-live">live</span></h3>
-        <p>At the top sits neither a topic nor a claim but a problem: a stated harm with people affected and a scale. Topics are just tags. A problem moves through states — framing, causes, what has been tried and how it went, debate, solutions. An empty solutions slot reads as an invitation, not a gap in the product.</p>
-        <p>A discussion can also be rooted in a question, a proposal, a thesis or an analysis. Only problems carry a state card.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · state card</p>
-          <p>The cause is recorded with its source: Council Implementing Decision (EU) 2026/1912. A separate line says what is missing: no public data on practice in sixteen countries, the Commission’s promised guidance has not appeared, and not a single known court ruling on a refusal. The gap is recorded as plainly as the facts.</p>
-        </div>
-
-        <h3 class="subsection-title">Links between problems <span class="st st-live">live</span></h3>
-        <p>Problems are linked by “B gives rise to A”. Nobody assigns a problem’s level by hand; it is derived from the links. Cycles are not forbidden, they are shown: if two harms feed each other, that is the substance, and a data structure should not hide it.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · link</p>
-          <p>#21 stems from a broader problem, <a href="https://graph.noosphere.live/n/5">#5 “Ukrainians’ rights abroad are tied to military registration”</a>: consulates refuse service to men without a military registration document, and the EU requirement is one more consequence of the same tie.</p>
-        </div>
-
-        <h3 class="subsection-title">Replying to a specific claim <span class="st st-live">live</span></h3>
-        <p>Replies go not into a shared feed but to a specific node, and every reply has a type: for, against, clarification, question, or restatement. A restatement is a “did I get you right?” check before any argument on the merits; the author confirms or corrects it. You can highlight a fragment of someone else’s text and reply to exactly that, or undercut it — not dispute the conclusion, but show it does not follow from the premise. The fragment is pinned to a version of the text and a verbatim quote, so the reply never loses its target.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · undercut</p>
-          <p>Argument #23 is about fairness: some carry the obligation while “others get protection precisely for not carrying it”. Reply #25 goes after those exact words: Ukrainian border guards stamp an exit only on request, and many people who left legally have no stamp. Nobody has refuted #23’s conclusion, but the premise beneath it is no longer beyond dispute.</p>
-        </div>
-
-        <h3 class="subsection-title">Positions, concessions, values <span class="st st-live">live</span></h3>
-        <p>Under any claim you can mark “agree” or “disagree” and, if you like, say why. The history of those marks is kept, so you can see how a view changed. Marks affect neither an argument’s score nor the weight of a vote.</p>
-        <p>A concession is a separate act: “I concede”, with a verbatim quote of what you concede. Partial agreement stops being a defeat and becomes a visible step. Backing a new factory is not the same as backing deforestation: people agree on more than the split into camps suggests, but an ordinary argument never lets them see it.</p>
-        <p>An argument can name the value it rests on — security, fairness, freedom — and its reasoning pattern in Walton’s sense: analogy, expert opinion, consequences. That shows where people disagree about facts and where they disagree about what matters more.</p>
-
-        <h3 class="subsection-title">Reading a thread <span class="st st-live">live</span></h3>
-        <p>A thread can be read as a tree or as a flat graph. The graph flags unanswered objections, open questions, and arguments that hold. The position map under the root shows who held their view, who never tested it, and who changed their mind. The numbers come only from the log of marks, and groups smaller than three are folded so no one can be singled out. “Who you agree with” shows people with a similar set of agreements: by name to you, anonymously to everyone else.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · as of 7 November</p>
-          <p>Twenty replies, including six unanswered objections and eight open questions. Unverified reports are posted as questions: “Can anyone confirm that at the Romanian border they ask for military status documents, including Reserv+?” Until someone does, it is not a fact, and the graph shows it that way.</p>
-        </div>
-      </div>
+<h3 class="subsection-title">Storage and records</h3>
+<ul class="gp-list">
+  <li>Database: PostgreSQL, text only. Documents are kept as links to the source.</li>
+  <li>The event log is append-only. Each entry contains the hash of the previous one; the whole chain is verified with a single command.</li>
+  <li>The Merkle root of each batch of events is recorded on Solana. Snapshots of discussions are kept in permanent storage, such as Arweave.</li>
+  <li>The opinion map is computed from the log.</li>
+</ul>
+<h3 class="subsection-title">Analysis</h3>
+<ul class="gp-list">
+  <li>Similar texts in different languages: embeddings select candidates, AI assesses the similarity.</li>
+  <li>The server checks an excerpt from a source against the page.</li>
+</ul>
+<h3 class="subsection-title">AI</h3>
+<ul class="gp-list">
+  <li>An open model.</li>
+  <li>The conversation before a vote is led by an interlocutor; a judge sums up the result.</li>
+</ul>
+<h3 class="subsection-title">Identity and anonymity</h3>
+<ul class="gp-list">
+  <li>The phone reads the chip of a biometric passport over NFC. The zero-knowledge proof is built on the device; passport data does not go to the server.</li>
+  <li>Nullifier = hash(secret, eventID). It is built from a person’s lifelong number, so two passports of the same country give one vote.</li>
+  <li>Anonymous posts are paid for with blind-signed tokens: the payment does not reveal the author.</li>
+  <li>Secret voting runs through a separate ZK flow; the nullifier is not linked to the vote.</li>
+</ul>
+<h3 class="subsection-title">Access</h3>
+<ul class="gp-list">
+  <li>Sign-in with keys.</li>
+  <li>Clients: web and a native Flutter app, with Android coming first.</li>
+</ul>
+<h3 class="subsection-title">The Node</h3>
+<ul class="gp-list">
+  <li>Base: RISC-V and OpenTitan.</li>
+  <li>An ultrasonic scanner tells a living finger from a fake.</li>
+  <li>The fingerprint is checked against the owner’s fingerprint recorded on the same device at activation. Biometrics stay on the device.</li>
+  <li>Attestation through a Secure Element. The Groth16 proof is built on the device (arkworks, Rust).</li>
+  <li>The check that a person is not registered on another device is done once, at activation.</li>
+  <li>One device, one person.</li>
+</ul>
+<h3 class="subsection-title">Protocol</h3>
+<ul class="gp-list">
+  <li>Years 0–2: Solana. Years 2–4: a testnet of Noosphere’s own blockchain; years 4–6: its mainnet.</li>
+</ul>
       </div>
     </section>
 
     <section class="section" id="s4">
-      <div id="s4c">
       <div class="section-header">
         <div class="section-number">04</div>
-        <h2 class="section-title">The solutions registry and evidence</h2>
+        <h2 class="section-title">Threat model</h2>
       </div>
       <div class="subsection">
-        <h3 class="subsection-title">Solutions registry <span class="st st-live">live</span></h3>
-        <p>Every problem accumulates a registry: what was tried, by whom, where, when, and how it turned out. Each outcome is labelled — success, partial, failure, mixed, unclear — and failures are recorded alongside successes, because someone else’s failure is cheaper than your own. Entries are not locked to one country: what did not work in one place is visible to people about to try it in another.</p>
-        <p>The registry is useful even in a small pilot and gains value over time; this kind of knowledge is hard to assemble anywhere else. Only text is stored — a link to the source and an excerpt from it.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · registry</p>
-          <p>Five entries. Rights advocates in Bulgaria filed a freedom-of-information request with the refugee agency about why women were being refused. Partial outcome: the agency confirmed that “internal instructions” exist but did not disclose them. The entry notes why the step matters to others: it proves the practice is not one officer’s mistake. The other four, including the Commission’s clarification with its promised guidance, are marked “outcome unclear”.</p>
-        </div>
-
-        <h3 class="subsection-title">Evidence <span class="st st-live">live</span></h3>
-        <p>Under any discussion, evidence is collected in three kinds: the rule (what a law or decision says), reports (what media and organisations say), and people’s experience. Each item has a source and, as a rule, a verbatim excerpt, and the server checks the excerpt against the page itself, without AI: a quote that does not match or could not be checked is flagged, and a “rule” without a verified quote is published as a report. People can mark an item “same for me” or “different for me”, and the system shows how many of those marks came from independent people (section 7). A problem’s scale is also a section of its evidence.</p>
-        <p>Noosphere does not advise; it collects. The AI acts as a librarian: it answers only from the collected evidence, with links, and does not remember anyone’s personal situation.</p>
-        <p>Evidence is meant to underpin collective action, up to and including lawsuits: people with the same experience find each other through documents rather than rumour. There is no mechanism for that yet <span class="st st-plan">planned</span>.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · evidence</p>
-          <p>As of 7 November the thread holds 91 items. One is a rule, with an excerpt from the Council’s announcement: “It will not apply to those already benefiting from temporary protection in the EU.” For anyone who got protection before 31 July, this is the most important line in the thread, and it has been checked word for word.</p>
-        </div>
-      </div>
+<ul class="gp-list">
+  <li><strong>The state that issues passports.</strong> The main threat. A state can issue any number of genuine biometric passports to front persons. The defence is The Node.</li>
+  <li><strong>Coercion.</strong> The defence is The Node. The goal is to make mass coercion too expensive.</li>
+  <li><strong>Fraud at registration.</strong> If it is discovered and could have changed the result, the vote is held again.</li>
+  <li><strong>Capture of the platform.</strong> The defence is exit: participants take all the discussions and continue elsewhere. A disputed voting result is resolved the same way.</li>
+  <li><strong>Blocking.</strong> An account is a key on the participant’s device; it is not tied to a server. The data is open and can be stored on independent servers; if the main one is blocked, the app connects to another.</li>
+  <li><strong>Tampering with records.</strong> The defence is a log with fingerprints on a blockchain: anyone can check for tampering.</li>
+  <li><strong>Trusted parties.</strong> The infrastructure does not depend on people who have to be trusted with keys.</li>
+  <li><strong>Illegal content.</strong> Child sexual abuse material, the sale of drugs and weapons, and other illegal content are prohibited. Any problem can be discussed, including these. There are no forbidden opinions.</li>
+  <li><strong>Spam.</strong> The defence is payment for publication and sorting: weak content sinks, identical thoughts are merged.</li>
+</ul>
       </div>
     </section>
 
     <section class="section" id="s5">
-      <div id="s5c">
       <div class="section-header">
         <div class="section-number">05</div>
-        <h2 class="section-title">AI alongside people</h2>
+        <h2 class="section-title">Open questions</h2>
       </div>
       <div class="subsection">
-        <p>In Noosphere, AI helps people think and find things, but people have the final say. The companion advises; the author publishes. AI may suggest the value behind an argument or a concession; a person sets it. And where a mistake would cost the most, the model is trusted with nothing at all.</p>
-        <p>Today the models are Anthropic’s, accessed through a shared project key; each account gets a small AI budget, paid for by the project. Similarity search runs on a local model, with no external service.</p>
-
-        <h3 class="subsection-title">Draft companion <span class="st st-live">live</span></h3>
-        <p>While someone writes a reply, the companion reviews the draft: does it match the chosen type, how could it be stronger (one hint, no numbers, so nobody learns to game a metric), is there already an answer or objection to the same point in the thread. “Send as is” is always available. If the AI is unavailable, the text goes out without a hint.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · companion</p>
-          <p>A tester replying to #22, “The requirement is justified: Ukraine is defending itself…”, will see that objection #24 — checks were handed to agencies that cannot read Ukrainian documents — is already in the thread. They can strengthen it instead of writing a parallel copy.</p>
-        </div>
-
-        <h3 class="subsection-title">Similar across languages <span class="st st-live">live</span></h3>
-        <p>When someone opens a new problem, the system looks for similar ones by meaning rather than wording, in any language. A match is a warning, not a block: the author decides whether it is a duplicate. Only the interface is translated; participants’ texts stay in the language they were written in.</p>
-
-        <h3 class="subsection-title">Argument scoring <span class="st st-live">live</span></h3>
-        <p>Every published text is scored once, in the context of the claim it replies to. An argument is scored on five axes: clarity, depth, engagement with the strongest objection, grounding in evidence, and awareness of its own limits. Questions have their own axes: how sharply they cut to the point, and whether they open something new. The score is used for sorting and as an argument’s starting strength in a dispute; the per-axis breakdown is shown under the text.</p>
-        <p>It is the text that is scored, not the person. The score does not accumulate into a reputation and does not feed into voting weight. Seeded arguments and posts by the service AI account are not scored at all, which is why Claude (AI)’s arguments in #21 have no score.</p>
-
-        <h3 class="subsection-title">Argument strength, without AI <span class="st st-live">live</span></h3>
-        <p>Whether an argument survived a dispute cannot be read off its text; it shows only in the thread beneath it. So strength is computed by a deterministic function over the reply tree (DF-QuAD gradual semantics): attacks and supports combine, an objection that has itself been answered takes almost nothing away, and clarifications and questions do not count. Nothing is stored; everything is recomputed and can be checked by hand. People see words, not numbers: “holds”, “weakened”, “untested”.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · strength</p>
-          <p>Both arguments defending the requirement, #22 and #23, are currently “weakened”: nobody has answered the objections against them. The problem itself “holds”. If someone answers #24 or #25 convincingly, the recomputation restores their strength — no model involved.</p>
-        </div>
-      </div>
+<ul class="gp-list">
+  <li>Who opens a vote, and on what condition: any participant, at a minimum number of people willing, or on the outcome of the discussion.</li>
+  <li>How to determine whether an argument has held up in a dispute.</li>
+  <li>How to keep a greater weight meaningful if a person’s AI agent can go through the opinion map for them.</li>
+  <li>What weight multiplier is reasonable by default. We are looking for the answer by simulation with hundreds of agents.</li>
+  <li>On what condition the result of a vote is binding, and who determines that.</li>
+  <li>Which votes to make open and which secret, and who decides.</li>
+  <li>How to hide a participant’s IP address.</li>
+  <li>Who runs the independent servers.</li>
+  <li>Who finds and removes illegal content if the platform has no centre, and how to remove it from an immutable log.</li>
+  <li>Whether AI understands participants equally well in different languages.</li>
+  <li>How to pay for the work of AI and use several models, so that no single one is the only judge.</li>
+</ul>
       </div>
     </section>
 
     <section class="section" id="s6">
-      <div id="s6c">
       <div class="section-header">
         <div class="section-number">06</div>
-        <h2 class="section-title">Voting</h2>
+        <h2 class="section-title">Status</h2>
       </div>
       <div class="subsection">
-        <p>Voting is the step after understanding, and right now it is <span class="st st-hidden">hidden</span>. The code is written but switched off on the test instance while testers work through the first half. Votes are designed to be deliberative: their outcome controls nothing automatically.</p>
-
-        <h3 class="subsection-title">Weight comes from a conversation, not a history <span class="st st-hidden">hidden</span></h3>
-        <p>Most people read rather than write. Weight built from your own posts would zero out the careful reader and reward whoever writes the most. So voting weight comes from a fresh conversation with AI about the very question being voted on. Whether the person ever posted in the thread does not matter.</p>
-        <pre class="formula">weight = 1 + 4 × (score / maximum)      range 1…5</pre>
-        <p>The floor is one, not zero. Anyone who skips the conversation or does poorly still votes, with weight 1: the conversation reveals, it does not filter. In the prototype the ceiling is five; each community will set the exact multiplier for itself.</p>
-
-        <h3 class="subsection-title">Interlocutor and judge are separate <span class="st st-hidden">hidden</span></h3>
-        <p>The conversation is led by an interlocutor. It sees a frozen snapshot of the thread and the person’s replies, but it does not know the criteria, gives no scores and reports no progress. When the person decides they are ready, a judge reads the whole conversation once and scores it. The separation is load-bearing: an interlocutor that knew the rubric would coach toward it, and the score would measure its hints rather than the person’s understanding. The judge model is fixed for the whole vote so that everyone is scored on the same terms.</p>
-        <p>The judge looks for six things: can the person lay out the main positions, including the one they are voting against; state the strongest argument against their own choice; name the point where the sides genuinely part ways; tell what is unresolved from what is established; name the consequences of the decision and the cost of getting it wrong; and pull all of it into one picture. The material is this thread, not general knowledge — otherwise the test would measure erudition rather than engagement.</p>
-
-        <h3 class="subsection-title">Votes are public <span class="st st-plan">planned</span></h3>
-        <p>It has been decided that a vote, its weight and the conversation behind it are visible to everyone, except for sensitive data: email, the login after an account is erased, personal details inside the text. The system does not compute or store reputation; its only duty is to make voting history readable, and people draw their own conclusions about each other. The interface does not show any of this yet.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · if there were a vote</p>
-          <p>Suppose a deliberative vote opened on #21 about what to ask of the authorities. The interlocutor might ask how temporary protection differs from refugee status, why the legal-exit point undermines the fairness argument, and what is known about practice in Poland. Someone who knows only “for” or “against” votes with weight 1; someone who works through both sides and names what remains unproven ends up closer to 5.</p>
-        </div>
-        <p>An honest caveat: a language model already passes this conversation at 74 out of 100, which is a weight of almost 4. The prototype models the mechanics of weighting; it is not protected against bots. Sections 7 and 10 deal with what follows from that.</p>
-      </div>
-      </div>
-    </section>
-
-    <section class="section" id="s7">
-      <div id="s7c">
-      <div class="section-header">
-        <div class="section-number">07</div>
-        <h2 class="section-title">Who gets to vote</h2>
-      </div>
-      <div class="subsection">
-        <p>A good text proves only that someone wrote a good text. It does not prove there is a unique human behind it — least of all now, when machines write too. So personhood is established not by the score but by a separate ladder of checks. Each rung switches on when votes start to decide more, not before: demanding a passport to join a discussion would drive away exactly the people who most need it.</p>
-        <ul class="gp-list">
-          <li><strong>Invitations</strong> <span class="st st-live">live</span>. Sign-up only with a code issued by the project. The next step on this rung is a web of trust, where participants hand out codes themselves.</li>
-          <li><strong>Signals</strong> <span class="st st-live">partly live</span>. Accounts that network signals suggest belong to one person are merged when counting: evidence shows “independent N”, not the raw number of marks. Other signals of what an account costs to run are not built yet.</li>
-          <li><strong>Passport without disclosure</strong> <span class="st st-plan">planned</span>. A zero-knowledge proof: the system learns that a unique person with a real document stands behind the account, but sees neither the name nor the number. In progress, not on the test instance.</li>
-          <li><strong>The Node device</strong> <span class="st st-plan">planned</span>. Only for national and city-scale votes, where coercion is possible (section 10).</li>
-        </ul>
-        <p>There is no live expert review at this stage. So no conclusions about security should be drawn from the prototype: it shows how weighting works, not that weighting cannot be gamed.</p>
-      </div>
-      </div>
-    </section>
-
-    <section class="section" id="s8">
-      <div id="s8c">
-      <div class="section-header">
-        <div class="section-number">08</div>
-        <h2 class="section-title">Exit and factions</h2>
-      </div>
-      <div class="subsection">
-        <h3 class="subsection-title">Exit is free <span class="st st-rule">principle</span></h3>
-        <p>Anyone can leave at any time — no conversation, no weight, no one’s permission. No future mechanism will be put in front of the exit: not a vote, not a threshold, not a fee. This is the main defence against capture. Whoever seizes the platform gets an empty shell: the discussions are open, and the people leave and carry on elsewhere. An idea strangled at birth never comes to life, so the right to leave is not up for a vote by any majority.</p>
-        <p>What exactly people take with them — their own posts, a thread, the whole graph — is not decided yet. There is no fork mechanism in the code <span class="st st-plan">planned</span>.</p>
-
-        <h3 class="subsection-title">A faction is a set of agreements, not a membership <span class="st st-live">live</span></h3>
-        <p>Nobody joins a faction. The system computes it: a faction is the people with a similar set of agreements on specific claims. Someone can side with one group on the law and with another on how it is applied, and that is visible. It removes the forced choice of “whose side are you on”: people vote for something specific instead of against someone.</p>
-        <div class="gp-example">
-          <p class="gp-example-label">#21 · factions</p>
-          <p>A supporter of the requirement in #22 and an opponent in #26 can both agree with #28 — that enforcement has already gone beyond the text of the decision. In an ordinary argument that would be lost. On the position map it is common ground to start from.</p>
-        </div>
-      </div>
-      </div>
-    </section>
-
-    <section class="section" id="s9">
-      <div id="s9c">
-      <div class="section-header">
-        <div class="section-number">09</div>
-        <h2 class="section-title">The record</h2>
-      </div>
-      <div class="subsection">
-        <h3 class="subsection-title">The one-hour rule <span class="st st-live">live</span></h3>
-        <p>A published text is never edited — not by its author, not by a moderator, not by AI. Others reply to it, quote it, and build concessions on it; a retroactive edit would break everything stacked on top. Within an hour of publishing, and only while nobody has replied, a text can be taken down. After that, the author can retract it — it is marked as retracted and drops out of the strength calculation — or append a note.</p>
-
-        <h3 class="subsection-title">A hash-chained log <span class="st st-live">live</span></h3>
-        <p>Every action goes into an append-only event log. Each entry carries the hash of the one before, and a single command verifies the whole chain: if a row was edited, removed or backdated, the chain breaks at that point. The position map is computed from this log, not from the current state of the database.</p>
-
-        <h3 class="subsection-title">An external anchor <span class="st st-plan">planned</span></h3>
-        <p>For now the chain is verified by whoever holds the database. The next step is to commit the Merkle root of each batch of events to Solana once the one-hour window closes, and to store a snapshot of the corpus in permanent storage such as Arweave. Then anyone could spot tampering without trusting the project. Open reading for outside AI belongs here too: any assistant can read the discussions directly and for free, so that no single model holds the picture of a problem.</p>
-
-        <h3 class="subsection-title">Deleting an account <span class="st st-plan">planned</span></h3>
-        <p>Texts remain under an irrevocable licence: others have replied to them, and removing them would tear holes in other people’s reasoning. Account deletion that erases personal data while leaving contributions in place is built in a separate branch and has not been deployed yet.</p>
-      </div>
-      </div>
-    </section>
-
-    <section class="section" id="s10">
-      <div id="s10c">
-      <div class="section-header">
-        <div class="section-number">10</div>
-        <h2 class="section-title">Open questions</h2>
-      </div>
-      <div class="subsection">
-        <p>These are the things the project has no answer to yet. A leaning is named only where a decision has already been recorded.</p>
-        <ul class="gp-list">
-          <li><strong>Weight and agents.</strong> A model passes the conversation as well as many people do (section 6). AI may help a person understand a thread, but the conversation itself has to be taken by the person, not by their agent. How to ensure that is undecided.</li>
-          <li><strong>When a vote binds.</strong> What has to happen for a vote’s outcome to decide anything, and who decides that — postponed.</li>
-          <li><strong>Forking.</strong> What people take with them when they leave, and how to handle hard cases where both sides need the same thread.</li>
-          <li><strong>Scoring across languages.</strong> Does the model score Russian, Ukrainian, English and its weaker languages the same way? Without measurements, parity cannot be promised.</li>
-          <li><strong>Who pays for AI.</strong> Today there is one provider and a shared project key. How to get to several models without handing any of them the role of default judge, and how participation should be paid for, is undecided. Open reading for outside AI is part of the answer, not all of it.</li>
-          <li><strong>Public votes and pressure.</strong> Votes and conversations are visible to all and kept forever, while participants write under pseudonyms. Where is the line beyond which openness starts working against the freedom to vote?</li>
-        </ul>
-
-        <h3 class="subsection-title">Direction <span class="st st-plan">planned</span></h3>
-        <p><strong>Communities.</strong> On top of the shared graph, communities with their own rules: what counts as a decision, how a vote is opened, which rung of verification applies when. There will be no closed communities: everything stays readable, and leaving is always possible.</p>
-        <p><strong>The Node.</strong> For votes where coercion is possible, an open specification for a device that confirms a living person without revealing who they are. Partners would build it, not the project, and ordinary participation will never require one.</p>
-        <p><strong>The token.</strong> $NOS is intended as a utility token. Its tokenomics will be published before launch. There is no token today, and taking part in the prototype gives no right to tokens or to any reward.</p>
-      </div>
-      </div>
-    </section>
-
-    <section class="section" id="gloss">
-      <div id="sGc">
-      <div class="section-header">
-        <div class="section-number">A</div>
-        <h2 class="section-title">Glossary</h2>
-      </div>
-      <div class="subsection">
-        <ul class="gp-list">
-          <li><em>Problem</em> — a stated harm with people affected and a scale; the top level of a discussion.</li>
-          <li><em>Root</em> — what a discussion starts from: a problem, question, proposal, thesis or analysis.</li>
-          <li><em>Argument</em> — a reply to a specific claim, with a required type: for, against, clarification, question, restatement.</li>
-          <li><em>Undercut</em> — a reply aimed not at the conclusion but at its basis: a highlighted fragment it does not follow from.</li>
-          <li><em>Concession</em> — “I concede”, with a verbatim quote of what is conceded.</li>
-          <li><em>Solutions registry</em> — what was tried, where, and how it went, failures included.</li>
-          <li><em>Evidence</em> — rules, reports and personal experience, each with a source and a server-checked excerpt.</li>
-          <li><em>Argument score</em> — a one-time score of a published text; not a score of the person and not the weight of a vote.</li>
-          <li><em>Argument strength</em> — whether an argument survived the dispute; computed from the thread, without AI.</li>
-          <li><em>Position map</em> — who held their view, who never tested it, who changed their mind; from the log of marks only.</li>
-          <li><em>Faction</em> — people with a similar set of agreements; nobody joins one.</li>
-          <li><em>Voting dialogue</em> — a conversation with AI about the thread before voting; yields a weight from 1 to 5.</li>
-          <li><em>One-hour rule</em> — a text can be taken down within an hour if no one has replied; it can never be edited.</li>
-          <li><em>$NOS</em> — a planned utility token; tokenomics before launch.</li>
-        </ul>
-      </div>
+<p>Pre-seed stage, one founder. The prototype runs at <a href="https://graph.noosphere.live">graph.noosphere.live</a>: a closed, invitation-only test on real problems. What is being tested is working through a problem; voting is written but switched off. There is no blockchain or token yet. $NOS is conceived as a utility token; the tokenomics will be published before launch; taking part in the prototype gives no right to tokens or rewards. The code is open under AGPL-3.0; the Noosphere name and logo are trademarks and are not covered by the code licence.</p>
       </div>
     </section>
 
@@ -617,125 +438,32 @@ body {
 
 <section class="cta-section">
   <div class="cta-divider">
-    <span id="gp-cta-divider">Get in touch</span>
+    <span>Contact</span>
   </div>
-  <h2 class="cta-title" id="gp-cta-title">
+
+  <h2 class="cta-title">
     Telegram <br>
     or <em>email.</em>
   </h2>
-  <p class="cta-subtitle" id="gp-cta-sub">
-    Tell us who you are and what you can offer.
+
+  <p class="cta-subtitle">
+    Write who you are and what you can offer.
   </p>
+
   <a href="https://t.me/noosphere1" class="cta-button">
     <span>Telegram</span>
     <span class="cta-button-arrow"></span>
   </a>
+
   <div class="cta-note"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></div>
 </section>
 
 <footer class="footer">
-  <div>NOOSPHERE / NOVEMBER 2026</div>
-  <div>v 0.6 / DRAFT</div>
+  <div>NOOSPHERE / DECEMBER 2026</div>
+  <div>v 0.7 / DRAFT</div>
 </footer>
 
 <script>
-const LANGS = {
-  en: 'English', ru: 'Русский'
-};
-const RTL = new Set(['ar']);
-let currentLang = 'en';
-
-const langSelect = document.getElementById('lang-select');
-Object.entries(LANGS).forEach(([code, name]) => {
-  const o = document.createElement('option');
-  o.value = code;
-  o.textContent = code.toUpperCase();
-  langSelect.appendChild(o);
-});
-langSelect.addEventListener('change', () => selectLang(langSelect.value));
-
-const EN_DATA = {
-  code:'en', dir:'ltr',
-  heroTitle:'How Noosphere <em>works</em>',
-  heroSubtitle:'What already runs in the prototype, what is only designed so far, and which questions are still open. Greypaper v0.6, November 2026.',
-  sidebarLabel:'Contents',
-  nav:['The problem','Where things stand','Problems and the graph','Registry and evidence','AI alongside people','Voting','Who gets to vote','Exit and factions','The record','Open questions','Glossary'],
-  ctaDivider:'Get in touch',
-  ctaTitle:'Telegram <br>\n    or <em>email.</em>',
-  ctaSub:'Tell us who you are and what you can offer.'
-};
-const SECTION_IDS = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','sG'];
-SECTION_IDS.forEach(id => {
-  const el = document.getElementById(id + 'c');
-  if (el) EN_DATA[id] = el.innerHTML;
-});
-const CACHE = { en: EN_DATA };
-
-function applyLang(t) {
-  document.getElementById('gp-title').innerHTML = t.heroTitle;
-  document.getElementById('gp-subtitle').textContent = t.heroSubtitle;
-  document.getElementById('gp-sb-label').textContent = t.sidebarLabel;
-  const navIds = ['gp-nav-1','gp-nav-2','gp-nav-3','gp-nav-4','gp-nav-5','gp-nav-6','gp-nav-7','gp-nav-8','gp-nav-9','gp-nav-10','gp-nav-G'];
-  navIds.forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = t.nav[i]; });
-  SECTION_IDS.forEach(id => {
-    const el = document.getElementById(id + 'c');
-    if (el && t[id]) el.innerHTML = t[id];
-  });
-  document.getElementById('gp-cta-divider').textContent = t.ctaDivider;
-  document.getElementById('gp-cta-title').innerHTML = t.ctaTitle;
-  document.getElementById('gp-cta-sub').textContent = t.ctaSub;
-  document.documentElement.lang = t.code;
-  document.documentElement.dir = RTL.has(t.code) ? 'rtl' : 'ltr';
-  const sel = document.getElementById('lang-select');
-  if (sel) sel.value = t.code;
-  currentLang = t.code;
-  updateNavLinks(t.code);
-}
-
-function updateNavLinks(code) {
-  document.getElementById('nav-home').href = code === 'en' ? '/' : '/' + code;
-  document.getElementById('nav-greypaper').href = '/greypaper/' + code;
-  document.getElementById('nav-dialogue').href = '/dialogue/' + code;
-  document.getElementById('nav-contributors').href = '/contributors/' + (code === 'ru' ? 'ru' : 'en');
-}
-
-function loadLang(code, cb) {
-  if (CACHE[code]) { cb && cb(CACHE[code]); return; }
-  const s = document.createElement('script');
-  s.src = '/lang/greypaper.' + code + '.js?v=1';
-  s.onload = () => { if (window.__ML && window.__ML.code === code) { CACHE[code] = window.__ML; cb && cb(window.__ML); } };
-  s.onerror = () => console.warn('Failed to load lang:', code);
-  document.head.appendChild(s);
-}
-
-function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-
-function selectLang(code) {
-  if (code === currentLang) return;
-  if (code === 'ru') { lsSet('_lang', 'ru'); window.location.href = '/greypaper/ru'; return; }
-  lsSet('_lang', code);
-  history.pushState(null, '', '/greypaper/' + code);
-  if (code === 'en') { applyLang(EN_DATA); return; }
-  loadLang(code, applyLang);
-}
-
-(function() {
-  const m = location.pathname.match(/^\/greypaper\/([a-z]{2})/);
-  const urlLang = m ? m[1] : null;
-  if (urlLang && LANGS[urlLang] && urlLang !== 'ru') {
-    lsSet('_lang', urlLang);
-    if (urlLang === 'en') { applyLang(EN_DATA); } else { loadLang(urlLang, applyLang); }
-    return;
-  }
-  const saved = lsGet('_lang');
-  if (saved && saved !== 'en' && saved !== 'ru' && LANGS[saved]) {
-    loadLang(saved, applyLang);
-  } else {
-    applyLang(EN_DATA);
-  }
-})();
-
 const secs = document.querySelectorAll('.section');
 const navLinks = document.querySelectorAll('.sidebar-nav a');
 function updateActiveNav() {
@@ -749,12 +477,20 @@ function updateActiveNav() {
 }
 window.addEventListener('scroll', updateActiveNav);
 updateActiveNav();
-
-window.addEventListener('scroll', () => {
-  const el = document.getElementById('progress');
-  const h = document.documentElement.scrollHeight - window.innerHeight;
-  if (h > 0) el.style.width = (window.scrollY / h * 100) + '%';
-});
+(function () {
+  const LANGS = [['en','English','/greypaper/en'],['ru','Русский','/greypaper/ru']];
+  const sel = document.getElementById('lang-select');
+  if (sel) {
+    LANGS.forEach(function (L) {
+      const o = document.createElement('option');
+      o.value = L[2]; o.textContent = L[0].toUpperCase();
+      if (L[0] === 'en') o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function () { window.location.href = this.value; });
+  }
+  try { localStorage.setItem('_lang', 'en'); } catch (e) {}
+})();
 </script>
 <script src="/brand.js"></script>
 <script src="/track.js"></script>
