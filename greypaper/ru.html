@@ -203,6 +203,7 @@ updateActiveNav();
 })();
 </script>
 <script src="/brand.js"></script>
+<script src="/auth.js"></script>
 <script src="/track.js"></script>
 
 <script>(function(){var tr=document.querySelector('.top-right');if(!tr)return;var b=tr.querySelector('.nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=tr.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();</script>

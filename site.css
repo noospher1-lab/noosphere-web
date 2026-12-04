@@ -116,6 +116,39 @@ main p a:hover, .list a:hover, .contact .mail a:hover, .cta-alt a:hover { color:
 a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 3px; }
 .btn:focus-visible { border-radius: 999px; }
 
+/* ---------- окно входа (auth.js; такое же в графе — static/auth.css) ---------- */
+dialog.auth {
+  width: calc(100% - 32px); max-width: 420px; max-height: calc(100dvh - 32px); margin: auto; padding: 32px; overflow: auto;
+  border: 1px solid rgba(150,185,240,.18); border-radius: 20px; background: #080d18; color: var(--body);
+  font-size: 15px; line-height: 1.55; box-shadow: 0 24px 80px rgba(0,0,0,.6);
+}
+dialog.auth::backdrop { background: rgba(3,5,10,.74); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html:has(dialog.auth[open]) { overflow: hidden; }
+.auth form { display: flex; flex-direction: column; gap: 14px; }
+.auth h2 { margin: 0 40px 4px 0; font-size: 28px; }
+.auth p { margin: 0; }
+.auth .f span { display: block; margin-bottom: 6px; font-size: 14px; }
+.auth .f input { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(150,185,240,.18); background: rgba(120,172,255,.06); color: var(--text); font: 16px var(--sans); transition: border-color .2s, background .2s; }
+.auth .f input:focus { outline: none; border-color: var(--blue); background: rgba(120,172,255,.1); }
+.auth-note { padding: 14px 16px; border-radius: 12px; background: rgba(120,172,255,.07); font-size: 14px; line-height: 1.5; }
+.auth-note strong { font-weight: 500; }
+.auth-note p { margin-top: 6px; }
+.auth a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(120,172,255,.55); }
+.auth-terms { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.auth-terms input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--blue); }
+.auth-captcha:empty, .auth-msg:empty { display: none; }
+.auth-msg { color: #ffc2bd; }
+.auth-msg.ok { color: var(--text); }
+.auth .btn { width: 100%; min-height: 50px; padding: 0 24px; font-size: 17px; cursor: pointer; }
+.auth .btn:disabled { opacity: .5; cursor: default; }
+.auth-more { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.auth .lnk { padding: 8px; border: 0; background: none; color: var(--body); font: 15px var(--sans); cursor: pointer; transition: color .25s; }
+.auth .lnk:hover { color: var(--text); }
+.auth-x { position: absolute; top: 22px; right: 20px; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+.auth-x::before, .auth-x::after { content: ''; position: absolute; left: 13px; top: 21px; width: 18px; height: 1.5px; background: var(--body); transform: rotate(45deg); }
+.auth-x::after { transform: rotate(-45deg); }
+@media (max-width: 480px) { dialog.auth { padding: 26px 20px; } .auth-x { top: 16px; right: 10px; } }
+
 /* ---------- шапка внутренних страниц (порядок как на главной) ---------- */
 header.top-bar { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }

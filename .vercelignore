@@ -1,6 +1,6 @@
 # Манифест временно закрыт (30.09.2026): тексты не уходят на прод,
-# /manifesto/ru и /manifesto/en отдают заглушку manifesto/closed.html
-# (rewrite в vercel.json). Чтобы открыть — убрать эти строки и вернуть rewrite.
+# /manifesto/ru и /manifesto/en ведут на главную (04.12.2026)
+# (redirects в vercel.json). Чтобы открыть — убрать эти строки и редиректы.
 /manifesto/ru.html
 /manifesto/_i18n.html
 /manifesto-v06c-bronze-4.html
