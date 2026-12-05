@@ -1,6 +1,6 @@
 import { kv } from '@vercel/kv';
 import crypto from 'crypto';
-import { PREFIX, PAGES, PCTS, TEXT_PAGES, clientIp, overLimit } from './_analytics.js';
+import { PREFIX, PAGES, PCTS, TEXT_PAGES, HOME_PAGES, clientIp, overLimit } from './_analytics.js';
 
 // Анти-брутфорс: не больше стольких попыток авторизации с одного IP в минуту.
 const STATS_RATE_LIMIT = 15;
@@ -160,6 +160,7 @@ async function pageStats(pvByPage, entryByPage) {
     engagedIds[p.key] = (reached100 || []).filter(id => okSet.has(id));
     pages[p.key] = {
       label: p.label,
+      live: p.live,
       unique: num(unique),
       views: num(pvByPage[p.key]),
       entries: num(entryByPage[p.key]),
@@ -192,7 +193,7 @@ export default async function handler(req, res) {
   const tz = intParam(q.tz, 0, -840, 840);
 
   const [visitors, visits, views, since, pvByPage, entryByPage, srcHash, outHash, outFromHash,
-    allV, graphV, ...textV] = await batch([
+    allV, graphV, registerV, loginV, homeHalfV, homeEndV, ...textV] = await batch([
     ['scard', `${PREFIX}v:all`],
     ['get', `${PREFIX}s:all`],
     ['get', `${PREFIX}pv:all`],
@@ -204,6 +205,10 @@ export default async function handler(req, res) {
     ['hgetall', `${PREFIX}outp`],
     ['smembers', `${PREFIX}v:all`],
     ['smembers', `${PREFIX}graph:v`],
+    ['smembers', `${PREFIX}outv:graph:register`],
+    ['smembers', `${PREFIX}outv:graph:login`],
+    ['sunion', ...HOME_PAGES.map(k => `${PREFIX}ps:${k}:50`)],
+    ['sunion', ...HOME_PAGES.map(k => `${PREFIX}ps:${k}:100`)],
     ...TEXT_PAGES.map(k => ['smembers', `${PREFIX}v:${k}`]),
   ]);
 
@@ -226,12 +231,18 @@ export default async function handler(req, res) {
   const opened = new Set((textV || []).flat());
   const read = new Set(TEXT_PAGES.flatMap(k => engagedIds[k]));
   const graph = new Set(graphV || []);
+  const register = new Set(registerV || []);
   const funnel = {
     visitors: (allV || []).length,
+    homeHalf: (homeHalfV || []).length,
+    homeEnd: (homeEndV || []).length,
     opened: opened.size,
     read: read.size,
     graph: graph.size,
+    register: register.size,
+    login: (loginV || []).length,
     graphAfterRead: intersect([...read], graph),
+    registerAfterRead: intersect([...read], register),
   };
 
   // Источники: сколько пришло и что было дальше — дочитали ли текст, дошли ли до графа.
@@ -239,7 +250,8 @@ export default async function handler(req, res) {
   const srcMembers = await batch(topSources.map(s => ['smembers', `${PREFIX}srcv:${s.key}`]));
   const sources = topSources.map((s, i) => {
     const ids = srcMembers[i] || [];
-    return { key: s.key, visits: s.count, visitors: ids.length, read: intersect(ids, read), graph: intersect(ids, graph) };
+    return { key: s.key, visits: s.count, visitors: ids.length, read: intersect(ids, read),
+             graph: intersect(ids, graph), register: intersect(ids, register) };
   });
 
   const topOut = topOfHash(outHash, 10);

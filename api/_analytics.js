@@ -9,19 +9,24 @@ export const PREFIX = 'a2:';
 // Только страницы, которые реально отдаются: легаси-имена файлов
 // (manifesto-v06c-bronze-4 и т.п.) vercel.json редиректит раньше, чем они
 // загрузятся, так что счётчик под своим именем они не запускают никогда.
+// live: false — страница снята с сайта (редирект), её счёт за прошлое остаётся
+// в KV, дашборд показывает её в архиве.
 export const PAGES = [
-  { key: 'index',           label: 'Home EN' },
-  { key: 'ru',              label: 'Home RU' },
-  { key: 'manifesto/en',    label: 'Manifesto EN' },
-  { key: 'manifesto/ru',    label: 'Manifesto RU' },
-  { key: 'greypaper/en',    label: 'Greypaper EN' },
-  { key: 'greypaper/ru',    label: 'Greypaper RU' },
-  { key: 'dialogue/en',     label: 'Dialogue EN' },
-  { key: 'dialogue/ru',     label: 'Dialogue RU' },
-  { key: 'contributors/en', label: 'Contributors EN' },
-  { key: 'contributors/ru', label: 'Contributors RU' },
-  { key: 'license',         label: 'License' },
+  { key: 'index',           label: 'Главная EN',         live: true },
+  { key: 'ru',              label: 'Главная RU',         live: true },
+  { key: 'greypaper/en',    label: 'Greypaper EN',    live: true },
+  { key: 'greypaper/ru',    label: 'Greypaper RU',    live: true },
+  { key: 'contributors/en', label: 'Участники EN', live: true },
+  { key: 'contributors/ru', label: 'Участники RU', live: true },
+  { key: 'license',         label: 'Лицензия',         live: true },
+  { key: 'manifesto/en',    label: 'Манифест EN',    live: false },
+  { key: 'manifesto/ru',    label: 'Манифест RU',    live: false },
+  { key: 'dialogue/en',     label: 'Диалог EN',     live: false },
+  { key: 'dialogue/ru',     label: 'Диалог RU',     live: false },
 ];
+
+// Главные страницы: на них дашборд строит глубину прокрутки.
+export const HOME_PAGES = ['index', 'ru'];
 
 export const PAGE_KEYS = new Set(PAGES.map(p => p.key));
 
