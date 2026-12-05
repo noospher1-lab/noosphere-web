@@ -317,7 +317,8 @@
       <b>Вход</b> — визит, который начался с этой страницы.
       <b>Дочитал</b> — прокрутил до конца и пробыл на странице больше 30 секунд.
       <b>Переход в граф</b> — клик по ссылке на graph.noosphere.live: «Запросить доступ», «Войти» или просто открыть.
-      Не считаются боты, headless-браузеры и браузеры с меткой «не считать» — твой дашборд ставит её при входе.
+      Не считаются боты, headless-браузеры и ты сам: браузер, где открыт дашборд или ссылка noosphere.live/?notrack, помечается навсегда,
+      а пока ты заходишь с помеченного браузера, не считаются и все остальные браузеры из той же сети (сутки после последнего захода).
       Время — в твоём часовом поясе.
     </div>
   </div>
@@ -357,9 +358,16 @@ function el(tag, cls, text) {
 $('enter').addEventListener('click', load);
 $('refresh').addEventListener('click', load);
 $('notrack').addEventListener('click', () => {
-  lsSet('_notrack', lsGet('_notrack') === '1' ? '0' : '1');
+  const off = lsGet('_notrack') === '1';
+  lsSet('_notrack', off ? '0' : '1');
+  markOwner(off);
   renderNotrack();
 });
+
+// Пометка на сервере: кука на браузер + сеть владельца на сутки (api/notrack.js).
+function markOwner(off) {
+  fetch('/api/notrack' + (off ? '?off=1' : ''), { method: 'POST' }).catch(() => {});
+}
 
 // Свои заходы не должны попадать в статистику. Метку ставим при первом входе;
 // если её сняли кнопкой ('0') — уважаем выбор и больше не трогаем.
@@ -384,6 +392,7 @@ async function load() {
     DATA = await res.json();
     if (!SEL || (SEL !== 'all' && !DATA.daily[SEL])) SEL = DATA.days[DATA.days.length - 1];
     if (lsGet('_notrack') === null) lsSet('_notrack', '1');
+    if (lsGet('_notrack') === '1') markOwner(false);
     $('login').hidden = true;
     $('data').hidden = false;
     $('refresh').hidden = false;

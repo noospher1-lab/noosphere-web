@@ -4,8 +4,28 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  // Браузер владельца: дашборд при входе ставит эту метку, и заходы отсюда не пишутся.
-  if (lsGet('_notrack') === '1') return;
+  // Считаем только боевой сайт: превью Vercel и localhost в статистику не пишут.
+  if (location.hostname !== 'noosphere.live') return;
+
+  // Владелец. Ссылка /?notrack помечает этот браузер навсегда (так же делает
+  // вход в дашборд); /?notrack=off снимает метку. Помеченный браузер на каждой
+  // странице продлевает на сервере «сеть владельца» — тогда не считаются и
+  // другие браузеры с того же подключения (инкогнито, Telegram).
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('notrack')) {
+    const off = qs.get('notrack') === 'off';
+    lsSet('_notrack', off ? '0' : '1');
+    fetch('/api/notrack' + (off ? '?off=1' : ''), { method: 'POST', keepalive: true }).catch(() => {});
+    qs.delete('notrack');
+    const rest = qs.toString();
+    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    if (off) location.reload();
+    return;
+  }
+  if (lsGet('_notrack') === '1') {
+    fetch('/api/notrack', { method: 'POST', keepalive: true }).catch(() => {});
+    return;
+  }
   // Автоматика: краулеры, превью ссылок, headless-браузеры. Сервер проверяет UA ещё раз.
   if (navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview|phantom|puppeteer|playwright/i.test(navigator.userAgent)) return;
 

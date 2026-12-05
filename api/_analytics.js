@@ -57,3 +57,27 @@ export async function overLimit(kv, name, limit) {
   if (n === 1) await kv.expire(bucket, 70);
   return n > limit;
 }
+
+// ── Владелец сайта не считается ─────────────────────────────────────────────
+// Два слоя, оба на сервере:
+//  1. Кука _nt=1 на два года — ставится /api/notrack (ссылка /?notrack или вход
+//     в дашборд). Работает, даже если браузер чистит localStorage.
+//  2. Сеть владельца: хеш IP помеченного браузера живёт OWNER_IP_TTL секунд и
+//     продлевается при каждом его заходе. Пока он активен, не считаются все
+//     браузеры из той же сети — инкогнито, встроенный браузер Telegram и т.п.
+//     Сам IP не хранится, только хеш.
+export const OWNER_IP_TTL = 24 * 3600;
+
+export async function ipKey(req) {
+  const { createHash } = await import('crypto');
+  return `${PREFIX}owner-ip:` + createHash('sha256').update('noosphere:' + clientIp(req)).digest('hex').slice(0, 32);
+}
+
+export function hasOwnerCookie(req) {
+  return /(?:^|;\s*)_nt=1(?:;|$)/.test(String(req.headers.cookie || ''));
+}
+
+export async function isOwner(kv, req) {
+  if (hasOwnerCookie(req)) return true;
+  return Boolean(await kv.get(await ipKey(req)));
+}

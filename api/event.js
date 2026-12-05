@@ -1,5 +1,5 @@
 import { kv } from '@vercel/kv';
-import { PREFIX, PAGE_KEYS, PCTS, BOT_UA, clientIp, overLimit } from './_analytics.js';
+import { PREFIX, PAGE_KEYS, PCTS, BOT_UA, clientIp, overLimit, isOwner } from './_analytics.js';
 
 // Separates a real read from a quick skim when computing "engaged" completion rate.
 const DWELL_THRESHOLD_MS = 30000;
@@ -121,6 +121,8 @@ export default async function handler(req, res) {
 
   try {
     if (await overLimit(kv, `rl:${clientIp(req)}`, RATE_LIMIT)) return res.status(429).end();
+    // Владелец (кука или его сеть, см. _analytics.js) — молча не пишем.
+    if (await isOwner(kv, req)) return res.status(204).end();
 
     if (type === 'visit') await recordView(req, body);
     else if (type === 'progress') await recordProgress(page, visitorId, Number(body.percent));
