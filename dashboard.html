@@ -126,6 +126,30 @@
   .tip div { display: flex; align-items: center; gap: 8px; }
   .tip div span:last-child { margin-left: auto; padding-left: 14px; color: var(--text); }
 
+  /* ── раскрывающиеся дни ── */
+  .days { margin-top: 16px; border-top: 1px solid var(--line); }
+  .day { border-bottom: 1px solid var(--line-2); }
+  .day:last-child { border-bottom: 0; }
+  .day-head { display: grid; grid-template-columns: 18px minmax(110px, 1fr) repeat(4, minmax(52px, auto)); gap: 12px; align-items: baseline;
+    width: 100%; background: none; border: 0; text-align: right; padding: 11px 0; cursor: pointer; color: var(--text); }
+  .day-head:hover { background: rgba(120,150,190,.04); }
+  .day-head .mark { color: var(--dim); text-align: left; font-size: 12px; }
+  .day-head .d { text-align: left; }
+  .day-head .m { color: var(--muted); }
+  .day-head .gold { color: #e0b766; }
+  .day-head .z { color: var(--dim); }
+  .day-cap { display: grid; grid-template-columns: 18px minmax(110px, 1fr) repeat(4, minmax(52px, auto)); gap: 12px; font-size: 12px; color: var(--dim); text-align: right; padding: 10px 0 0; }
+  .day-cap span:nth-child(2) { text-align: left; }
+  .day-body { padding: 4px 0 18px 30px; }
+  .day-geo { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .day-geo b { color: var(--text); font-weight: 500; }
+  .day-geo i { font-style: normal; color: var(--dim); margin-left: 4px; }
+  .hrs { width: 100%; margin-top: 10px; }
+  .hrs td { padding: 7px 0 7px 12px; font-size: 13px; vertical-align: top; }
+  .hrs td.geo { text-align: left; white-space: normal; color: var(--body); }
+  .hrs td.geo span { display: inline-block; margin-right: 10px; }
+  .hrs td.geo i { font-style: normal; color: var(--dim); margin-left: 4px; }
+  .hrs th.geo { text-align: left; }
   .daypick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: thin; }
   .daypick button { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 12px; color: var(--muted); cursor: pointer; }
   .daypick button.on { border-color: var(--s1); color: var(--text); }
@@ -179,6 +203,10 @@
     .hide-sm { display: none; }
     .bar-cell .track { width: 50px; }
     .depth-row { grid-template-columns: 64px 1fr 80px; }
+    .day-head, .day-cap { grid-template-columns: 14px 1fr repeat(3, auto); gap: 10px; }
+    .day-head .xs, .day-cap .xs { display: none; }
+    .day-body { padding-left: 0; }
+    .hrs .xs { display: none; }
   }
 </style>
 </head>
@@ -238,21 +266,21 @@
     <section class="block">
       <div class="h">
         <h2>По дням</h2>
-        <span class="note">нажми на день — ниже покажет его часы</span>
+        <span class="note">нажми на день — раскроются часы и страны</span>
         <span class="legend" style="margin-left:auto">
           <span><i class="sw" style="background:var(--s1)"></i>посетители</span>
           <span><i class="sw" style="background:var(--s2)"></i>переходы в граф</span>
         </span>
       </div>
-      <div class="card"><div class="chart" id="days-chart"></div></div>
+      <div class="card">
+        <div class="chart" id="days-chart"></div>
+        <div class="days" id="days-list"></div>
+      </div>
     </section>
 
     <section class="block">
       <div class="h"><h2>По часам</h2><span class="note" id="hours-note"></span></div>
-      <div class="card">
-        <div class="daypick" id="daypick"></div>
-        <div class="chart" id="hours-chart"></div>
-      </div>
+      <div class="card"><div class="chart" id="hours-chart"></div></div>
     </section>
 
     <section class="block">
@@ -390,7 +418,8 @@ async function load() {
     if (res.status === 429) return showLogin('Слишком много попыток — подожди минуту');
     if (!res.ok) throw new Error(res.status);
     DATA = await res.json();
-    if (!SEL || (SEL !== 'all' && !DATA.daily[SEL])) SEL = DATA.days[DATA.days.length - 1];
+    if (!SEL || !DATA.daily[SEL]) SEL = DATA.days[DATA.days.length - 1];
+    if (!OPEN.size) OPEN.add(SEL);
     if (lsGet('_notrack') === null) lsSet('_notrack', '1');
     if (lsGet('_notrack') === '1') markOwner(false);
     $('login').hidden = true;
@@ -592,38 +621,123 @@ function renderDays() {
       rows: [['посетители', v.visitors, 'var(--s1)'], ['визиты', v.visits], ['просмотры', v.views], ['переходы в граф', v.graph, 'var(--s2)']],
     };
   }), { series: SERIES, height: 210, aria: 'Посетители и переходы в граф по дням', onPick: selectDay });
+  renderDayList();
 }
 
-function selectDay(key) { SEL = key; renderDays(); renderHours(); }
+const OPEN = new Set();   // раскрытые дни
 
-function hoursFor(sel) {
-  if (sel !== 'all') return DATA.daily[sel].hours;
+function selectDay(key) {
+  SEL = key;
+  OPEN.add(key);
+  renderDays();
+  const row = document.querySelector(`.day[data-key="${key}"]`);
+  if (row) row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function countryName(c) { return (regionNames && safe(() => regionNames.of(c))) || c; }
+
+// { 'UA': 3, 'DE': 1 } → «Украина 3 · Германия 1» (только textContent)
+function geoSpans(td, obj, limit) {
+  const list = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
+  if (!list.length) { td.appendChild(el('span', '', '—')); return; }
+  list.slice(0, limit || 99).forEach(([c, n]) => {
+    const sp = el('span', '', countryName(c));
+    sp.appendChild(el('i', '', fmt(n)));
+    td.appendChild(sp);
+  });
+  if (limit && list.length > limit) td.appendChild(el('span', '', '+' + (list.length - limit)));
+}
+
+function renderDayList() {
+  const box = $('days-list');
+  box.innerHTML = '';
+  const cap = el('div', 'day-cap');
+  ['', 'День', 'Люди', 'Визиты', 'Просмотры', 'В граф'].forEach((t, i) => cap.appendChild(el('span', i === 4 ? 'xs' : '', t)));
+  box.appendChild(cap);
+
+  DATA.days.slice().reverse().forEach(d => {
+    const v = DATA.daily[d];
+    const open = OPEN.has(d);
+    const wrap = el('div', 'day'); wrap.dataset.key = d;
+    const head = el('button', 'day-head');
+    const z = n => n ? '' : ' z';
+    head.append(
+      el('span', 'mark', open ? '▾' : '▸'),
+      el('span', 'd', dayLong(d)),
+      el('span', z(v.visitors), fmt(v.visitors)),
+      el('span', 'm' + z(v.visits), fmt(v.visits)),
+      el('span', 'm xs' + z(v.views), fmt(v.views)),
+      el('span', (v.graph ? 'gold' : 'z'), fmt(v.graph)),
+    );
+    head.addEventListener('click', () => {
+      if (OPEN.has(d)) OPEN.delete(d); else OPEN.add(d);
+      SEL = d;
+      renderDays();
+    });
+    wrap.appendChild(head);
+
+    if (open) {
+      const body = el('div', 'day-body');
+      if (!v.views && !v.graph) {
+        body.appendChild(el('div', 'empty', 'В этот день заходов не было'));
+      } else {
+        const geo = el('div', 'day-geo');
+        if (v.countries && Object.keys(v.countries).length) {
+          geo.appendChild(el('b', '', 'Страны за день: '));
+          const tmp = el('span'); geoSpans(tmp, v.countries);
+          [...tmp.childNodes].forEach((n, i) => { if (i) geo.appendChild(document.createTextNode(' · ')); geo.appendChild(n); });
+        } else {
+          geo.textContent = 'Страны по часам пишутся с 5 декабря 2026 — за более ранние дни их нет.';
+        }
+        body.appendChild(geo);
+
+        const chart = el('div', 'chart'); body.appendChild(chart);
+        wrap.appendChild(body);
+        box.appendChild(wrap);
+        barChart(chart, v.hours.map((s, h) => ({
+          label: pad(h), title: `${dayLabel(d)}, ${pad(h)}:00–${pad(h)}:59`,
+          values: [s.visitors, s.graph],
+          rows: [['посетители', s.visitors, 'var(--s1)'], ['визиты', s.visits], ['просмотры', s.views], ['переходы в граф', s.graph, 'var(--s2)']],
+        })), { series: SERIES, height: 130, aria: 'По часам за ' + dayLabel(d) });
+
+        const t = el('table', 'hrs');
+        const hr = el('tr');
+        [['Час', ''], ['Люди', ''], ['Просм.', 'xs'], ['В граф', ''], ['Откуда', 'geo']].forEach(([x, c]) => hr.appendChild(el('th', c, x)));
+        const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+        const tb = el('tbody');
+        v.hours.forEach((s, h) => {
+          if (!s.views && !s.graph) return;
+          const tr = el('tr');
+          const g = el('td', 'geo'); geoSpans(g, s.countries, 6);
+          tr.append(el('td', 'm', `${pad(h)}:00`), el('td', '', fmt(s.visitors)), el('td', 'm xs', fmt(s.views)),
+            el('td', s.graph ? 'gold' : 'm', fmt(s.graph)), g);
+          tb.appendChild(tr);
+        });
+        t.appendChild(tb);
+        body.appendChild(t);
+        return;
+      }
+      wrap.appendChild(body);
+    }
+    box.appendChild(wrap);
+  });
+}
+
+function hoursFor() {
   const sum = Array.from({ length: 24 }, () => ({ visitors: 0, visits: 0, views: 0, graph: 0 }));
-  for (const d of DATA.days) DATA.daily[d].hours.forEach((s, h) => { for (const k in sum[h]) sum[h][k] += s[k]; });
+  for (const d of DATA.days) DATA.daily[d].hours.forEach((s, h) => {
+    for (const k of ['visitors', 'visits', 'views', 'graph']) sum[h][k] += s[k];
+  });
   return sum;
 }
 
 function renderHours() {
-  const box = $('daypick');
-  box.innerHTML = '';
-  const recent = DATA.days.slice(-14).reverse();
-  if (SEL !== 'all' && !recent.includes(SEL)) recent.push(SEL);
-  [{ key: 'all', label: `Все ${DATA.days.length} дн`, n: DATA.period.visitors }]
-    .concat(recent.map(d => ({ key: d, label: dayLong(d), n: DATA.daily[d].visitors })))
-    .forEach(c => {
-      const b = el('button', c.key === SEL ? 'on' : '', c.label);
-      b.appendChild(el('i', '', fmt(c.n)));
-      b.addEventListener('click', () => selectDay(c.key));
-      box.appendChild(b);
-    });
-  const on = box.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-
-  $('hours-note').textContent = (SEL === 'all' ? `сумма за ${DATA.days.length} дн` : dayLong(SEL)) + ' · твой часовой пояс';
-  barChart($('hours-chart'), hoursFor(SEL).map((s, h) => ({
-    label: pad(h), title: `${pad(h)}:00–${pad(h)}:59`,
+  $('hours-note').textContent = `сумма за ${DATA.days.length} дн · когда люди заходят · твой часовой пояс`;
+  barChart($('hours-chart'), hoursFor().map((s, h) => ({
+    label: pad(h), title: `${pad(h)}:00–${pad(h)}:59 · за ${DATA.days.length} дн`,
     values: [s.visitors, s.graph],
     rows: [['посетители', s.visitors, 'var(--s1)'], ['визиты', s.visits], ['просмотры', s.views], ['переходы в граф', s.graph, 'var(--s2)']],
-  })), { series: SERIES, height: 160, aria: 'Посетители и переходы в граф по часам' });
+  })), { series: SERIES, height: 160, aria: 'Посетители и переходы в граф по часам за период' });
 }
 
 /* ── главная: доля открывших, долиставших до 25/50/75/100% ── */

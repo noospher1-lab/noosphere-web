@@ -66,7 +66,12 @@ async function recordView(req, { page, visitorId, newSession, lang, source }) {
     );
     // Vercel's free geo header — country code only, raw IP is never read or stored.
     const country = String(req.headers['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase().replace(/[^A-Z]/g, '');
-    if (country) jobs.push(kv.sadd(`${PREFIX}c:seen`, country), kv.sadd(`${PREFIX}c:${country}`, visitorId));
+    if (country) jobs.push(
+      kv.sadd(`${PREFIX}c:seen`, country),
+      kv.sadd(`${PREFIX}c:${country}`, visitorId),
+      // визиты по странам и часам — для раскрытого дня в дашборде (с 05.12.2026)
+      kv.hincrby(day, `c:${country}:${h}`, 1),
+    );
     const l = lang ? sanitize(lang, 10) : '';
     if (l) jobs.push(kv.sadd(`${PREFIX}lang:seen`, l), kv.sadd(`${PREFIX}lang:${l}`, visitorId));
   }

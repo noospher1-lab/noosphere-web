@@ -74,12 +74,24 @@ async function dailyBreakdown(nDays, tz) {
   const hashes = await batch(utcDates.map(d => ['hgetall', `${PREFIX}t:${d}`]));
   const byDate = Object.fromEntries(utcDates.map((d, i) => [d, hashes[i] || {}]));
 
+  // Поля c:<страна>:<час UTC> → { дата: { час: { страна: визиты } } }
+  const geo = {};
+  for (const d of utcDates) {
+    geo[d] = {};
+    for (const [f, v] of Object.entries(byDate[d])) {
+      const m = /^c:([A-Z]{2}):(\d{1,2})$/.exec(f);
+      if (!m) continue;
+      (geo[d][m[2]] ||= {})[m[1]] = num(v);
+    }
+  }
+
   const daily = {};
   const hll = {};   // местный день → ключи часовых HLL, в которых были просмотры
   for (const d of days) {
     daily[d] = {
       visitors: 0, visits: 0, views: 0, graph: 0, pages: {},
-      hours: Array.from({ length: 24 }, () => ({ visitors: 0, visits: 0, views: 0, graph: 0 })),
+      countries: {},
+      hours: Array.from({ length: 24 }, () => ({ visitors: 0, visits: 0, views: 0, graph: 0, countries: {} })),
     };
     hll[d] = [];
   }
@@ -100,6 +112,10 @@ async function dailyBreakdown(nDays, tz) {
     slot.views += views; day.views += views;
     slot.graph += graph; day.graph += graph;
     slot.visitors += num(hash[`u:${uh}`]);
+    for (const [c, n] of Object.entries(geo[iso(t)][uh] || {})) {
+      slot.countries[c] = (slot.countries[c] || 0) + n;
+      day.countries[c] = (day.countries[c] || 0) + n;
+    }
     for (const p of PAGES) {
       const v = num(hash[`pv:${p.key}:${uh}`]);
       if (v) day.pages[p.key] = (day.pages[p.key] || 0) + v;
