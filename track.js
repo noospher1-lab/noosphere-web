@@ -142,7 +142,7 @@
   });
   window.addEventListener('pagehide', sendDwell);
 
-  // Внешние ссылки. Граф различаем по действию: регистрация, вход или просто открыть.
+  // Внешние ссылки: цель — хост.
   function onLink(e) {
     const a = e.target && e.target.closest && e.target.closest('a[href]');
     if (!a) return;
@@ -150,10 +150,6 @@
     try { u = new URL(a.href, location.href); } catch (err) { return; }
     if (!/^https?:$/.test(u.protocol) || u.hostname === location.hostname) return;
     let target = u.hostname.replace(/^www\./, '').toLowerCase();
-    if (target === 'graph.noosphere.live') {
-      target = u.searchParams.has('register') ? 'graph:register'
-        : u.searchParams.has('login') ? 'graph:login' : 'graph';
-    }
     if (!counted) countVisit(true); // кликнул быстрее секунды — человек, не бот
     touch(true);
     beacon({ type: 'out', target });
