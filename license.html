@@ -17,12 +17,10 @@
 <header class="top-bar">
   <a href="/" class="logo" aria-label="Noosphere"><canvas class="logo-canvas" width="88" height="88" aria-hidden="true"></canvas><span class="logo-word">Noosphere</span></a>
   <div class="top-right">
-    <a class="enter-link ghost" href="https://graph.noosphere.live/?login=1" data-ru="Войти">Log in</a>
-    <a class="enter-link" href="/#contact" data-access data-ru="Запросить доступ">Request access</a>
     <div class="lang-select-wrap">
       <select class="lang-select" id="lang-select" aria-label="Language"></select>
     </div>
-    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a class="menu-only" href="/#contact" data-access data-ru="Запросить доступ">Request access</a><a href="/" id="nav-home" data-ru="Главная">Home</a><a href="/greypaper/en" id="nav-greypaper" data-ru="Грейпейпер">Greypaper</a><a href="/contributors/en" id="nav-contributors" data-ru="Люди">People</a><a href="/license" class="active" data-ru="Лицензия">License</a></nav>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a href="/" id="nav-home" data-ru="Главная">Home</a><a href="/greypaper/en" id="nav-greypaper" data-ru="Грейпейпер">Greypaper</a><a href="/contributors/en" id="nav-contributors" data-ru="Люди">People</a><a href="/license" class="active" data-ru="Лицензия">License</a></nav>
   </div>
 </header>
 
@@ -297,7 +295,6 @@ function applyLang(code) {
   // шапка на языке страницы: русский — по-русски, остальные — по-английски
   const ru = code === 'ru';
   document.querySelectorAll('[data-ru]').forEach(el => { el.dataset.en = el.dataset.en || el.textContent; el.textContent = ru ? el.dataset.ru : el.dataset.en; });
-  document.querySelectorAll('[data-access]').forEach(a => { a.href = ru ? '/ru#contact' : '/#contact'; });
   const nh = document.getElementById('nav-home'); if (nh) nh.href = code === 'en' ? '/' : '/' + code;
   const nm = document.getElementById('nav-manifesto'); if (nm) nm.href = '/manifesto/' + code;
   const ng = document.getElementById('nav-greypaper'); if (ng) ng.href = '/greypaper/' + code;
@@ -325,7 +322,6 @@ applyLang(initial);
 (function(){var tr=document.querySelector('.top-right');if(!tr)return;var b=tr.querySelector('.nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=tr.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();
 </script>
 <script src="/brand.js"></script>
-<script src="/auth.js"></script>
 <script src="/track.js"></script>
 </body>
 </html>

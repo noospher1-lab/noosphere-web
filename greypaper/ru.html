@@ -32,12 +32,10 @@
 <header class="top-bar">
   <a href="/" class="logo" aria-label="Noosphere"><canvas class="logo-canvas" width="88" height="88" aria-hidden="true"></canvas><span class="logo-word">Noosphere</span></a>
   <div class="top-right">
-    <a class="enter-link ghost" href="https://graph.noosphere.live/?login=1">Войти</a>
-    <a class="enter-link" href="/ru#contact">Запросить доступ</a>
     <div class="lang-select-wrap">
       <select class="lang-select" id="lang-select" aria-label="Language"></select>
     </div>
-    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a class="menu-only" href="/ru#contact">Запросить доступ</a><a href="/ru">Главная</a><a href="/greypaper/ru" class="active">Грейпейпер</a><a href="/contributors/ru">Люди</a><a href="/license">Лицензия</a></nav>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a href="/ru">Главная</a><a href="/greypaper/ru" class="active">Грейпейпер</a><a href="/contributors/ru">Люди</a><a href="/license">Лицензия</a></nav>
   </div>
 </header>
 
@@ -217,7 +215,6 @@ updateActiveNav();
 })();
 </script>
 <script src="/brand.js"></script>
-<script src="/auth.js"></script>
 <script src="/track.js"></script>
 
 <script>(function(){var tr=document.querySelector('.top-right');if(!tr)return;var b=tr.querySelector('.nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=tr.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();</script>
