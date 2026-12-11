@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noosphere — інструмент прямої демократії</title>
+<meta name="description" content="Демократія — це не про вибори. Це про відповідальність за своє життя, за майбутнє наших дітей і всієї планети. Розбираєшся в проблемі цілком, бачиш усі позиції, голосуєш.">
+<link rel="canonical" href="https://noosphere.live/uk">
+<link rel="alternate" hreflang="ru" href="https://noosphere.live/ru">
+<link rel="alternate" hreflang="uk" href="https://noosphere.live/uk">
+<link rel="alternate" hreflang="en" href="https://noosphere.live/">
+<link rel="alternate" hreflang="x-default" href="https://noosphere.live/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Noosphere">
+<meta property="og:url" content="https://noosphere.live/uk">
+<meta property="og:title" content="Noosphere — інструмент прямої демократії">
+<meta property="og:description" content="Демократія — це не про вибори. Це про відповідальність за своє життя, за майбутнє наших дітей і всієї планети. Розбираєшся в проблемі цілком, бачиш усі позиції, голосуєш.">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:image" content="https://noosphere.live/og-uk.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://noosphere.live/#org", "name": "Noosphere", "url": "https://noosphere.live/", "logo": "https://noosphere.live/icon-512.png", "email": "contact@noosphere.live", "sameAs": ["https://github.com/noospher1-lab/noosphere-poc"]}, {"@type": "WebSite", "@id": "https://noosphere.live/#site", "name": "Noosphere", "alternateName": "noosphere.live", "url": "https://noosphere.live/", "inLanguage": ["uk", "ru", "en"], "publisher": {"@id": "https://noosphere.live/#org"}}]}</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#03050a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Inter:wght@400;500;600&family=Saira:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  /* ---------- шапка: одна полоса с первого экрана ----------
+     Слева знак, справа кнопки (.top-nav). Вверху страницы прозрачная, с
+     начала прокрутки — полупрозрачное стекло (класс .visible): текст под ней
+     размыт и не спорит с кнопками, но полоса не выглядит сплошной. */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; gap: 14px;
+    min-height: 72px; padding: 14px 22px;
+    background: transparent; 
+    transition: background 0.4s ease;
+  }
+  header.visible {
+    background: rgba(3,5,10,0.5);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  }
+  #logoCanvas { width: 44px; height: 44px; display: block; }
+  /* бренд в шапке: мини-сфера Вернадского + слово в цветах затмения
+     (золото в центре, голубой к краям). Клик — наверх. */
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .header-word {
+    font-family: 'Saira', sans-serif; font-weight: 400;
+    letter-spacing: 0.3em; font-size: 14px; text-transform: uppercase;
+    background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    min-height: 100svh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 0 22px;
+    position: relative;
+    overflow-x: clip; /* ореол сферы шире телефона — без этого страница ездит вбок */
+  }
+  /* Затмение: надпись лежит на экваторе сферы. Буквы — тёмные силуэты на
+     фоне ядра, подсвеченные по краю цветом той части сферы, перед которой
+     стоят: слева голубым, у шва белым, справа бронзой. */
+  .hero-orb { position: relative; margin-bottom: -4vh; }
+  #heroCanvas {
+    width: min(88vw, 62svh, 560px);
+    height: min(88vw, 62svh, 560px);
+    display: block;
+  }
+  .hero-word {
+    position: absolute; left: 50%; top: 50%; z-index: 2;
+    transform: translate(-50%, -50%);
+    padding-left: 0.34em; /* гасит хвостовой трекинг, чтобы центр слова совпал с ядром */
+    font-family: 'Saira', sans-serif; font-weight: 400;
+    letter-spacing: 0.34em; font-size: clamp(26px, 7.2vw, 54px);
+    text-transform: uppercase; line-height: 1; white-space: nowrap;
+  }
+  .hero-word span {
+    color: var(--bg);
+    text-shadow: 0 0 1px rgb(var(--c)), 0 0 3px rgba(var(--c),0.95),
+                 0 0 var(--g) rgba(var(--c),0.6);
+  }
+  /* мягкий синий ореол вокруг сферы, как фон сцены в макете */
+  .hero-orb::before {
+    content: ""; position: absolute; inset: -12%; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(11,16,32,0.9), transparent);
+  }
+  /* Две строки героя: обещание способности, а не описание продукта.
+     Вторая тише и уже первой — читается как продолжение, а не как второй
+     заголовок. */
+  .hero-line {
+    margin: 26px 0 0; max-width: 46ch;
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(24px, 4.4vw, 40px);
+    line-height: 1.2; letter-spacing: -0.01em; color: var(--text);
+  }
+  .hero-sub {
+    margin: 16px 0 0; max-width: 66ch;
+    font-size: clamp(15px, 2.1vw, 19px); line-height: 1.55;
+    color: var(--body);
+  }
+  /* Низкие окна: под сферой теперь стоит текст, а не одна строка. Размер
+     сферы не трогаем — сжимаем типографику, а указатель прокрутки убираем
+     там, где он всё равно упёрся бы в текст. */
+  @media (max-height: 780px) {
+    .hero-line { font-size: clamp(22px, 3.2vw, 30px); margin-top: 18px; }
+    .hero-sub { font-size: clamp(14px, 1.9vw, 16px); margin-top: 12px; max-width: 62ch; }
+  }
+  /* Узкие экраны: трекинг в 0.34em растягивает лого почти во всю ширину, и
+     заголовок под ним слипается с ним даже при том же отступе, что на
+     десктопе — там вокруг есть поля, здесь их нет. Разводим явно. Условие по
+     высоте оставляет низким окнам компактный вариант выше: на них дефицит
+     как раз вертикальный. */
+  @media (max-width: 640px) and (min-height: 700px) {
+    .hero-line { margin-top: 26px; }
+  }
+  /* Телефон горизонтально: в высоту места нет, в ширину — с избытком.
+     Сфера уходит в левую колонку на всю высоту, текст — в правую, иначе
+     сфера сжималась до ~240px и пряталась под кнопками входа. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: minmax(54px, 1fr) auto auto auto minmax(8px, 1fr);
+      column-gap: 4vw;
+      align-items: start;
+      text-align: left;
+      padding: 6px max(28px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+    }
+    .hero-orb { grid-column: 1; grid-row: 1 / -1; align-self: center; margin: 0; }
+    #heroCanvas {
+      /* кнопки входа стоят справа, над текстом — левой колонке шапка не
+         мешает, поэтому сфера берёт почти всю высоту экрана */
+      width: min(calc(100svh - 12px), 46vw);
+      height: min(calc(100svh - 12px), 46vw);
+      margin: 0;
+    }
+    .hero-word { font-size: clamp(16px, 2.6vw, 26px); letter-spacing: 0.28em; padding-left: 0.28em; }
+    .hero-line { grid-column: 2; grid-row: 2; margin: 0; font-size: clamp(19px, 2.9vw, 28px); }
+    .hero-sub { grid-column: 2; grid-row: 3; margin: 10px 0 0; font-size: clamp(13px, 1.8vw, 16px); line-height: 1.5; }
+  }
+  .hero-cta { margin: 32px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative; z-index: 1; }
+  .hero-cta .btn { min-width: 260px; }
+  .cta-alt { margin: 0; font-size: 16px; color: var(--body); }
+  .hero-line, .hero-sub { position: relative; z-index: 1; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero-cta { grid-column: 2; grid-row: 4; align-items: flex-start; margin-top: 16px; gap: 10px; }
+    .hero-cta .btn { min-height: 46px; min-width: 0; padding: 0 34px; }
+    .cta-alt { font-size: 14px; }
+  }
+  @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
+    header { min-height: 64px; padding: 10px 16px; }
+    .header-word { font-size: 13px; letter-spacing: 0.22em; }
+  }
+  /* узкий телефон: слово не помещается рядом с кнопками входа — в шапке
+     остаётся только знак */
+  @media (max-width: 520px) {
+    .header-word { display: none; }
+  }
+  /* ---------- шапка: привычный порядок (закон Джейкоба) ----------
+     Слева за логотипом — разделы; справа язык и крайней — «Связаться» в рамке.
+     На телефоне крайним — меню. */
+  .top-nav {
+    position: fixed; top: 0; left: 236px; right: 22px; height: 72px; z-index: 120;
+    display: flex; align-items: center; gap: 26px; pointer-events: none;
+  }
+  .top-nav > * { pointer-events: auto; }
+  .side-nav { margin-right: auto; }
+  .side-nav-toggle, .side-nav-links .menu-only { display: none; }
+  .nav-link, .lang-select {
+    font-family: var(--display); font-size: 15px; letter-spacing: 0.04em;
+    color: #b7c5d4; text-decoration: none; white-space: nowrap; transition: color 0.25s;
+  }
+  .nav-link { padding: 10px 0; }
+  .nav-link:hover, .lang-select:hover { color: #fff; }
+  .nav-link.login { color: var(--text); }
+  .lang-select-wrap { position: relative; }
+  .lang-select { appearance: none; -webkit-appearance: none; background: none; border: 0; padding: 10px 18px 10px 0; cursor: pointer; }
+  .lang-select-wrap::after { content: '\25BE'; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); color: #b7c5d4; font-size: 11px; pointer-events: none; }
+  .lang-select option { background: #070b14; color: var(--text); }
+
+  @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
+    .top-nav { left: auto; right: 8px; height: 64px; gap: 4px; }
+    .top-nav > .btn, .top-nav > .lang-select-wrap { display: none; }
+    .nav-link.login { padding: 12px; font-size: 16px; }
+    .side-nav { position: relative; order: 2; margin: 0; }
+    .side-nav-toggle {
+      display: flex; flex-direction: column; justify-content: center; gap: 6px;
+      width: 44px; height: 44px; padding: 0 11px; cursor: pointer; border: 0; background: none;
+    }
+    .side-nav-toggle span { display: block; height: 1.5px; width: 100%; background: var(--text); transition: transform 0.28s ease, opacity 0.2s ease; }
+    .side-nav-links {
+      display: none; position: absolute; top: calc(100% + 6px); right: 6px;
+      flex-direction: column; min-width: 210px; padding: 8px 0;
+      background: rgba(6,10,20,0.98); border: 1px solid rgba(232,240,250,.12); border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    .side-nav.open .side-nav-links { display: flex; }
+    .side-nav-links .menu-only { display: block; }
+    .side-nav-links .nav-link { font-size: 16px; padding: 12px 20px; color: var(--text); }
+    .side-nav.open .side-nav-toggle span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .side-nav.open .side-nav-toggle span:nth-child(2) { opacity: 0; }
+    .side-nav.open .side-nav-toggle span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <a class="brand" href="#" aria-label="Noosphere — нагору" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
+    <canvas id="logoCanvas" width="88" height="88" aria-hidden="true"></canvas>
+    <span class="header-word">Noosphere</span>
+  </a>
+</header>
+
+<div class="top-nav">
+  <nav class="side-nav" aria-label="Sections">
+    <button class="side-nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="side-nav-links"><span></span><span></span><span></span></button>
+    <div class="side-nav-links" id="side-nav-links">
+      <a class="nav-link" href="/greypaper/uk">Грейпейпер</a>
+      <a class="nav-link menu-only" href="/" lang="en">English</a>
+      <a class="nav-link menu-only" href="/ru" lang="ru">Русский</a>
+    </div>
+  </nav>
+  <div class="lang-select-wrap">
+    <select class="lang-select" id="lang-select" aria-label="Language / Мова"></select>
+  </div>
+  <a class="btn small" href="#contact">Зв’язатися</a>
+</div>
+
+<div class="hero">
+  <div class="hero-orb">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-word" role="img" aria-label="Noosphere"><span style="--c:120,172,255;--g:10px">N</span><span style="--c:140,180,242;--g:12px">O</span><span style="--c:183,197,212;--g:14px">O</span><span style="--c:226,214,183;--g:16px">S</span><span style="--c:246,222,170;--g:18px">P</span><span style="--c:226,214,183;--g:16px">H</span><span style="--c:183,197,212;--g:14px">E</span><span style="--c:140,180,242;--g:12px">R</span><span style="--c:120,172,255;--g:10px">E</span></div>
+  </div>
+  <h1 class="hero-line">Демократія&nbsp;— це не&nbsp;про&nbsp;<em>вибори.</em></h1>
+  <p class="hero-sub">Це про відповідальність за своє життя, за майбутнє наших дітей і всієї планети.</p>
+  <div class="hero-cta">
+    <a class="btn" href="/greypaper/uk">Читати грейпейпер</a>
+  </div>
+</div>
+
+<main class="page home">
+
+  <section class="section" id="about">
+    <p class="lead">Рішення в Пекіні змінює ціни в Нью-Йорку. Рішення у Вашингтоні б’є по економіці Європи. Війна в Європі залишає без хліба Африку. А голодні діти в Конго спускаються в шахти по кобальт для смартфона, який ти зараз тримаєш у руках.</p>
+    <p class="lead">Система, де за нас вирішують представники, більше не працює. Час брати відповідальність за наше майбутнє у свої руки.</p>
+    <p class="statement">Noosphere — базовий інструмент прямої поінформованої демократії для мільярдів людей.</p>
+  </section>
+
+  <section class="section" id="opens">
+    <h2>Які можливості це відкриває</h2>
+    <ul class="list big">
+      <li>Зупинити війни рішенням людей, яких вони стосуються, без політиків.</li>
+      <li>Радикально знизити корупцію: кожне рішення та його підстави видно всім.</li>
+      <li>Самим ухвалювати закони й змінювати ті, що не працюють.</li>
+      <li>Домовитися з тими, кого політики призначили твоїми ворогами.</li>
+      <li>Зрозуміти, де помилявся ти сам.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="how">
+    <h2>Як</h2>
+    <p class="lead">Розбираєшся в проблемі цілком, бачиш усі позиції, голосуєш.</p>
+    <p class="lead">Код відкритий. Як улаштована система — у <a href="/greypaper/uk">грейпейпері</a>.</p>
+  </section>
+
+</main>
+
+<section class="contact" id="contact">
+  <h2>Зв’язатися <em>з нами.</em></h2>
+  <a class="btn" href="https://t.me/noosphere1">Telegram</a>
+  <p class="mail"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
+</section>
+
+<footer class="footer">
+  <div class="fword">Noosphere</div>
+  <nav><a href="/greypaper/uk">Грейпейпер</a><a href="/contributors/uk">Люди</a><a href="/license">Ліцензія CC BY 4.0</a></nav>
+</footer>
+
+<script>
+(function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- hero: «затмение» ----
+     Отдельный рендер для героя: облако из квадратных точек — плотное золотое
+     ядро, средний слой, редкая оболочка; тёплая левая сторона, холодная
+     правая; вращение вокруг одной оси. Надпись (.hero-word) лежит на экваторе,
+     за ней ядро. Логотип в шапке — createMiniLogo ниже. */
+  function createEclipseHero(canvas) {
+    const ctx = canvas.getContext('2d');
+    const G = [246,222,170], B = [120,172,255];
+    const ss = k => k * k * (3 - 2 * k);
+    const mix = (k, a) => {
+      k = ss(Math.min(1, Math.max(0, k)));
+      return 'rgba(' + Math.round(G[0] + (B[0]-G[0])*k) + ',' + Math.round(G[1] + (B[1]-G[1])*k) + ',' + Math.round(G[2] + (B[2]-G[2])*k) + ',' + a + ')';
+    };
+    const P = [];
+    const add = (n, r0, r1, pw) => {
+      for (let i = 0; i < n; i++) {
+        const u = Math.random()*2 - 1, a = Math.random()*6.283, s = Math.sqrt(1 - u*u);
+        const r = r0 + (r1 - r0) * Math.pow(Math.random(), pw);
+        P.push({ x: s*Math.cos(a)*r, y: u*r, z: s*Math.sin(a)*r, r, sz: Math.random() < .12 ? 1.8 : 1.2, d: Math.random() });
+      }
+    };
+    /* «Узкий круг» + «Сфера Вернадского», в цикле.
+       Тёмная планета, вокруг неё тонкий слой мысли (ноосфера). Из точки A свет
+       расходится в две стороны; два края обходят планету навстречу друг другу
+       и смыкаются в противоположной точке B — видна вся картина, загораются
+       затмение и слово. Затем те же два края продолжают своё движение дальше:
+       от B к A они уже несут тень, кольцо гаснет. Дойдя до A, они снова несут
+       свет. Края никогда не разворачиваются — только идут по кругу. */
+    add(1500, .46, .66, 1); add(260, .66, 1, 1.6);
+    const CORE = .14;
+    const OPEN = 6, HOLD = 3.5, CLOSE = 6, DARK = 1.2, CYCLE = OPEN + HOLD + CLOSE + DARK;
+    const FEATHER = .35, TAU = Math.PI * 2;
+    const STATIC = true; // true — кольцо всегда видно целиком; false — свет и тень ходят по кругу
+    const word = document.querySelector('.hero-word');
+    const layer = document.createElement('canvas'), lc = layer.getContext('2d');
+    if (word && !reduceMotion) word.style.opacity = 0; // до первого кадра слово не мелькает
+    let t0 = null, overlay = null;
+    let running = false, visible = true, tabVisible = true, raf = null;
+
+    function frame(now) {
+      if (!running) return;
+      const t = reduceMotion ? 0 : now / 1000;
+      const res = canvas._res || 1, S = canvas.width / res;
+      ctx.setTransform(res, 0, 0, res, 0, 0);
+      ctx.clearRect(0, 0, S, S);
+      const cx = S / 2, cy = S / 2, R = S * 0.47;
+      const ang = t * .09, co = Math.cos(ang), si = Math.sin(ang);
+      const pr = R * .4;
+      if (t0 === null) t0 = t;
+      /* Вступление «слетаются со всех сторон»: точки прилетают из-за краёв
+         экрана и оседают слоем вокруг планеты; когда собрались почти все,
+         загораются корона, ободок и слово. Один раз, ~3,5 с. */
+      const T = t - t0, INTRO = !reduceMotion && T < 4;
+      const gI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.3) / 1))) : 1;   // корона и ободок
+      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.8) / .8))) : 1;  // слово
+      const pA = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.9) / 1))) : 1;   // планета: проступает, когда точки почти собрались
+      // во время вступления летящие точки рисуются на отдельном слое во весь
+      // экран — так они прилетают из-за краёв телефона, а не из-за краёв квадрата
+      let oc = null, ox = 0, oy = 0, far = S * .9;
+      if (INTRO) {
+        if (!overlay) {
+          overlay = document.createElement('canvas');
+          overlay.setAttribute('aria-hidden', 'true');
+          overlay.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:3';
+          document.body.appendChild(overlay);
+        }
+        const od = Math.min(window.devicePixelRatio || 1, 2), vw = window.innerWidth, vh = window.innerHeight;
+        if (overlay.width !== Math.round(vw * od) || overlay.height !== Math.round(vh * od)) { overlay.width = Math.round(vw * od); overlay.height = Math.round(vh * od); }
+        oc = overlay.getContext('2d'); oc.setTransform(od, 0, 0, od, 0, 0); oc.clearRect(0, 0, vw, vh);
+        const rc = canvas.getBoundingClientRect(); ox = rc.left; oy = rc.top;
+        far = Math.hypot(vw, vh) * .6;
+      } else if (overlay) { overlay.remove(); overlay = null; }
+      const el = (t - t0) % CYCLE;
+      // mode: 1 — свет расходится от A к B, 2 — всё видно, 3 — тень идёт от B к A, 0 — темно
+      // x — насколько края отошли от точки старта (0…π) на текущем проходе
+      let mode, x = 0;
+      if (reduceMotion || STATIC) mode = 2;
+      else if (el < OPEN) { mode = 1; x = Math.PI * ss(el / OPEN); }
+      else if (el < OPEN + HOLD) mode = 2;
+      else if (el < OPEN + HOLD + CLOSE) { mode = 3; x = Math.PI * ss((el - OPEN - HOLD) / CLOSE); }
+      else mode = 0;
+      const A0 = -Math.PI / 2 + t * .1; // точка A медленно плывёт по кругу
+      const cov = mode === 0 ? 0 : mode === 2 ? 1 : mode === 1 ? x / Math.PI : 1 - x / Math.PI;
+      const lit = ss(Math.min(1, Math.max(0, (cov - .85) / .15)));
+      if (word) word.style.opacity = (.2 + .8 * lit) * wI;
+      const visAt = (a) => {
+        if (mode === 2) return 1;
+        if (mode === 0) return 0;
+        let d = Math.abs(((a - A0) % TAU + TAU) % TAU); if (d > Math.PI) d = TAU - d; // расстояние до A, 0…π
+        if (mode === 1) return d < x ? 1 : Math.max(0, 1 - (d - x) / FEATHER);
+        const dB = Math.PI - d; // расстояние до B
+        return dB > x ? 1 : Math.max(0, 1 - (x - dB) / FEATHER);
+      };
+      // рисует fn на отдельный слой и гасит его круговой маской освещённости —
+      // ровно, без швов
+      if (layer.width !== canvas.width) { layer.width = canvas.width; layer.height = canvas.height; }
+      const sliced = (fn) => {
+        if (mode === 0) return;
+        lc.setTransform(res, 0, 0, res, 0, 0);
+        lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, S, S);
+        fn(lc);
+        if (mode !== 2) {
+          const N = 180, m = lc.createConicGradient(A0, cx, cy);
+          for (let j = 0; j <= N; j++) m.addColorStop(j / N, 'rgba(0,0,0,' + visAt(A0 + TAU * j / N).toFixed(3) + ')');
+          lc.globalCompositeOperation = 'destination-in'; lc.fillStyle = m; lc.fillRect(0, 0, S, S);
+        }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0); ctx.restore();
+      };
+      // свет солнца за планетой — идёт по кругу вместе со стрелкой, ярче, когда видно всё
+      const sun = ctx.createRadialGradient(cx, cy, pr * .9, cx, cy, pr * 1.9);
+      sun.addColorStop(0, 'rgba(255,240,210,' + ((.5 + .35 * lit) * gI) + ')');
+      sun.addColorStop(.12, 'rgba(246,214,160,' + ((.25 + .2 * lit) * gI) + ')');
+      sun.addColorStop(1, 'rgba(217,168,95,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      sliced((c) => {
+        c.globalCompositeOperation = 'lighter';
+        c.fillStyle = sun; c.beginPath(); c.arc(cx, cy, pr * 1.9, 0, TAU); c.fill();
+      });
+      ctx.globalCompositeOperation = 'source-over';
+      // планета
+      const pl = ctx.createRadialGradient(cx - pr*.25, cy - pr*.25, pr*.1, cx, cy, pr);
+      pl.addColorStop(0, '#0a0f1c'); pl.addColorStop(1, '#020308');
+      ctx.globalAlpha = pA;
+      ctx.fillStyle = pl; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = 'rgba(232,226,214,.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1;
+      const rim = ctx.createLinearGradient(cx - pr, 0, cx + pr, 0);
+      rim.addColorStop(0, 'rgba(120,172,255,' + (.9 * gI) + ')'); rim.addColorStop(.5, 'rgba(255,250,235,' + (.6 * gI) + ')'); rim.addColorStop(1, 'rgba(246,222,170,' + (.9 * gI) + ')');
+      sliced((c) => { c.strokeStyle = rim; c.lineWidth = 1.2; c.beginPath(); c.arc(cx, cy, pr, 0, TAU); c.stroke(); });
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i];
+        const x = p.x*co - p.z*si, z = p.x*si + p.z*co;
+        const dz = (z / (p.r || 1) + 1) / 2;
+        const al = p.r < CORE ? .9 : p.r < .42 ? .55 + .35*dz : .35 + .45*dz;
+        const side = ss(Math.min(1, Math.max(0, (x / (p.r || 1)) * .9 + .5)));
+        const k = p.r < CORE ? .05 : side * (p.r < .42 ? .7 : 1);
+        let px = cx + x*R, py = cy + p.y*R, fly = 1;
+        if (INTRO) {
+          const e = Math.min(1, Math.max(0, (T - .2 - p.d * 1.4) / 1.6));
+          fly = 1 - Math.pow(1 - e, 3);
+          if (fly < 1) {
+            const dx = px - cx, dy = py - cy, l = Math.hypot(dx, dy) || 1;
+            px += dx / l * far * (1 - fly); py += dy / l * far * (1 - fly);
+          }
+        }
+        const behind = fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
+        if (behind && pA >= 1) continue;
+        const vis = .06 + .94 * visAt(Math.atan2(py - cy, px - cx));
+        const col = mix(k, Math.min(1, al * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1)));
+        if (oc && fly < 1) { oc.fillStyle = col; oc.fillRect(ox + px, oy + py, p.sz, p.sz); continue; }
+        ctx.fillStyle = col;
+        ctx.fillRect(px, py, p.sz, p.sz);
+      }
+      if (reduceMotion) { running = false; return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (running || !visible || !tabVisible) return;
+      if (window.__nooIntroActive) return; // героя держит вступление (intro.js)
+      running = true; raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      running = false; if (raf) cancelAnimationFrame(raf);
+      // ушли с героя посреди вступления — не оставлять застывшие точки поверх текста
+      if (overlay) { overlay.remove(); overlay = null; }
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? start() : stop(); }, { threshold: 0.01 }).observe(canvas);
+    }
+    document.addEventListener('visibilitychange', () => { tabVisible = !document.hidden; tabVisible ? start() : stop(); });
+    return { start, stop, frameOnce: () => { running = true; frame(performance.now()); if (reduceMotion) running = false; } };
+  }
+
+  // ---- hero ----
+  const heroCanvas = document.getElementById('heroCanvas');
+  function sizeHero() {
+    // supersample (min 2.5x) so the large sphere stays crisp even on dpr:1 desktops
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2.5), 3);
+    // use the element's actual (square) rendered size so the backing never gets stretched
+    const size = heroCanvas.clientWidth || Math.min(window.innerWidth * 0.88, 560);
+    const px = Math.round(size * dpr);
+    if (heroCanvas.width === px && heroCanvas.height === px) return false;
+    heroCanvas.width = px;
+    heroCanvas.height = px;
+    heroCanvas._res = dpr;
+    return true;
+  }
+  sizeHero();
+  const hero = createEclipseHero(heroCanvas);
+  window.__nooHero = hero;
+  hero.start();
+  // Поворот телефона: на мобильных событие resize приходит раньше, чем
+  // пересчитаются svh/vw, и холст оставался с подложкой старого размера —
+  // сфера растягивалась и мылилась. ResizeObserver срабатывает уже после
+  // раскладки; resize/orientationchange с задержкой — запасной путь.
+  function resizeHero() {
+    if (sizeHero() && reduceMotion) hero.frameOnce();
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(resizeHero).observe(heroCanvas);
+  window.addEventListener('resize', resizeHero);
+  window.addEventListener('orientationchange', () => {
+    resizeHero(); setTimeout(resizeHero, 250); setTimeout(resizeHero, 700);
+  });
+
+  // ---- header logo: small, sparse, cheap ----
+  const logoCanvas = document.getElementById('logoCanvas');
+  (function sizeLogo() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const eff = Math.max(dpr, 3);
+    logoCanvas.width = 44 * eff;
+    logoCanvas.height = 44 * eff;
+    logoCanvas._res = eff;
+  })();
+  /* мини-сфера Вернадского для шапки: тёмная планета, корона, ободок и слой
+     точек; крутится только когда шапка видна */
+  function createMiniLogo(canvas) {
+    const ctx = canvas.getContext('2d'), TAU = Math.PI * 2;
+    const G = [246,222,170], B = [120,172,255];
+    const ss = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+    const P = [];
+    const add = (n, r0, r1) => { for (let i = 0; i < n; i++) {
+      const u = Math.random()*2 - 1, a = Math.random()*TAU, s = Math.sqrt(1 - u*u), r = r0 + (r1 - r0) * Math.random();
+      P.push({ x: s*Math.cos(a)*r, y: u*r, z: s*Math.sin(a)*r, r }); } };
+    add(260, .5, .7); add(50, .7, .98);
+    let raf = null;
+    function frame(now) {
+      const res = canvas._res || 1, S = canvas.width / res, cx = S / 2, cy = S / 2, R = S * .47, pr = R * .4;
+      const t = reduceMotion ? 0 : now / 1000, ang = t * .12, co = Math.cos(ang), si = Math.sin(ang);
+      ctx.setTransform(res, 0, 0, res, 0, 0); ctx.clearRect(0, 0, S, S);
+      ctx.globalCompositeOperation = 'lighter';
+      const sun = ctx.createRadialGradient(cx, cy, pr * .9, cx, cy, pr * 2);
+      sun.addColorStop(0, 'rgba(255,240,210,.9)'); sun.addColorStop(.15, 'rgba(246,214,160,.5)'); sun.addColorStop(1, 'rgba(217,168,95,0)');
+      ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(cx, cy, pr * 2, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#03050a'; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, TAU); ctx.fill();
+      const rim = ctx.createLinearGradient(cx - pr, 0, cx + pr, 0);
+      rim.addColorStop(0, 'rgba(120,172,255,.95)'); rim.addColorStop(.5, 'rgba(255,250,235,.7)'); rim.addColorStop(1, 'rgba(246,222,170,.95)');
+      ctx.strokeStyle = rim; ctx.lineWidth = .7; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, TAU); ctx.stroke();
+      for (const p of P) {
+        const x = p.x*co - p.z*si, z = p.x*si + p.z*co, px = cx + x*R, py = cy + p.y*R;
+        if (z < 0 && Math.hypot(px - cx, py - cy) < pr) continue;
+        const k = ss((x / p.r) * .9 + .5), a = .45 + .5 * (z / p.r + 1) / 2;
+        ctx.fillStyle = 'rgba(' + Math.round(G[0]+(B[0]-G[0])*k) + ',' + Math.round(G[1]+(B[1]-G[1])*k) + ',' + Math.round(G[2]+(B[2]-G[2])*k) + ',' + a + ')';
+        ctx.fillRect(px - .4, py - .4, .8, .8);
+      }
+      raf = null;
+      if (!reduceMotion && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    return { start() { if (!raf) raf = requestAnimationFrame(frame); } };
+  }
+  const logo = createMiniLogo(logoCanvas);
+  logo.start();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) logo.start(); });
+
+  // language switcher (single <select>, like /license)
+  (function () {
+    const OWN_LANG = 'uk';
+    const LANGS = [['en','English','/'],['ru','Русский','/ru'],['uk','Українська','/uk']];
+    const sel = document.getElementById('lang-select');
+    if (sel) {
+      LANGS.forEach(function (L) {
+        const o = document.createElement('option');
+        o.value = L[2]; o.textContent = L[0].toUpperCase();
+        if (L[0] === OWN_LANG) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', function () { window.location.href = this.value; });
+    }
+    try { localStorage.setItem('_lang', OWN_LANG); } catch (e) {}
+  })();
+
+  // стекло под шапкой — как только страницу сдвинули
+  const header = document.getElementById('siteHeader');
+  const heroEl = document.querySelector('.hero');
+  const glass = () => header.classList.toggle('visible', window.scrollY > 8);
+  window.addEventListener('scroll', glass, { passive: true });
+  glass();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) logo.start();
+    }, { threshold: 0.15 }).observe(heroEl);
+  }
+})();
+</script>
+<script>
+(function(){var n=document.querySelector('.side-nav');if(!n)return;var b=n.querySelector('.side-nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(n.classList.contains('open')&&!n.contains(e.target)){n.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();
+</script>
+<script src="/track.js"></script>
+</body>
+</html>

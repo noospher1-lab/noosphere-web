@@ -15,10 +15,13 @@ export const PREFIX = 'a3:';
 export const PAGES = [
   { key: 'index',           label: 'Главная EN',         live: true },
   { key: 'ru',              label: 'Главная RU',         live: true },
+  { key: 'uk',              label: 'Главная UK',         live: true },
   { key: 'greypaper/en',    label: 'Greypaper EN',    live: true },
   { key: 'greypaper/ru',    label: 'Greypaper RU',    live: true },
+  { key: 'greypaper/uk',    label: 'Greypaper UK',    live: true },
   { key: 'contributors/en', label: 'Участники EN', live: true },
   { key: 'contributors/ru', label: 'Участники RU', live: true },
+  { key: 'contributors/uk', label: 'Участники UK', live: true },
   { key: 'license',         label: 'Лицензия',         live: true },
   { key: 'manifesto/en',    label: 'Манифест EN',    live: false },
   { key: 'manifesto/ru',    label: 'Манифест RU',    live: false },
@@ -27,12 +30,12 @@ export const PAGES = [
 ];
 
 // Главные страницы: на них дашборд строит глубину прокрутки.
-export const HOME_PAGES = ['index', 'ru'];
+export const HOME_PAGES = ['index', 'ru', 'uk'];
 
 export const PAGE_KEYS = new Set(PAGES.map(p => p.key));
 
 // Страницы-тексты: «прочитал» в воронке и в источниках — дочитал одну из них.
-export const TEXT_PAGES = ['manifesto/en', 'manifesto/ru', 'greypaper/en', 'greypaper/ru', 'dialogue/en', 'dialogue/ru'];
+export const TEXT_PAGES = ['manifesto/en', 'manifesto/ru', 'greypaper/en', 'greypaper/ru', 'greypaper/uk', 'dialogue/en', 'dialogue/ru'];
 
 export const PCTS = [25, 50, 75, 100];
 

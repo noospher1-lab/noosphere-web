@@ -20,7 +20,7 @@
     <div class="lang-select-wrap">
       <select class="lang-select" id="lang-select" aria-label="Language"></select>
     </div>
-    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a href="/" id="nav-home" data-ru="Главная">Home</a><a href="/greypaper/en" id="nav-greypaper" data-ru="Грейпейпер">Greypaper</a><a href="/contributors/en" id="nav-contributors" data-ru="Люди">People</a><a href="/license" class="active" data-ru="Лицензия">License</a></nav>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a href="/" id="nav-home" data-ru="Главная" data-uk="Головна">Home</a><a href="/greypaper/en" id="nav-greypaper" data-ru="Грейпейпер" data-uk="Грейпейпер">Greypaper</a><a href="/contributors/en" id="nav-contributors" data-ru="Люди" data-uk="Люди">People</a><a href="/license" class="active" data-ru="Лицензия" data-uk="Ліцензія">License</a></nav>
   </div>
 </header>
 
@@ -54,11 +54,11 @@
 
 <footer class="footer">
   <div class="fword">Noosphere</div>
-  <nav><a href="/greypaper/en" id="foot-greypaper" data-ru="Грейпейпер">Greypaper</a><a href="/contributors/en" id="foot-contributors" data-ru="Люди">People</a><a href="/license" data-ru="Лицензия CC BY 4.0">CC BY 4.0 license</a></nav>
+  <nav><a href="/greypaper/en" id="foot-greypaper" data-ru="Грейпейпер" data-uk="Грейпейпер">Greypaper</a><a href="/contributors/en" id="foot-contributors" data-ru="Люди" data-uk="Люди">People</a><a href="/license" data-ru="Лицензия CC BY 4.0" data-uk="Ліцензія CC BY 4.0">CC BY 4.0 license</a></nav>
 </footer>
 
 <script>
-const LANGS = ['en','ru'];
+const LANGS = ['en','ru','uk'];
 const LANG_NAMES = {
   en: 'English', ru: 'Русский', uk: 'Українська', es: 'Español', zh: '中文',
   fr: 'Français', de: 'Deutsch', pt: 'Português', ja: '日本語',
@@ -99,7 +99,7 @@ ru: {
 },
 uk: {
   kicker: 'Правова інформація', title: 'Ліцензія',
-  lead: 'Усі текстові матеріали, опубліковані Noosphere — маніфест, ґрейпейпер, діалоги та супровідні тексти — поширюються за ліцензією Creative Commons Attribution 4.0 International (CC BY 4.0).',
+  lead: 'Усі текстові матеріали, опубліковані Noosphere — маніфест, грейпейпер, діалоги та супровідні тексти — поширюються за ліцензією Creative Commons Attribution 4.0 International (CC BY 4.0).',
   freedomsTitle: 'Ви можете вільно', freedom1: 'Ділитися — копіювати та поширювати матеріал у будь-якому вигляді й будь-яким способом.', freedom2: 'Адаптувати — змінювати, доповнювати та створювати на основі матеріалу похідні роботи, зокрема з комерційною метою.',
   termsTitle: 'За таких умов',
   term1Title: 'Атрибуція', term1: 'Ви зобов’язані зазначити авторство Noosphere, надати посилання на ліцензію та вказати, чи були внесені зміни. Робити це слід у розумний спосіб, але не так, щоб створювати враження, ніби Noosphere підтримує вас або ваше використання матеріалу.',
@@ -292,15 +292,14 @@ function applyLang(code) {
   });
   document.documentElement.lang = code;
   document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
-  // шапка на языке страницы: русский — по-русски, остальные — по-английски
-  const ru = code === 'ru';
-  document.querySelectorAll('[data-ru]').forEach(el => { el.dataset.en = el.dataset.en || el.textContent; el.textContent = ru ? el.dataset.ru : el.dataset.en; });
+  // шапка на языке страницы: русский и украинский — на своём, остальные — по-английски
+  document.querySelectorAll('[data-ru]').forEach(el => { el.dataset.en = el.dataset.en || el.textContent; el.textContent = el.dataset[code] || el.dataset.en; });
   const nh = document.getElementById('nav-home'); if (nh) nh.href = code === 'en' ? '/' : '/' + code;
   const nm = document.getElementById('nav-manifesto'); if (nm) nm.href = '/manifesto/' + code;
   const ng = document.getElementById('nav-greypaper'); if (ng) ng.href = '/greypaper/' + code;
   const fg = document.getElementById('foot-greypaper'); if (fg) fg.href = '/greypaper/' + code;
-  const fc = document.getElementById('foot-contributors'); if (fc) fc.href = '/contributors/' + (code === 'ru' ? 'ru' : 'en');
-  const nc = document.getElementById('nav-contributors'); if (nc) nc.href = '/contributors/' + (code === 'ru' ? 'ru' : 'en');
+  const fc = document.getElementById('foot-contributors'); if (fc) fc.href = '/contributors/' + (code === 'ru' || code === 'uk' ? code : 'en');
+  const nc = document.getElementById('nav-contributors'); if (nc) nc.href = '/contributors/' + (code === 'ru' || code === 'uk' ? code : 'en');
   select.value = code;
   try { localStorage.setItem('_lang', code); } catch (e) {}
 }

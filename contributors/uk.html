@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хто потрібен Noosphere зараз: співзасновник, радники, критики</title>
+<meta name="description" content="Хто потрібен Noosphere зараз: технічний співзасновник, радники й критики.">
+<link rel="canonical" href="https://noosphere.live/contributors/uk">
+<link rel="alternate" hreflang="ru" href="https://noosphere.live/contributors/ru">
+<link rel="alternate" hreflang="uk" href="https://noosphere.live/contributors/uk">
+<link rel="alternate" hreflang="en" href="https://noosphere.live/contributors/en">
+<link rel="alternate" hreflang="x-default" href="https://noosphere.live/contributors/en">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Noosphere">
+<meta property="og:url" content="https://noosphere.live/contributors/uk">
+<meta property="og:title" content="Хто потрібен Noosphere зараз: співзасновник, радники, критики">
+<meta property="og:description" content="Хто потрібен Noosphere зараз: технічний співзасновник, радники й критики.">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:image" content="https://noosphere.live/og-uk.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Inter:wght@400;500;600&family=Saira:wght@400&display=swap" rel="stylesheet">
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<header class="top-bar">
+  <a href="/" class="logo" aria-label="Noosphere">
+    <canvas class="logo-canvas" width="88" height="88" aria-hidden="true"></canvas><span class="logo-word">Noosphere</span></a>
+  <div class="top-right">
+    <div class="lang-select-wrap">
+      <select class="lang-select" id="lang-select" aria-label="Language"></select>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><nav class="nav-menu"><a href="/uk">Головна</a><a href="/greypaper/uk">Грейпейпер</a><a href="/contributors/uk" class="active">Люди</a><a href="/license">Ліцензія</a></nav>
+  </div>
+</header>
+
+<div class="page">
+  <div class="page-head">
+    <h1>Нам потрібні <em>люди.</em></h1>
+    <p class="lead">Ноосфера будується для людей і завдяки їм. Кожен може зробити свій внесок у розвиток.</p>
+  </div>
+
+  <main>
+    <section class="role">
+      <h2>Технічний співзасновник</h2>
+      <p>Попереду — запис журналу в Solana, підтвердження людини за паспортом із нульовим розголошенням, закрите голосування і застосунок.</p>
+      <p>Потрібен досвід у Rust і Solana, розуміння ZK-доказів і розподілених систем. І готовність пройти шлях від прототипу до власної мережі.</p>
+    </section>
+    <section class="role">
+      <h2>Радники</h2>
+      <p>Криптографія та приватність, механіка голосувань, апаратна безпека, право й захист даних. Точкова участь у конкретних рішеннях, не постійна зайнятість.</p>
+    </section>
+    <section class="role">
+      <h2>Критики</h2>
+      <p>Прочитай <a href="/greypaper/uk">грейпейпер</a> і знайди слабке місце. У ньому є список <a href="/greypaper/uk#s5">відкритих питань</a>: відповідь на будь-яке з них — теж внесок.</p>
+    </section>
+  </main>
+</div>
+
+<section class="contact" id="contact">
+  <h2>Telegram або <em>пошта.</em></h2>
+  <p>Напиши, хто ти і що можеш запропонувати.</p>
+  <a class="btn" href="https://t.me/noosphere1">Telegram</a>
+  <p class="mail"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
+</section>
+
+<footer class="footer">
+  <div class="fword">Noosphere</div>
+  <nav><a href="/greypaper/uk">Грейпейпер</a><a href="/contributors/uk">Люди</a><a href="/license">Ліцензія CC BY 4.0</a></nav>
+</footer>
+
+<script src="/brand.js"></script>
+<script src="/track.js"></script>
+<script>
+(function () {
+  const LANGS = [['en','English'],['ru','Русский'],['uk','Українська']];
+  const CUR = 'uk';
+  const sel = document.getElementById('lang-select');
+  if (sel) {
+    LANGS.forEach(function (L) {
+      const o = document.createElement('option');
+      o.value = '/contributors/' + L[0]; o.textContent = L[0].toUpperCase();
+      if (L[0] === CUR) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function () { window.location.href = this.value; });
+  }
+  try { localStorage.setItem('_lang', CUR); } catch (e) {}
+})();
+</script>
+<script>(function(){var tr=document.querySelector('.top-right');if(!tr)return;var b=tr.querySelector('.nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=tr.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();</script>
+</body>
+</html>

@@ -744,7 +744,7 @@ function renderHours() {
 function renderDepth() {
   const box = $('depth');
   box.innerHTML = '';
-  [['ru', 'Главная RU'], ['index', 'Главная EN']].forEach(([key, title]) => {
+  [['ru', 'Главная RU'], ['uk', 'Главная UK'], ['index', 'Главная EN']].forEach(([key, title]) => {
     const p = DATA.pages[key];
     const card = el('div', 'card');
     card.appendChild(el('div', 'depth-title', title));

@@ -11,6 +11,8 @@
     { "source": "/manifesto", "destination": "/ru", "permanent": false },
     { "source": "/manifesto-en", "destination": "/", "permanent": false },
     { "source": "/manifesto/ru", "destination": "/ru", "permanent": false },
+    { "source": "/manifesto/uk", "destination": "/uk", "permanent": false },
+    { "source": "/dialogue/uk", "destination": "/uk", "permanent": false },
     { "source": "/greypaper", "destination": "/greypaper/ru", "permanent": true },
     { "source": "/greypaper-en", "destination": "/greypaper/en", "permanent": true },
     { "source": "/dialogue", "destination": "/ru", "permanent": false },
@@ -19,12 +21,12 @@
     { "source": "/contributors", "destination": "/contributors/ru", "permanent": true },
     { "source": "/contributors-en", "destination": "/contributors/en", "permanent": true },
 
-    { "source": "/contributors/:lang(ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/contributors/en", "permanent": false },
+    { "source": "/contributors/:lang(ar|de|es|fr|hi|it|ja|ko|pt|zh)", "destination": "/contributors/en", "permanent": false },
 
-    { "source": "/:lang(ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/", "permanent": false },
-    { "source": "/manifesto/:lang(en|ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/", "permanent": false },
-    { "source": "/greypaper/:lang(ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/greypaper/en", "permanent": false },
-    { "source": "/dialogue/:lang(en|ar|de|es|fr|hi|it|ja|ko|pt|uk|zh)", "destination": "/", "permanent": false }
+    { "source": "/:lang(ar|de|es|fr|hi|it|ja|ko|pt|zh)", "destination": "/", "permanent": false },
+    { "source": "/manifesto/:lang(en|ar|de|es|fr|hi|it|ja|ko|pt|zh)", "destination": "/", "permanent": false },
+    { "source": "/greypaper/:lang(ar|de|es|fr|hi|it|ja|ko|pt|zh)", "destination": "/greypaper/en", "permanent": false },
+    { "source": "/dialogue/:lang(en|ar|de|es|fr|hi|it|ja|ko|pt|zh)", "destination": "/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/greypaper/:lang(en)", "destination": "/greypaper/_i18n" }

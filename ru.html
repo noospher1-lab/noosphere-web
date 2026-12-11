@@ -7,6 +7,7 @@
 <meta name="description" content="Демократия — это не про выборы. Это про ответственность за свою жизнь, за будущее наших детей и всей планеты. Разбираешься в проблеме целиком, видишь все позиции, голосуешь.">
 <link rel="canonical" href="https://noosphere.live/ru">
 <link rel="alternate" hreflang="ru" href="https://noosphere.live/ru">
+<link rel="alternate" hreflang="uk" href="https://noosphere.live/uk">
 <link rel="alternate" hreflang="en" href="https://noosphere.live/">
 <link rel="alternate" hreflang="x-default" href="https://noosphere.live/">
 <meta property="og:type" content="website">
@@ -19,7 +20,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://noosphere.live/#org", "name": "Noosphere", "url": "https://noosphere.live/", "logo": "https://noosphere.live/icon-512.png", "email": "contact@noosphere.live", "sameAs": ["https://github.com/noospher1-lab/noosphere-poc"]}, {"@type": "WebSite", "@id": "https://noosphere.live/#site", "name": "Noosphere", "alternateName": "noosphere.live", "url": "https://noosphere.live/", "inLanguage": ["ru", "en"], "publisher": {"@id": "https://noosphere.live/#org"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://noosphere.live/#org", "name": "Noosphere", "url": "https://noosphere.live/", "logo": "https://noosphere.live/icon-512.png", "email": "contact@noosphere.live", "sameAs": ["https://github.com/noospher1-lab/noosphere-poc"]}, {"@type": "WebSite", "@id": "https://noosphere.live/#site", "name": "Noosphere", "alternateName": "noosphere.live", "url": "https://noosphere.live/", "inLanguage": ["ru", "en", "uk"], "publisher": {"@id": "https://noosphere.live/#org"}}]}</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -227,6 +228,7 @@
     <div class="side-nav-links" id="side-nav-links">
       <a class="nav-link" href="/greypaper/ru">Грейпейпер</a>
       <a class="nav-link menu-only" href="/" lang="en">English</a>
+      <a class="nav-link menu-only" href="/uk" lang="uk">Українська</a>
     </div>
   </nav>
   <div class="lang-select-wrap">
@@ -546,7 +548,7 @@
   // language switcher (single <select>, like /license)
   (function () {
     const OWN_LANG = 'ru';
-    const LANGS = [['en','English','/'],['ru','Русский','/ru']];
+    const LANGS = [['en','English','/'],['ru','Русский','/ru'],['uk','Українська','/uk']];
     const sel = document.getElementById('lang-select');
     if (sel) {
       LANGS.forEach(function (L) {
