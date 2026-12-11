@@ -333,6 +333,10 @@
        накладываются сверху: линии тонкие и полупрозрачные, разницы не видно,
        а растеризация в разы дешевле — это и держит 60 кадров. */
     const lk = document.createElement('canvas'), lkc = lk.getContext('2d');
+    // спор двух сторон: стороны точек связей, точки на границе, красные оттенки
+    const LC = new Int8Array(LMAX), TMAX = 220, TA = new Float32Array(TMAX * 3), TB = new Float32Array(TMAX * 3); let TAn = 0, TBn = 0;
+    const RB = [], RBC = [], RL = [[], [], [], []];
+    for (let i = 0; i < AB; i++) { RB.push([]); RBC.push('rgba(255,84,66,' + ((i + .5) / AB).toFixed(3) + ')'); }
     const lp = (a, b, c, d, e, f) => { const o = Ln * 6; L[o] = a; L[o+1] = b; L[o+2] = c; L[o+3] = d; L[o+4] = e; L[o+5] = f; Ln++; };
     const CORE = .14;
     const OPEN = 6, HOLD = 3.5, CLOSE = 6, DARK = 1.2, CYCLE = OPEN + HOLD + CLOSE + DARK;
@@ -356,9 +360,9 @@
               сходятся.
        Прокрутку не трогаем: все касания слушаются пассивно. */
     const FX = (new URLSearchParams(location.search).get('fx') || 'flow').toLowerCase();
-    const inp = { on: false, cx: 0, cy: 0, since: 0, waves: [], tx: 0, ty: 0, gx: 0, gy: 0, a: 0 };
+    const inp = { on: false, cx: 0, cy: 0, since: 0, waves: [], tx: 0, ty: 0, gx: 0, gy: 0, a: 0, pts: [] };
     let lastT = null, nowT = 0;
-    for (const p of P) { p.w = 0; p.ph = Math.random(); p.ring = .75 + Math.random() * .5; }
+    for (const p of P) { p.w = 0; p.ph = Math.random(); p.ring = .75 + Math.random() * .5; p.ox = 0; p.oy = 0; p.ten = 0; p.camp = 0; }
     if (!reduceMotion) {
       const zone = canvas.closest('.hero') || canvas;
       const down = (x, y) => {
@@ -369,10 +373,12 @@
       };
       const move = (x, y) => { inp.cx = x; inp.cy = y; };
       const up = () => { inp.on = false; };
-      zone.addEventListener('touchstart', (e) => { const q = e.touches[0]; if (q) down(q.clientX, q.clientY); }, { passive: true });
-      zone.addEventListener('touchmove', (e) => { const q = e.touches[0]; if (q) move(q.clientX, q.clientY); }, { passive: true });
-      zone.addEventListener('touchend', (e) => { if (!e.touches.length) up(); }, { passive: true });
-      zone.addEventListener('touchcancel', up, { passive: true });
+      // до двух пальцев: второй палец — вторая сторона спора
+      const pts = (e) => { inp.pts = []; for (let i = 0; i < Math.min(2, e.touches.length); i++) inp.pts.push({ x: e.touches[i].clientX, y: e.touches[i].clientY }); };
+      zone.addEventListener('touchstart', (e) => { pts(e); const q = e.touches[0]; if (q) down(q.clientX, q.clientY); }, { passive: true });
+      zone.addEventListener('touchmove', (e) => { pts(e); const q = e.touches[0]; if (q) move(q.clientX, q.clientY); }, { passive: true });
+      zone.addEventListener('touchend', (e) => { pts(e); if (!e.touches.length) up(); else move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      zone.addEventListener('touchcancel', (e) => { inp.pts = []; up(); }, { passive: true });
       zone.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && FX === 'wave') down(e.clientX, e.clientY); }, { passive: true });
       zone.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
@@ -550,10 +556,14 @@
       inp.waves = inp.waves.filter(w => t - w.t < 2.2);
       const WV = inp.waves.map(w => ({ x: (w.x - rcv.left) * kS, y: (w.y - rcv.top) * kS, r: (t - w.t) * S * .5, f: 1 - (t - w.t) / 2.2 }));
       inp.a += (((live && inp.on) ? 1 : 0) - inp.a) * Math.min(1, dt * (inp.on ? 4 : 1.5));
-      if (FX === 'flow') { // палец задаёт и «наклон» всего слоя — в его сторону
-        inp.tx = inp.on ? Math.max(-1, Math.min(1, (sx - S / 2) / (S * .35))) : 0;
-        inp.ty = inp.on ? Math.max(-1, Math.min(1, (sy - S / 2) / (S * .35))) : 0;
+      const two = FX === 'flow' && inp.on && inp.pts.length === 2;
+      const A0x = two ? (inp.pts[0].x - rcv.left) * kS : 0, A0y = two ? (inp.pts[0].y - rcv.top) * kS : 0;
+      const A1x = two ? (inp.pts[1].x - rcv.left) * kS : 0, A1y = two ? (inp.pts[1].y - rcv.top) * kS : 0;
+      if (FX === 'flow') { // палец задаёт и «наклон» всего слоя — в его сторону; два пальца — слой делится
+        inp.tx = inp.on && !two ? Math.max(-1, Math.min(1, (sx - S / 2) / (S * .35))) : 0;
+        inp.ty = inp.on && !two ? Math.max(-1, Math.min(1, (sy - S / 2) / (S * .35))) : 0;
       }
+      TAn = 0; TBn = 0; for (let b = 0; b < RB.length; b++) RB[b].length = 0;
       inp.gx += ((live ? inp.tx : 0) - inp.gx) * Math.min(1, dt * 2.5);
       inp.gy += ((live ? inp.ty : 0) - inp.gy) * Math.min(1, dt * 2.5);
       const NETR = Math.min(S * .42, (t - inp.since) * S * .35);
@@ -594,14 +604,28 @@
           } else if (FX === 'flow') {
             const dt2 = .25 + .75 * dz; // весь слой перетекает к пальцу, ближние сильнее
             px += inp.gx * S * .07 * dt2; py += inp.gy * S * .07 * dt2;
-            const dx = px - sx, dy = py - sy, d = Math.hypot(dx, dy) || 1;
-            const want = inp.on && d < S * .5 ? Math.pow(1 - d / (S * .5), .35) : 0;
+            // два пальца: каждая точка уходит к ближней стороне; у границы — напряжение
+            let ax = sx, ay = sy, ten = 0, camp = 0;
+            if (two) {
+              const dA = Math.hypot(px - A0x, py - A0y), dB = Math.hypot(px - A1x, py - A1y);
+              camp = dA <= dB ? 0 : 1; ax = camp ? A1x : A0x; ay = camp ? A1y : A0y;
+              ten = 1 - Math.min(1, Math.abs(dA - dB) / (S * .14));
+            }
+            const dx = px - ax, dy = py - ay, d = Math.hypot(dx, dy) || 1, reach = two ? S * .7 : S * .5;
+            const want = inp.on && d < reach ? Math.pow(1 - d / reach, .35) : 0;
             p.w += (want - p.w) * Math.min(1, dt * (want > p.w ? 2.6 : 1.2));
+            let ox = 0, oy = 0;
             if (p.w > .001) {
               const depth = .35 + .65 * dz; // ближние точки стекаются сильнее дальних
               const e = p.w * depth, tr = S * .075 * p.ring + d * .12;
-              px += (sx + dx / d * tr - px) * e; py += (sy + dy / d * tr - py) * e;
+              ox = (ax + dx / d * tr - px) * e; oy = (ay + dy / d * tr - py) * e;
             }
+            const sm = Math.min(1, dt * 7); // переход между сторонами — плавно, без скачков
+            p.ox += (ox - p.ox) * sm; p.oy += (oy - p.oy) * sm;
+            px += p.ox; py += p.oy;
+            p.ten += ((two ? ten * p.w : 0) - p.ten) * Math.min(1, dt * 4);
+            if (p.ten > .05) { px += (Math.random() - .5) * S * .008 * p.ten; py += (Math.random() - .5) * S * .008 * p.ten; }
+            p.camp = camp;
             glow = .5 * p.w;
           } else if (FX === 'tilt') {
             const depth = .25 + .75 * dz; // ближние точки уходят дальше, дальние — меньше
@@ -616,16 +640,27 @@
         if (live && !behind) {
           if ((FX === 'wave' || FX === 'net') && glow > .3 && Ln < 380) lp(px, py, glow, k, 0, 0);
           else if (FX === 'tilt' && (inp.gx || inp.gy) && Ln < LMAX) lp(px, py, 0, k, bx, by);
-          else if (FX === 'flow' && (p.w > .08 || inp.gx || inp.gy) && Ln < LMAX) lp(px, py, p.w, k, bx, by);
+          else if (FX === 'flow' && (p.w > .08 || inp.gx || inp.gy) && Ln < LMAX) { LC[Ln] = p.camp; lp(px, py, p.w, k, bx, by); }
+          if (FX === 'flow' && p.ten > .3) {
+            if (p.camp === 0 && TAn < TMAX) { TA[TAn*3] = px; TA[TAn*3+1] = py; TA[TAn*3+2] = p.ten; TAn++; }
+            else if (p.camp === 1 && TBn < TMAX) { TB[TBn*3] = px; TB[TBn*3+1] = py; TB[TBn*3+2] = p.ten; TBn++; }
+          }
         }
         if (alpha < .02) continue;
         const bi = Math.min(KB - 1, Math.round(k * (KB - 1))) * AB + Math.min(AB - 1, Math.floor(alpha * AB));
         if (oc && fly < 1) { oc.fillStyle = BKC[bi]; oc.fillRect(ox + px, oy + py, p.sz, p.sz); continue; }
+        if (p.ten > .25) { RB[Math.min(AB - 1, Math.floor(Math.min(1, alpha * (1 + p.ten)) * AB))].push(px, py, p.sz); continue; }
         BK[bi].push(px, py, p.sz);
       }
       for (let b = 0; b < BK.length; b++) {
         const s = BK[b]; if (!s.length) continue;
         ctx.fillStyle = BKC[b]; ctx.beginPath();
+        for (let q = 0; q < s.length; q += 3) ctx.rect(s[q], s[q+1], s[q+2], s[q+2]);
+        ctx.fill();
+      }
+      for (let b = 0; b < RB.length; b++) { // точки на линии спора — красные
+        const s = RB[b]; if (!s.length) continue;
+        ctx.fillStyle = RBC[b]; ctx.beginPath();
         for (let q = 0; q < s.length; q += 3) ctx.rect(s[q], s[q+1], s[q+2], s[q+2]);
         ctx.fill();
       }
@@ -639,6 +674,7 @@
           const tl = Math.min(1, Math.hypot(inp.gx, inp.gy));
           drawLinks(ctx, L, Ln, 6, S * .04, (i, j, dd) => {
             const d0 = Math.hypot(L[i*6+4] - L[j*6+4], L[i*6+5] - L[j*6+5]);
+            if (LC[i] !== LC[j]) return 0; // между сторонами — не связи, а напряжение (ниже)
             return d0 > dd * 1.5 ? .75 * Math.max(.8 * tl, Math.min(L[i*6+2], L[j*6+2])) * (1 - dd / (S * .04)) : 0;
           }, mix, 4);
         } else if (FX === 'tilt') {
@@ -650,6 +686,32 @@
           }, mix);
         } else {
           drawLinks(ctx, L, Ln, 6, S * .055, (i, j, dd) => .55 * Math.min(L[i*6+2], L[j*6+2]) * (1 - dd / (S * .055)), mix);
+        }
+        if (TAn && TBn) {
+          // красные нити напряжения: каждая точка границы тянется к ближней точке другой стороны и мерцает
+          ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = .7;
+          for (let b = 0; b < 4; b++) RL[b].length = 0;
+          // пары по порядку вдоль линии спора: нити идут «лестницей» через разрыв, а не веером в одну точку
+          const md = S * .5, nx = -(A1y - A0y), ny = A1x - A0x;
+          const ia = [], ib = [];
+          for (let i = 0; i < TAn; i++) ia.push(i);
+          for (let j = 0; j < TBn; j++) ib.push(j);
+          ia.sort((u, v) => (TA[u*3] * nx + TA[u*3+1] * ny) - (TA[v*3] * nx + TA[v*3+1] * ny));
+          ib.sort((u, v) => (TB[u*3] * nx + TB[u*3+1] * ny) - (TB[v*3] * nx + TB[v*3+1] * ny));
+          for (let r = 0; r < TAn; r++) {
+            const i = ia[r], j = ib[Math.min(TBn - 1, Math.round(r * (TBn - 1) / Math.max(1, TAn - 1)))];
+            const ax = TA[i*3], ay = TA[i*3+1], dd = Math.hypot(TB[j*3] - ax, TB[j*3+1] - ay);
+            if (dd > md) continue;
+            const fl = .45 + .55 * Math.abs(Math.sin(t * 9 + r * 1.7)), a = Math.min(TA[i*3+2], TB[j*3+2]) * fl * (1 - dd / md);
+            RL[Math.min(3, Math.floor(a * 4))].push(ax, ay, TB[j*3], TB[j*3+1]);
+          }
+          for (let b = 0; b < 4; b++) {
+            const s = RL[b]; if (!s.length) continue;
+            ctx.strokeStyle = 'rgba(255,70,58,' + ((b + .5) / 4 * .8).toFixed(3) + ')'; ctx.beginPath();
+            for (let q = 0; q < s.length; q += 4) { ctx.moveTo(s[q], s[q+1]); ctx.lineTo(s[q+2], s[q+3]); }
+            ctx.stroke();
+          }
+          ctx.globalCompositeOperation = 'source-over';
         }
         ctx = mainCtx;
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
