@@ -334,7 +334,7 @@
        а растеризация в разы дешевле — это и держит 60 кадров. */
     const lk = document.createElement('canvas'), lkc = lk.getContext('2d');
     // спор двух сторон: стороны точек связей, точки на границе, красные оттенки
-    const LC = new Int8Array(LMAX), TMAX = 220, TA = new Float32Array(TMAX * 3), TB = new Float32Array(TMAX * 3); let TAn = 0, TBn = 0;
+    const LC = new Int8Array(LMAX), TMAX = 500, TT = new Float32Array(TMAX * 5); let TTn = 0;
     const RB = [], RBC = [], RL = [[], [], [], []];
     for (let i = 0; i < AB; i++) { RB.push([]); RBC.push('rgba(255,84,66,' + ((i + .5) / AB).toFixed(3) + ')'); }
     const lp = (a, b, c, d, e, f) => { const o = Ln * 6; L[o] = a; L[o+1] = b; L[o+2] = c; L[o+3] = d; L[o+4] = e; L[o+5] = f; Ln++; };
@@ -362,7 +362,7 @@
     const FX = (new URLSearchParams(location.search).get('fx') || 'flow').toLowerCase();
     const inp = { on: false, cx: 0, cy: 0, since: 0, waves: [], tx: 0, ty: 0, gx: 0, gy: 0, a: 0, pts: [] };
     let lastT = null, nowT = 0;
-    for (const p of P) { p.w = 0; p.ph = Math.random(); p.ring = .75 + Math.random() * .5; p.ox = 0; p.oy = 0; p.ten = 0; p.camp = 0; }
+    for (const p of P) { p.w = 0; p.ph = Math.random(); p.ring = .75 + Math.random() * .5; p.ox = 0; p.oy = 0; p.ten = 0; p.camp = 0; p.camp2 = 0; }
     if (!reduceMotion) {
       const zone = canvas.closest('.hero') || canvas;
       const down = (x, y) => {
@@ -373,8 +373,8 @@
       };
       const move = (x, y) => { inp.cx = x; inp.cy = y; };
       const up = () => { inp.on = false; };
-      // до двух пальцев: второй палец — вторая сторона спора
-      const pts = (e) => { inp.pts = []; for (let i = 0; i < Math.min(2, e.touches.length); i++) inp.pts.push({ x: e.touches[i].clientX, y: e.touches[i].clientY }); };
+      // до пяти пальцев: каждый палец — своя сторона спора
+      const pts = (e) => { inp.pts = []; for (let i = 0; i < Math.min(5, e.touches.length); i++) inp.pts.push({ x: e.touches[i].clientX, y: e.touches[i].clientY }); };
       zone.addEventListener('touchstart', (e) => { pts(e); const q = e.touches[0]; if (q) down(q.clientX, q.clientY); }, { passive: true });
       zone.addEventListener('touchmove', (e) => { pts(e); const q = e.touches[0]; if (q) move(q.clientX, q.clientY); }, { passive: true });
       zone.addEventListener('touchend', (e) => { pts(e); if (!e.touches.length) up(); else move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
@@ -556,14 +556,13 @@
       inp.waves = inp.waves.filter(w => t - w.t < 2.2);
       const WV = inp.waves.map(w => ({ x: (w.x - rcv.left) * kS, y: (w.y - rcv.top) * kS, r: (t - w.t) * S * .5, f: 1 - (t - w.t) / 2.2 }));
       inp.a += (((live && inp.on) ? 1 : 0) - inp.a) * Math.min(1, dt * (inp.on ? 4 : 1.5));
-      const two = FX === 'flow' && inp.on && inp.pts.length === 2;
-      const A0x = two ? (inp.pts[0].x - rcv.left) * kS : 0, A0y = two ? (inp.pts[0].y - rcv.top) * kS : 0;
-      const A1x = two ? (inp.pts[1].x - rcv.left) * kS : 0, A1y = two ? (inp.pts[1].y - rcv.top) * kS : 0;
+      const two = FX === 'flow' && inp.on && inp.pts.length >= 2; // несколько сторон
+      const AT = two ? inp.pts.map(q => [(q.x - rcv.left) * kS, (q.y - rcv.top) * kS]) : [];
       if (FX === 'flow') { // палец задаёт и «наклон» всего слоя — в его сторону; два пальца — слой делится
         inp.tx = inp.on && !two ? Math.max(-1, Math.min(1, (sx - S / 2) / (S * .35))) : 0;
         inp.ty = inp.on && !two ? Math.max(-1, Math.min(1, (sy - S / 2) / (S * .35))) : 0;
       }
-      TAn = 0; TBn = 0; for (let b = 0; b < RB.length; b++) RB[b].length = 0;
+      TTn = 0; for (let b = 0; b < RB.length; b++) RB[b].length = 0;
       inp.gx += ((live ? inp.tx : 0) - inp.gx) * Math.min(1, dt * 2.5);
       inp.gy += ((live ? inp.ty : 0) - inp.gy) * Math.min(1, dt * 2.5);
       const NETR = Math.min(S * .42, (t - inp.since) * S * .35);
@@ -605,11 +604,15 @@
             const dt2 = .25 + .75 * dz; // весь слой перетекает к пальцу, ближние сильнее
             px += inp.gx * S * .07 * dt2; py += inp.gy * S * .07 * dt2;
             // два пальца: каждая точка уходит к ближней стороне; у границы — напряжение
-            let ax = sx, ay = sy, ten = 0, camp = 0;
-            if (two) {
-              const dA = Math.hypot(px - A0x, py - A0y), dB = Math.hypot(px - A1x, py - A1y);
-              camp = dA <= dB ? 0 : 1; ax = camp ? A1x : A0x; ay = camp ? A1y : A0y;
-              ten = 1 - Math.min(1, Math.abs(dA - dB) / (S * .14));
+            let ax = sx, ay = sy, ten = 0, camp = 0, camp2 = 0;
+            if (two) { // ближняя сторона — своя, вторая по близости — с кем спорит
+              let d1 = 1e9, d2 = 1e9;
+              for (let c = 0; c < AT.length; c++) {
+                const d = Math.hypot(px - AT[c][0], py - AT[c][1]);
+                if (d < d1) { d2 = d1; camp2 = camp; d1 = d; camp = c; } else if (d < d2) { d2 = d; camp2 = c; }
+              }
+              ax = AT[camp][0]; ay = AT[camp][1];
+              ten = 1 - Math.min(1, (d2 - d1) / (S * .14));
             }
             const dx = px - ax, dy = py - ay, d = Math.hypot(dx, dy) || 1, reach = two ? S * .7 : S * .5;
             const want = inp.on && d < reach ? Math.pow(1 - d / reach, .35) : 0;
@@ -625,7 +628,7 @@
             px += p.ox; py += p.oy;
             p.ten += ((two ? ten * p.w : 0) - p.ten) * Math.min(1, dt * 4);
             if (p.ten > .05) { px += (Math.random() - .5) * S * .008 * p.ten; py += (Math.random() - .5) * S * .008 * p.ten; }
-            p.camp = camp;
+            p.camp = camp; p.camp2 = camp2;
             glow = .5 * p.w;
           } else if (FX === 'tilt') {
             const depth = .25 + .75 * dz; // ближние точки уходят дальше, дальние — меньше
@@ -641,10 +644,7 @@
           if ((FX === 'wave' || FX === 'net') && glow > .3 && Ln < 380) lp(px, py, glow, k, 0, 0);
           else if (FX === 'tilt' && (inp.gx || inp.gy) && Ln < LMAX) lp(px, py, 0, k, bx, by);
           else if (FX === 'flow' && (p.w > .08 || inp.gx || inp.gy) && Ln < LMAX) { LC[Ln] = p.camp; lp(px, py, p.w, k, bx, by); }
-          if (FX === 'flow' && p.ten > .3) {
-            if (p.camp === 0 && TAn < TMAX) { TA[TAn*3] = px; TA[TAn*3+1] = py; TA[TAn*3+2] = p.ten; TAn++; }
-            else if (p.camp === 1 && TBn < TMAX) { TB[TBn*3] = px; TB[TBn*3+1] = py; TB[TBn*3+2] = p.ten; TBn++; }
-          }
+          if (FX === 'flow' && p.ten > .3 && TTn < TMAX) { const o = TTn * 5; TT[o] = px; TT[o+1] = py; TT[o+2] = p.ten; TT[o+3] = p.camp; TT[o+4] = p.camp2; TTn++; }
         }
         if (alpha < .02) continue;
         const bi = Math.min(KB - 1, Math.round(k * (KB - 1))) * AB + Math.min(AB - 1, Math.floor(alpha * AB));
@@ -687,23 +687,29 @@
         } else {
           drawLinks(ctx, L, Ln, 6, S * .055, (i, j, dd) => .55 * Math.min(L[i*6+2], L[j*6+2]) * (1 - dd / (S * .055)), mix);
         }
-        if (TAn && TBn) {
+        if (TTn && AT.length >= 2) {
           // красные нити напряжения: каждая точка границы тянется к ближней точке другой стороны и мерцает
           ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = .7;
           for (let b = 0; b < 4; b++) RL[b].length = 0;
           // пары по порядку вдоль линии спора: нити идут «лестницей» через разрыв, а не веером в одну точку
-          const md = S * .5, nx = -(A1y - A0y), ny = A1x - A0x;
-          const ia = [], ib = [];
-          for (let i = 0; i < TAn; i++) ia.push(i);
-          for (let j = 0; j < TBn; j++) ib.push(j);
-          ia.sort((u, v) => (TA[u*3] * nx + TA[u*3+1] * ny) - (TA[v*3] * nx + TA[v*3+1] * ny));
-          ib.sort((u, v) => (TB[u*3] * nx + TB[u*3+1] * ny) - (TB[v*3] * nx + TB[v*3+1] * ny));
-          for (let r = 0; r < TAn; r++) {
-            const i = ia[r], j = ib[Math.min(TBn - 1, Math.round(r * (TBn - 1) / Math.max(1, TAn - 1)))];
-            const ax = TA[i*3], ay = TA[i*3+1], dd = Math.hypot(TB[j*3] - ax, TB[j*3+1] - ay);
-            if (dd > md) continue;
-            const fl = .45 + .55 * Math.abs(Math.sin(t * 9 + r * 1.7)), a = Math.min(TA[i*3+2], TB[j*3+2]) * fl * (1 - dd / md);
-            RL[Math.min(3, Math.floor(a * 4))].push(ax, ay, TB[j*3], TB[j*3+1]);
+          // для каждой пары соседних сторон — своя лестница нитей через их границу
+          const md = S * .5;
+          for (let ca = 0; ca < AT.length; ca++) for (let cb = ca + 1; cb < AT.length; cb++) {
+            const nx = -(AT[cb][1] - AT[ca][1]), ny = AT[cb][0] - AT[ca][0], ia = [], ib = [];
+            for (let q = 0; q < TTn; q++) {
+              const c1 = TT[q*5+3], c2 = TT[q*5+4];
+              if (c1 === ca && c2 === cb) ia.push(q); else if (c1 === cb && c2 === ca) ib.push(q);
+            }
+            if (!ia.length || !ib.length) continue;
+            const pr = (q) => TT[q*5] * nx + TT[q*5+1] * ny;
+            ia.sort((u, v) => pr(u) - pr(v)); ib.sort((u, v) => pr(u) - pr(v));
+            for (let r = 0; r < ia.length; r++) {
+              const i = ia[r], j = ib[Math.min(ib.length - 1, Math.round(r * (ib.length - 1) / Math.max(1, ia.length - 1)))];
+              const ax = TT[i*5], ay = TT[i*5+1], dd = Math.hypot(TT[j*5] - ax, TT[j*5+1] - ay);
+              if (dd > md) continue;
+              const fl = .45 + .55 * Math.abs(Math.sin(t * 9 + r * 1.7 + ca * 3 + cb)), a = Math.min(TT[i*5+2], TT[j*5+2]) * fl * (1 - dd / md);
+              RL[Math.min(3, Math.floor(a * 4))].push(ax, ay, TT[j*5], TT[j*5+1]);
+            }
           }
           for (let b = 0; b < 4; b++) {
             const s = RL[b]; if (!s.length) continue;
