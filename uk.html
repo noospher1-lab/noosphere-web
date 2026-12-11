@@ -33,6 +33,7 @@
 <style>
   /* главная: «потянуть вниз — обновить» мешает жесту со сферой */
   html, body { overscroll-behavior-y: none; }
+  .hero-orb { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* ---------- шапка: одна полоса с первого экрана ----------
      Слева знак, справа кнопки (.top-nav). Вверху страницы прозрачная, с
      начала прокрутки — полупрозрачное стекло (класс .visible): текст под ней
@@ -335,7 +336,7 @@
        подходят к нему и встают вокруг, как люди вокруг говорящего, а между
        соседями проступают связи. Отпустил — расходятся на свои места.
        Прокрутку не перехватываем: касания слушаем пассивно. */
-    const spk = { on: false, cx: 0, cy: 0, a: 0 };
+    const spk = { on: false, lock: false, cx: 0, cy: 0, a: 0 };
     let lastT = null;
     for (const p of P) { p.w = 0; p.ring = .75 + Math.random() * .5; }
     if (!reduceMotion) {
@@ -343,9 +344,24 @@
       const at = (x, y) => { spk.cx = x; spk.cy = y; spk.on = true; };
       zone.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') at(e.clientX, e.clientY); }, { passive: true });
       zone.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') spk.on = false; }, { passive: true });
+      /* Быстрый свайп листает страницу как обычно. Задержал палец ~0,25 с
+         почти на месте — жест принадлежит сфере: дальше палец водит спикера,
+         страница стоит. */
+      let hold = null, x0 = 0, y0 = 0;
+      const orb = canvas.closest('.hero-orb') || canvas;
+      orb.addEventListener('touchstart', (e) => {
+        const q = e.touches[0]; if (!q || e.touches.length > 1) return;
+        x0 = q.clientX; y0 = q.clientY; spk.lock = false;
+        clearTimeout(hold); hold = setTimeout(() => { spk.lock = true; }, 250);
+      }, { passive: true });
+      orb.addEventListener('touchmove', (e) => {
+        if (spk.lock) { if (e.cancelable) e.preventDefault(); return; }
+        const q = e.touches[0];
+        if (q && Math.hypot(q.clientX - x0, q.clientY - y0) > 10) clearTimeout(hold); // это прокрутка
+      }, { passive: false });
       zone.addEventListener('touchstart', (e) => { const q = e.touches[0]; if (q) at(q.clientX, q.clientY); }, { passive: true });
       zone.addEventListener('touchmove', (e) => { const q = e.touches[0]; if (q) at(q.clientX, q.clientY); }, { passive: true });
-      const off = (e) => { if (!e.touches || !e.touches.length) spk.on = false; };
+      const off = (e) => { if (!e.touches || !e.touches.length) { spk.on = false; spk.lock = false; clearTimeout(hold); } };
       zone.addEventListener('touchend', off, { passive: true });
       zone.addEventListener('touchcancel', off, { passive: true });
     }
@@ -511,7 +527,7 @@
       if (spk.a > .01) {
         ctx.globalCompositeOperation = 'lighter';
         const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, RING * .7);
-        g.addColorStop(0, 'rgba(255,246,226,' + (.9 * spk.a).toFixed(3) + ')');
+        g.addColorStop(0, 'rgba(255,246,226,' + ((spk.lock ? 1 : .8) * spk.a).toFixed(3) + ')');
         g.addColorStop(.12, 'rgba(246,222,170,' + (.35 * spk.a).toFixed(3) + ')');
         g.addColorStop(1, 'rgba(246,222,170,0)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, RING * .7, 0, TAU); ctx.fill();
