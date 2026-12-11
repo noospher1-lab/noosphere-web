@@ -334,7 +334,14 @@
        а растеризация в разы дешевле — это и держит 60 кадров. */
     const lk = document.createElement('canvas'), lkc = lk.getContext('2d');
     // спор двух сторон: стороны точек связей, точки на границе, красные оттенки
-    const LC = new Int8Array(LMAX), TMAX = 500, TT = new Float32Array(TMAX * 5); let TTn = 0;
+    const LC = new Int8Array(LMAX), TMAX = 500, TT = new Float32Array(TMAX * 6); let TTn = 0;
+    /* Вражда не бесконечна: пока стороны держатся, нити по одной (у каждой свой
+       момент) перестают мерцать и из красного переходят в цвета понимания,
+       граница успокаивается, стороны сходятся. */
+    const UC = [[255,244,222], [176,146,255], [110,222,204]], UB = [];
+    for (let c = 0; c < 3; c++) { UB.push([]); for (let i = 0; i < AB; i++) UB[c].push([]); }
+    const UL = [[[], [], [], []], [[], [], [], []], [[], [], [], []]];
+    let multiT = 0;
     const RB = [], RBC = [], RL = [[], [], [], []];
     for (let i = 0; i < AB; i++) { RB.push([]); RBC.push('rgba(255,84,66,' + ((i + .5) / AB).toFixed(3) + ')'); }
     const lp = (a, b, c, d, e, f) => { const o = Ln * 6; L[o] = a; L[o+1] = b; L[o+2] = c; L[o+3] = d; L[o+4] = e; L[o+5] = f; Ln++; };
@@ -563,6 +570,9 @@
         inp.ty = inp.on && !two ? Math.max(-1, Math.min(1, (sy - S / 2) / (S * .35))) : 0;
       }
       TTn = 0; for (let b = 0; b < RB.length; b++) RB[b].length = 0;
+      for (const u of UB) for (const s of u) s.length = 0;
+      if (two) { if (!multiT) multiT = t; } else multiT = 0;
+      const RC = two ? ss(Math.min(1, Math.max(0, (t - multiT - 2) / 6))) : 0; // 0 — вражда, 1 — понимание
       inp.gx += ((live ? inp.tx : 0) - inp.gx) * Math.min(1, dt * 2.5);
       inp.gy += ((live ? inp.ty : 0) - inp.gy) * Math.min(1, dt * 2.5);
       const NETR = Math.min(S * .42, (t - inp.since) * S * .35);
@@ -620,14 +630,15 @@
             let ox = 0, oy = 0;
             if (p.w > .001) {
               const depth = .35 + .65 * dz; // ближние точки стекаются сильнее дальних
-              const e = p.w * depth, tr = S * .075 * p.ring + d * .12;
+              const e = p.w * depth * (1 - .65 * RC * p.ten), tr = S * .075 * p.ring + d * .12; // примирение: граница сходится
               ox = (ax + dx / d * tr - px) * e; oy = (ay + dy / d * tr - py) * e;
             }
             const sm = Math.min(1, dt * 7); // переход между сторонами — плавно, без скачков
             p.ox += (ox - p.ox) * sm; p.oy += (oy - p.oy) * sm;
             px += p.ox; py += p.oy;
             p.ten += ((two ? ten * p.w : 0) - p.ten) * Math.min(1, dt * 4);
-            if (p.ten > .05) { px += (Math.random() - .5) * S * .008 * p.ten; py += (Math.random() - .5) * S * .008 * p.ten; }
+            const jit = p.ten * (1 - RC);
+            if (jit > .05) { px += (Math.random() - .5) * S * .008 * jit; py += (Math.random() - .5) * S * .008 * jit; }
             p.camp = camp; p.camp2 = camp2;
             glow = .5 * p.w;
           } else if (FX === 'tilt') {
@@ -644,17 +655,27 @@
           if ((FX === 'wave' || FX === 'net') && glow > .3 && Ln < 380) lp(px, py, glow, k, 0, 0);
           else if (FX === 'tilt' && (inp.gx || inp.gy) && Ln < LMAX) lp(px, py, 0, k, bx, by);
           else if (FX === 'flow' && (p.w > .08 || inp.gx || inp.gy) && Ln < LMAX) { LC[Ln] = p.camp; lp(px, py, p.w, k, bx, by); }
-          if (FX === 'flow' && p.ten > .3 && TTn < TMAX) { const o = TTn * 5; TT[o] = px; TT[o+1] = py; TT[o+2] = p.ten; TT[o+3] = p.camp; TT[o+4] = p.camp2; TTn++; }
+          if (FX === 'flow' && p.ten > .3 && TTn < TMAX) { const o = TTn * 6; TT[o] = px; TT[o+1] = py; TT[o+2] = p.ten; TT[o+3] = p.camp; TT[o+4] = p.camp2; TT[o+5] = p.ph; TTn++; }
         }
         if (alpha < .02) continue;
         const bi = Math.min(KB - 1, Math.round(k * (KB - 1))) * AB + Math.min(AB - 1, Math.floor(alpha * AB));
         if (oc && fly < 1) { oc.fillStyle = BKC[bi]; oc.fillRect(ox + px, oy + py, p.sz, p.sz); continue; }
-        if (p.ten > .25) { RB[Math.min(AB - 1, Math.floor(Math.min(1, alpha * (1 + p.ten)) * AB))].push(px, py, p.sz); continue; }
+        if (p.ten > .25) {
+          const ab = Math.min(AB - 1, Math.floor(Math.min(1, alpha * (1 + p.ten)) * AB));
+          if (p.ph * .8 + .2 > RC) { RB[ab].push(px, py, p.sz); continue; } // ещё во вражде
+          UB[Math.floor(p.ph * 3) % 3][ab].push(px, py, p.sz); continue;     // уже понял
+        }
         BK[bi].push(px, py, p.sz);
       }
       for (let b = 0; b < BK.length; b++) {
         const s = BK[b]; if (!s.length) continue;
         ctx.fillStyle = BKC[b]; ctx.beginPath();
+        for (let q = 0; q < s.length; q += 3) ctx.rect(s[q], s[q+1], s[q+2], s[q+2]);
+        ctx.fill();
+      }
+      for (let c = 0; c < 3; c++) for (let b = 0; b < AB; b++) { // точки, пришедшие к пониманию
+        const s = UB[c][b]; if (!s.length) continue;
+        ctx.fillStyle = 'rgba(' + UC[c][0] + ',' + UC[c][1] + ',' + UC[c][2] + ',' + ((b + .5) / AB).toFixed(3) + ')'; ctx.beginPath();
         for (let q = 0; q < s.length; q += 3) ctx.rect(s[q], s[q+1], s[q+2], s[q+2]);
         ctx.fill();
       }
@@ -691,25 +712,36 @@
           // красные нити напряжения: каждая точка границы тянется к ближней точке другой стороны и мерцает
           ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = .7;
           for (let b = 0; b < 4; b++) RL[b].length = 0;
+          for (const u of UL) for (const s of u) s.length = 0;
           // пары по порядку вдоль линии спора: нити идут «лестницей» через разрыв, а не веером в одну точку
           // для каждой пары соседних сторон — своя лестница нитей через их границу
           const md = S * .5;
           for (let ca = 0; ca < AT.length; ca++) for (let cb = ca + 1; cb < AT.length; cb++) {
             const nx = -(AT[cb][1] - AT[ca][1]), ny = AT[cb][0] - AT[ca][0], ia = [], ib = [];
             for (let q = 0; q < TTn; q++) {
-              const c1 = TT[q*5+3], c2 = TT[q*5+4];
+              const c1 = TT[q*6+3], c2 = TT[q*6+4];
               if (c1 === ca && c2 === cb) ia.push(q); else if (c1 === cb && c2 === ca) ib.push(q);
             }
             if (!ia.length || !ib.length) continue;
-            const pr = (q) => TT[q*5] * nx + TT[q*5+1] * ny;
+            const pr = (q) => TT[q*6] * nx + TT[q*6+1] * ny;
             ia.sort((u, v) => pr(u) - pr(v)); ib.sort((u, v) => pr(u) - pr(v));
             for (let r = 0; r < ia.length; r++) {
               const i = ia[r], j = ib[Math.min(ib.length - 1, Math.round(r * (ib.length - 1) / Math.max(1, ia.length - 1)))];
-              const ax = TT[i*5], ay = TT[i*5+1], dd = Math.hypot(TT[j*5] - ax, TT[j*5+1] - ay);
+              const ax = TT[i*6], ay = TT[i*6+1], bx2 = TT[j*6], by2 = TT[j*6+1], dd = Math.hypot(bx2 - ax, by2 - ay);
               if (dd > md) continue;
-              const fl = .45 + .55 * Math.abs(Math.sin(t * 9 + r * 1.7 + ca * 3 + cb)), a = Math.min(TT[i*5+2], TT[j*5+2]) * fl * (1 - dd / md);
-              RL[Math.min(3, Math.floor(a * 4))].push(ax, ay, TT[j*5], TT[j*5+1]);
+              const h = TT[i*6+5], u = Math.min(1, Math.max(0, (RC * 1.25 - h) / .25)); // у каждой нити свой момент
+              const base = Math.min(TT[i*6+2], TT[j*6+2]) * (1 - dd / md);
+              const fl = .45 + .55 * Math.abs(Math.sin(t * 9 + r * 1.7 + ca * 3 + cb));
+              const ar = base * fl * (1 - u), au = base * (.55 + .45 * (1 - u) * fl) * u;
+              if (ar > .02) RL[Math.min(3, Math.floor(ar * 4))].push(ax, ay, bx2, by2);
+              if (au > .02) UL[Math.floor(h * 3) % 3][Math.min(3, Math.floor(au * 4))].push(ax, ay, bx2, by2);
             }
+          }
+          for (let c = 0; c < 3; c++) for (let b = 0; b < 4; b++) {
+            const s = UL[c][b]; if (!s.length) continue;
+            ctx.strokeStyle = 'rgba(' + UC[c][0] + ',' + UC[c][1] + ',' + UC[c][2] + ',' + ((b + .5) / 4 * .8).toFixed(3) + ')'; ctx.beginPath();
+            for (let q = 0; q < s.length; q += 4) { ctx.moveTo(s[q], s[q+1]); ctx.lineTo(s[q+2], s[q+3]); }
+            ctx.stroke();
           }
           for (let b = 0; b < 4; b++) {
             const s = RL[b]; if (!s.length) continue;
