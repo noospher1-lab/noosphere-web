@@ -329,6 +329,24 @@
     if (word && !reduceMotion) word.style.opacity = 0; // до первого кадра слово не мелькает
     let t0 = null, overlay = null;
     let running = false, visible = true, tabVisible = true, raf = null;
+    /* «Спикер»: палец или курсор над героем. Ближайшие точки слоя мысли
+       подходят к нему и встают вокруг, как люди вокруг говорящего, а между
+       соседями проступают связи. Отпустил — расходятся на свои места.
+       Прокрутку не перехватываем: касания слушаем пассивно. */
+    const spk = { on: false, cx: 0, cy: 0, a: 0 };
+    let lastT = null;
+    for (const p of P) { p.w = 0; p.ring = .75 + Math.random() * .5; }
+    if (!reduceMotion) {
+      const zone = canvas.closest('.hero') || canvas;
+      const at = (x, y) => { spk.cx = x; spk.cy = y; spk.on = true; };
+      zone.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') at(e.clientX, e.clientY); }, { passive: true });
+      zone.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') spk.on = false; }, { passive: true });
+      zone.addEventListener('touchstart', (e) => { const q = e.touches[0]; if (q) at(q.clientX, q.clientY); }, { passive: true });
+      zone.addEventListener('touchmove', (e) => { const q = e.touches[0]; if (q) at(q.clientX, q.clientY); }, { passive: true });
+      const off = (e) => { if (!e.touches || !e.touches.length) spk.on = false; };
+      zone.addEventListener('touchend', off, { passive: true });
+      zone.addEventListener('touchcancel', off, { passive: true });
+    }
 
     function frame(now) {
       if (!running) return;
@@ -420,6 +438,13 @@
       const rim = ctx.createLinearGradient(cx - pr, 0, cx + pr, 0);
       rim.addColorStop(0, 'rgba(120,172,255,' + (.9 * gI) + ')'); rim.addColorStop(.5, 'rgba(255,250,235,' + (.6 * gI) + ')'); rim.addColorStop(1, 'rgba(246,222,170,' + (.9 * gI) + ')');
       sliced((c) => { c.strokeStyle = rim; c.lineWidth = 1.2; c.beginPath(); c.arc(cx, cy, pr, 0, TAU); c.stroke(); });
+      const dt = lastT === null ? 0 : Math.min(.05, Math.max(0, t - lastT)); lastT = t;
+      const rcv = canvas.getBoundingClientRect(), kS = rcv.width ? S / rcv.width : 1;
+      const sx = (spk.cx - rcv.left) * kS, sy = (spk.cy - rcv.top) * kS;
+      const act = spk.on && !INTRO && !reduceMotion;
+      spk.a += ((act ? 1 : 0) - spk.a) * Math.min(1, dt * (act ? 3 : 1.5));
+      const REACH = S * .3, RING = S * .08, LINK = S * .06;
+      const L = [];
       for (let i = 0; i < P.length; i++) {
         const p = P[i];
         const x = p.x*co - p.z*si, z = p.x*si + p.z*co;
@@ -436,13 +461,59 @@
             px += dx / l * far * (1 - fly); py += dy / l * far * (1 - fly);
           }
         }
-        const behind = fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
+        // слушатели: подходят к спикеру и встают кольцами вокруг него
+        let w = p.w;
+        if (act || w > .001) {
+          const dx = px - sx, dy = py - sy, d = Math.hypot(dx, dy) || 1;
+          const want = act && d < REACH ? ss(1 - d / REACH) : 0;
+          w += (want - w) * Math.min(1, dt * (want > w ? 1.8 : 1.1));
+          p.w = w;
+          if (w > .001) {
+            const tr = RING * p.ring + d * .14, e = ss(w) * .95;
+            px += (sx + dx / d * tr - px) * e; py += (sy + dy / d * tr - py) * e;
+          }
+        }
+        const behind = w < .05 && fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
         if (behind && pA >= 1) continue;
         const vis = .06 + .94 * visAt(Math.atan2(py - cy, px - cx));
-        const col = mix(k, Math.min(1, al * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1)));
+        const col = mix(k, Math.min(1, (al + .4 * w) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1)));
+        if (w > .25 && L.length < 240) L.push(px + p.sz / 2, py + p.sz / 2, w, k);
         if (oc && fly < 1) { oc.fillStyle = col; oc.fillRect(ox + px, oy + py, p.sz, p.sz); continue; }
         ctx.fillStyle = col;
         ctx.fillRect(px, py, p.sz, p.sz);
+      }
+      // связи между соседями-слушателями и тонкие нити к спикеру от первого круга
+      if (L.length) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineWidth = .6;
+        for (let i = 0; i < L.length; i += 4) {
+          const ax = L[i], ay = L[i+1], aw = L[i+2];
+          for (let j = i + 4; j < L.length; j += 4) {
+            const dx = L[j] - ax, dy = L[j+1] - ay;
+            if (dx > LINK || dx < -LINK || dy > LINK || dy < -LINK) continue;
+            const dd = Math.hypot(dx, dy); if (dd > LINK) continue;
+            const a = .7 * Math.min(aw, L[j+2]) * (1 - dd / LINK);
+            if (a < .02) continue;
+            ctx.strokeStyle = mix((L[i+3] + L[j+3]) / 2, a.toFixed(3));
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(L[j], L[j+1]); ctx.stroke();
+          }
+          const ds = Math.hypot(ax - sx, ay - sy);
+          if (ds < RING * 1.6) {
+            ctx.strokeStyle = 'rgba(255,244,222,' + (.22 * aw * (1 - ds / (RING * 1.6))).toFixed(3) + ')';
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(sx, sy); ctx.stroke();
+          }
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      // сам спикер — тёплая точка света
+      if (spk.a > .01) {
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, RING * .7);
+        g.addColorStop(0, 'rgba(255,246,226,' + (.9 * spk.a).toFixed(3) + ')');
+        g.addColorStop(.12, 'rgba(246,222,170,' + (.35 * spk.a).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(246,222,170,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, RING * .7, 0, TAU); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
       }
       if (reduceMotion) { running = false; return; }
       raf = requestAnimationFrame(frame);
