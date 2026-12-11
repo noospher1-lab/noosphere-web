@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Inter:wght@400;500;600&family=Saira:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
 <style>
-  /* главная: «потянуть вниз — обновить» мешает жесту со сферой */
+  /* главная: «потянуть вниз — обновить» мешает жестам со сферой */
   html, body { overscroll-behavior-y: none; }
   .hero-orb { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* ---------- шапка: одна полоса с первого экрана ----------
@@ -332,38 +332,88 @@
     if (word && !reduceMotion) word.style.opacity = 0; // до первого кадра слово не мелькает
     let t0 = null, overlay = null;
     let running = false, visible = true, tabVisible = true, raf = null;
-    /* «Спикер»: палец или курсор над героем. Ближайшие точки слоя мысли
-       подходят к нему и встают вокруг, как люди вокруг говорящего, а между
-       соседями проступают связи. Отпустил — расходятся на свои места.
-       Прокрутку не перехватываем: касания слушаем пассивно. */
-    const spk = { on: false, lock: false, cx: 0, cy: 0, a: 0 };
-    let lastT = null;
-    for (const p of P) { p.w = 0; p.ring = .75 + Math.random() * .5; }
+    /* Отклик слоя мысли на человека. Три варианта, выбор — ?fx=wave|net|tilt:
+       wave — касание пускает волну: точки на её фронте вспыхивают и на миг
+              связываются, будто мысль прошла по людям;
+       net  — пока палец на экране, точки остаются на местах, а между ними
+              вокруг пальца загорается сеть и расходится кругами;
+       tilt — наклон телефона (на компьютере — курсор): слой перетекает,
+              ближние точки сильнее дальних, связи вспыхивают там, где точки
+              сходятся.
+       Прокрутку не трогаем: все касания слушаются пассивно. */
+    const FX = (new URLSearchParams(location.search).get('fx') || 'wave').toLowerCase();
+    const inp = { on: false, cx: 0, cy: 0, since: 0, waves: [], tx: 0, ty: 0, gx: 0, gy: 0, a: 0 };
+    let lastT = null, nowT = 0;
+    for (const p of P) { p.w = 0; p.ph = Math.random(); }
     if (!reduceMotion) {
       const zone = canvas.closest('.hero') || canvas;
-      const at = (x, y) => { spk.cx = x; spk.cy = y; spk.on = true; };
-      zone.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') at(e.clientX, e.clientY); }, { passive: true });
-      zone.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') spk.on = false; }, { passive: true });
-      /* Быстрый свайп листает страницу как обычно. Задержал палец ~0,25 с
-         почти на месте — жест принадлежит сфере: дальше палец водит спикера,
-         страница стоит. */
-      let hold = null, x0 = 0, y0 = 0;
-      const orb = canvas.closest('.hero-orb') || canvas;
-      orb.addEventListener('touchstart', (e) => {
-        const q = e.touches[0]; if (!q || e.touches.length > 1) return;
-        x0 = q.clientX; y0 = q.clientY; spk.lock = false;
-        clearTimeout(hold); hold = setTimeout(() => { spk.lock = true; }, 250);
+      const down = (x, y) => {
+        inp.cx = x; inp.cy = y;
+        if (!inp.on) inp.since = nowT;
+        inp.on = true;
+        if (FX === 'wave') { inp.waves.push({ x, y, t: nowT }); if (inp.waves.length > 4) inp.waves.shift(); }
+      };
+      const move = (x, y) => { inp.cx = x; inp.cy = y; };
+      const up = () => { inp.on = false; };
+      zone.addEventListener('touchstart', (e) => { const q = e.touches[0]; if (q) down(q.clientX, q.clientY); }, { passive: true });
+      zone.addEventListener('touchmove', (e) => { const q = e.touches[0]; if (q) move(q.clientX, q.clientY); }, { passive: true });
+      zone.addEventListener('touchend', (e) => { if (!e.touches.length) up(); }, { passive: true });
+      zone.addEventListener('touchcancel', up, { passive: true });
+      zone.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && FX === 'wave') down(e.clientX, e.clientY); }, { passive: true });
+      zone.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (FX === 'net') { if (!inp.on) inp.since = nowT; inp.on = true; move(e.clientX, e.clientY); }
+        if (FX === 'tilt') { const r = canvas.getBoundingClientRect(); inp.tx = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))); inp.ty = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height / 2))); }
       }, { passive: true });
-      orb.addEventListener('touchmove', (e) => {
-        if (spk.lock) { if (e.cancelable) e.preventDefault(); return; }
-        const q = e.touches[0];
-        if (q && Math.hypot(q.clientX - x0, q.clientY - y0) > 10) clearTimeout(hold); // это прокрутка
-      }, { passive: false });
-      zone.addEventListener('touchstart', (e) => { const q = e.touches[0]; if (q) at(q.clientX, q.clientY); }, { passive: true });
-      zone.addEventListener('touchmove', (e) => { const q = e.touches[0]; if (q) at(q.clientX, q.clientY); }, { passive: true });
-      const off = (e) => { if (!e.touches || !e.touches.length) { spk.on = false; spk.lock = false; clearTimeout(hold); } };
-      zone.addEventListener('touchend', off, { passive: true });
-      zone.addEventListener('touchcancel', off, { passive: true });
+      zone.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; if (FX === 'net') up(); if (FX === 'tilt') { inp.tx = 0; inp.ty = 0; } }, { passive: true });
+      if (FX === 'tilt') {
+        let b0 = null;
+        const onTilt = (e) => {
+          if (e.gamma == null) return;
+          if (b0 === null) b0 = e.beta; // как человек держит телефон — это ноль
+          inp.tx = Math.max(-1, Math.min(1, e.gamma / 25));
+          inp.ty = Math.max(-1, Math.min(1, (e.beta - b0) / 25));
+        };
+        const ask = () => {
+          if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission().then((s) => { if (s === 'granted') window.addEventListener('deviceorientation', onTilt); }).catch(() => {});
+          }
+        };
+        if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') zone.addEventListener('touchend', ask, { once: true });
+        else window.addEventListener('deviceorientation', onTilt);
+      }
+    }
+    // связи между точками: сетка, чтобы не перебирать все пары
+    function drawLinks(c, L, step, maxD, alphaOf, mixf) {
+      const n = L.length / step; if (n < 2) return;
+      const cell = new Map(), key = (x, y) => Math.floor(x / maxD) * 4096 + Math.floor(y / maxD);
+      for (let i = 0; i < n; i++) { const k = key(L[i*step], L[i*step+1]); let a = cell.get(k); if (!a) cell.set(k, a = []); a.push(i); }
+      // линии копятся по корзинам (цвет × яркость) и рисуются одним stroke на корзину
+      const KB = 4, AB = 6, bk = [];
+      for (let i = 0; i < KB * AB; i++) bk.push([]);
+      for (let i = 0; i < n; i++) {
+        const ax = L[i*step], ay = L[i*step+1], gx = Math.floor(ax / maxD), gy = Math.floor(ay / maxD);
+        for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+          const a = cell.get((gx + ox) * 4096 + gy + oy); if (!a) continue;
+          for (const j of a) {
+            if (j <= i) continue;
+            const dx = L[j*step] - ax, dy = L[j*step+1] - ay, dd = Math.hypot(dx, dy);
+            if (dd > maxD) continue;
+            const al = alphaOf(i, j, dd); if (al < .02) continue;
+            const kb = Math.min(KB - 1, Math.floor((L[i*step+3] + L[j*step+3]) / 2 * KB)), ab = Math.min(AB - 1, Math.floor(Math.min(1, al) * AB));
+            bk[kb * AB + ab].push(ax, ay, L[j*step], L[j*step+1]);
+          }
+        }
+      }
+      c.globalCompositeOperation = 'lighter'; c.lineWidth = .6;
+      for (let b = 0; b < bk.length; b++) {
+        const s = bk[b]; if (!s.length) continue;
+        c.strokeStyle = mixf((Math.floor(b / AB) + .5) / KB, ((b % AB + .5) / AB).toFixed(3));
+        c.beginPath();
+        for (let q = 0; q < s.length; q += 4) { c.moveTo(s[q], s[q+1]); c.lineTo(s[q+2], s[q+3]); }
+        c.stroke();
+      }
+      c.globalCompositeOperation = 'source-over';
     }
 
     function frame(now) {
@@ -456,12 +506,16 @@
       const rim = ctx.createLinearGradient(cx - pr, 0, cx + pr, 0);
       rim.addColorStop(0, 'rgba(120,172,255,' + (.9 * gI) + ')'); rim.addColorStop(.5, 'rgba(255,250,235,' + (.6 * gI) + ')'); rim.addColorStop(1, 'rgba(246,222,170,' + (.9 * gI) + ')');
       sliced((c) => { c.strokeStyle = rim; c.lineWidth = 1.2; c.beginPath(); c.arc(cx, cy, pr, 0, TAU); c.stroke(); });
-      const dt = lastT === null ? 0 : Math.min(.05, Math.max(0, t - lastT)); lastT = t;
+      const dt = lastT === null ? 0 : Math.min(.05, Math.max(0, t - lastT)); lastT = t; nowT = t;
       const rcv = canvas.getBoundingClientRect(), kS = rcv.width ? S / rcv.width : 1;
-      const sx = (spk.cx - rcv.left) * kS, sy = (spk.cy - rcv.top) * kS;
-      const act = spk.on && !INTRO && !reduceMotion;
-      spk.a += ((act ? 1 : 0) - spk.a) * Math.min(1, dt * (act ? 3 : 1.5));
-      const REACH = S * .5, RING = S * .075, LINK = S * .06;
+      const sx = (inp.cx - rcv.left) * kS, sy = (inp.cy - rcv.top) * kS;
+      const live = !INTRO && !reduceMotion;
+      inp.waves = inp.waves.filter(w => t - w.t < 2.2);
+      const WV = inp.waves.map(w => ({ x: (w.x - rcv.left) * kS, y: (w.y - rcv.top) * kS, r: (t - w.t) * S * .5, f: 1 - (t - w.t) / 2.2 }));
+      inp.a += (((live && inp.on) ? 1 : 0) - inp.a) * Math.min(1, dt * (inp.on ? 4 : 1.5));
+      inp.gx += ((live ? inp.tx : 0) - inp.gx) * Math.min(1, dt * 2.5);
+      inp.gy += ((live ? inp.ty : 0) - inp.gy) * Math.min(1, dt * 2.5);
+      const NETR = Math.min(S * .42, (t - inp.since) * S * .35);
       const L = [];
       for (let i = 0; i < P.length; i++) {
         const p = P[i];
@@ -479,58 +533,58 @@
             px += dx / l * far * (1 - fly); py += dy / l * far * (1 - fly);
           }
         }
-        // слушатели: подходят к спикеру и встают кольцами вокруг него
-        let w = p.w;
-        if (act || w > .001) {
-          const dx = px - sx, dy = py - sy, d = Math.hypot(dx, dy) || 1;
-          const want = act && d < REACH ? Math.pow(1 - d / REACH, .35) : 0;
-          w += (want - w) * Math.min(1, dt * (want > w ? 2.6 : 1.2));
-          p.w = w;
-          if (w > .001) {
-            const tr = RING * p.ring + d * .12, e = w;
-            px += (sx + dx / d * tr - px) * e; py += (sy + dy / d * tr - py) * e;
+        let glow = 0; const bx = px, by = py;
+        if (live) {
+          if (FX === 'wave' && WV.length) {
+            for (const v of WV) {
+              const dx = px - v.x, dy = py - v.y, d = Math.hypot(dx, dy) || 1, q = (d - v.r) / (S * .04);
+              const b = Math.exp(-q * q) * v.f; if (b < .01) continue;
+              glow = Math.max(glow, b);
+              px += dx / d * b * S * .018; py += dy / d * b * S * .018;
+            }
+          } else if (FX === 'net') {
+            let want = 0;
+            if (inp.on) {
+              const d = Math.hypot(px - sx, py - sy);
+              if (d < NETR) want = (1 - d / (S * .42)) * (.55 + .45 * Math.sin(d / (S * .05) - t * 4 + p.ph));
+            }
+            p.w += (Math.max(0, want) - p.w) * Math.min(1, dt * 5);
+            glow = p.w;
+          } else if (FX === 'tilt') {
+            const depth = .25 + .75 * dz; // ближние точки уходят дальше, дальние — меньше
+            px += inp.gx * S * .09 * depth; py += inp.gy * S * .09 * depth;
+            glow = 0;
           }
         }
-        const behind = w < .05 && fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
+        const behind = glow < .05 && fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
         if (behind && pA >= 1) continue;
         const vis = .06 + .94 * visAt(Math.atan2(py - cy, px - cx));
-        const col = mix(k, Math.min(1, (al + .4 * w) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1)));
-        if (w > .25 && L.length < 360) L.push(px + p.sz / 2, py + p.sz / 2, w, k);
+        const col = mix(k, Math.min(1, (al + .35 * glow) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1)));
+        if (live && !behind) {
+          if ((FX === 'wave' || FX === 'net') && glow > .3 && L.length < 380 * 6) L.push(px, py, glow, k, 0, 0);
+          else if (FX === 'tilt' && (inp.gx || inp.gy) && L.length < 1800 * 6) L.push(px, py, 0, k, bx, by);
+        }
         if (oc && fly < 1) { oc.fillStyle = col; oc.fillRect(ox + px, oy + py, p.sz, p.sz); continue; }
         ctx.fillStyle = col;
         ctx.fillRect(px, py, p.sz, p.sz);
       }
-      // связи между соседями-слушателями и тонкие нити к спикеру от первого круга
       if (L.length) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.lineWidth = .6;
-        for (let i = 0; i < L.length; i += 4) {
-          const ax = L[i], ay = L[i+1], aw = L[i+2];
-          for (let j = i + 4; j < L.length; j += 4) {
-            const dx = L[j] - ax, dy = L[j+1] - ay;
-            if (dx > LINK || dx < -LINK || dy > LINK || dy < -LINK) continue;
-            const dd = Math.hypot(dx, dy); if (dd > LINK) continue;
-            const a = .7 * Math.min(aw, L[j+2]) * (1 - dd / LINK);
-            if (a < .02) continue;
-            ctx.strokeStyle = mix((L[i+3] + L[j+3]) / 2, a.toFixed(3));
-            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(L[j], L[j+1]); ctx.stroke();
-          }
-          const ds = Math.hypot(ax - sx, ay - sy);
-          if (ds < RING * 1.6) {
-            ctx.strokeStyle = 'rgba(255,244,222,' + (.22 * aw * (1 - ds / (RING * 1.6))).toFixed(3) + ')';
-            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(sx, sy); ctx.stroke();
-          }
+        if (FX === 'tilt') {
+          // связь вспыхивает, если две точки сошлись заметно ближе, чем стояли
+          const tl = Math.min(1, Math.hypot(inp.gx, inp.gy));
+          drawLinks(ctx, L, 6, S * .03, (i, j, dd) => {
+            const d0 = Math.hypot(L[i*6+4] - L[j*6+4], L[i*6+5] - L[j*6+5]);
+            return d0 > dd * 1.6 ? .7 * tl * (1 - dd / (S * .03)) : 0;
+          }, mix);
+        } else {
+          drawLinks(ctx, L, 6, S * .055, (i, j, dd) => .55 * Math.min(L[i*6+2], L[j*6+2]) * (1 - dd / (S * .055)), mix);
         }
-        ctx.globalCompositeOperation = 'source-over';
       }
-      // сам спикер — тёплая точка света
-      if (spk.a > .01) {
+      if (FX === 'net' && inp.a > .01) {
         ctx.globalCompositeOperation = 'lighter';
-        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, RING * .7);
-        g.addColorStop(0, 'rgba(255,246,226,' + ((spk.lock ? 1 : .8) * spk.a).toFixed(3) + ')');
-        g.addColorStop(.12, 'rgba(246,222,170,' + (.35 * spk.a).toFixed(3) + ')');
-        g.addColorStop(1, 'rgba(246,222,170,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, RING * .7, 0, TAU); ctx.fill();
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, S * .05);
+        g.addColorStop(0, 'rgba(255,246,226,' + (.7 * inp.a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(246,222,170,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, S * .05, 0, TAU); ctx.fill();
         ctx.globalCompositeOperation = 'source-over';
       }
       if (reduceMotion) { running = false; return; }
