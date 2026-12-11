@@ -31,6 +31,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Inter:wght@400;500;600&family=Saira:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
 <style>
+  /* главная: «потянуть вниз — обновить» мешает жесту со сферой */
+  html, body { overscroll-behavior-y: none; }
   /* ---------- шапка: одна полоса с первого экрана ----------
      Слева знак, справа кнопки (.top-nav). Вверху страницы прозрачная, с
      начала прокрутки — полупрозрачное стекло (класс .visible): текст под ней
@@ -443,7 +445,7 @@
       const sx = (spk.cx - rcv.left) * kS, sy = (spk.cy - rcv.top) * kS;
       const act = spk.on && !INTRO && !reduceMotion;
       spk.a += ((act ? 1 : 0) - spk.a) * Math.min(1, dt * (act ? 3 : 1.5));
-      const REACH = S * .3, RING = S * .08, LINK = S * .06;
+      const REACH = S * .5, RING = S * .075, LINK = S * .06;
       const L = [];
       for (let i = 0; i < P.length; i++) {
         const p = P[i];
@@ -465,11 +467,11 @@
         let w = p.w;
         if (act || w > .001) {
           const dx = px - sx, dy = py - sy, d = Math.hypot(dx, dy) || 1;
-          const want = act && d < REACH ? ss(1 - d / REACH) : 0;
-          w += (want - w) * Math.min(1, dt * (want > w ? 1.8 : 1.1));
+          const want = act && d < REACH ? Math.pow(1 - d / REACH, .35) : 0;
+          w += (want - w) * Math.min(1, dt * (want > w ? 2.6 : 1.2));
           p.w = w;
           if (w > .001) {
-            const tr = RING * p.ring + d * .14, e = ss(w) * .95;
+            const tr = RING * p.ring + d * .12, e = w;
             px += (sx + dx / d * tr - px) * e; py += (sy + dy / d * tr - py) * e;
           }
         }
@@ -477,7 +479,7 @@
         if (behind && pA >= 1) continue;
         const vis = .06 + .94 * visAt(Math.atan2(py - cy, px - cx));
         const col = mix(k, Math.min(1, (al + .4 * w) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1)));
-        if (w > .25 && L.length < 240) L.push(px + p.sz / 2, py + p.sz / 2, w, k);
+        if (w > .25 && L.length < 360) L.push(px + p.sz / 2, py + p.sz / 2, w, k);
         if (oc && fly < 1) { oc.fillStyle = col; oc.fillRect(ox + px, oy + py, p.sz, p.sz); continue; }
         ctx.fillStyle = col;
         ctx.fillRect(px, py, p.sz, p.sz);
