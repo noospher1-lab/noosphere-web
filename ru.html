@@ -385,7 +385,16 @@
       zone.addEventListener('touchstart', (e) => { pts(e); const q = e.touches[0]; if (q) down(q.clientX, q.clientY); }, { passive: true });
       zone.addEventListener('touchmove', (e) => { pts(e); const q = e.touches[0]; if (q) move(q.clientX, q.clientY); }, { passive: true });
       zone.addEventListener('touchend', (e) => { pts(e); if (!e.touches.length) up(); else move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      zone.addEventListener('touchcancel', (e) => { inp.pts = []; up(); }, { passive: true });
+      // отмена касания (браузер или система забрали жест) — держим оставшиеся пальцы, а не сбрасываем всё
+      zone.addEventListener('touchcancel', (e) => { pts(e); if (!e.touches.length) up(); }, { passive: true });
+      /* Сфера забирает касание целиком: без этого при нескольких пальцах сразу
+         браузер принимает жест за масштабирование и отменяет касания. */
+      const orbEl = canvas.closest('.hero-orb') || canvas;
+      const grab = (e) => { if (e.cancelable) e.preventDefault(); };
+      orbEl.addEventListener('touchstart', grab, { passive: false });
+      orbEl.addEventListener('touchmove', grab, { passive: false });
+      orbEl.addEventListener('gesturestart', grab, { passive: false }); // Safari на iPhone
+      orbEl.addEventListener('gesturechange', grab, { passive: false });
       zone.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && FX === 'wave') down(e.clientX, e.clientY); }, { passive: true });
       zone.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
