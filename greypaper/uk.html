@@ -210,9 +210,9 @@ updateActiveNav();
       if (L[0] === 'uk') o.selected = true;
       sel.appendChild(o);
     });
-    sel.addEventListener('change', function () { window.location.href = this.value; });
+    sel.addEventListener('change', function () { var v = this.value; try { document.cookie='lang='+(/(^|\/)ru(\/|$)/.test(v) ? 'ru' : /(^|\/)uk(\/|$)/.test(v) ? 'uk' : 'en')+';path=/;max-age=31536000;samesite=lax'; } catch (e) {} window.location.href = v; });
   }
-  try { localStorage.setItem('_lang', 'uk'); } catch (e) {}
+  try { localStorage.setItem('_lang', 'uk'); document.cookie='lang='+'uk'+';path=/;max-age=31536000;samesite=lax'; } catch (e) {}
 })();
 </script>
 <script src="/brand.js"></script>

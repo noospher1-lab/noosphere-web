@@ -51,13 +51,31 @@ function fill(dest, params) {
   return dest.replace(/:[A-Za-z0-9_]+/g, (m) => params[m.slice(1)] ?? m);
 }
 
+// условия has/missing (куки и заголовки), как у Vercel: value — регулярка
+function cond(req, c) {
+  let v;
+  if (c.type === 'header') v = req.headers[c.key.toLowerCase()];
+  else if (c.type === 'cookie') {
+    const kv = (req.headers.cookie || '').split(/;\s*/).map((x) => x.split('='));
+    const hit = kv.find(([k]) => k === c.key);
+    v = hit ? decodeURIComponent(hit.slice(1).join('=')) : undefined;
+  } else return false;
+  if (v === undefined) return false;
+  return c.value === undefined || new RegExp(c.value).test(v);
+}
+
+function applies(req, r) {
+  return (r.has || []).every((c) => cond(req, c)) &&
+         (r.missing || []).every((c) => !cond(req, c));
+}
+
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(url.parse(req.url).pathname);
 
   // 1. redirects
   for (const r of cfg.redirects || []) {
     const p = match(r.source, pathname);
-    if (p) {
+    if (p && applies(req, r)) {
       res.writeHead(r.permanent ? 308 : 307, { Location: fill(r.destination, p) });
       return res.end();
     }

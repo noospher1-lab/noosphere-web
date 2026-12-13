@@ -3,6 +3,10 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/", "has": [{ "type": "cookie", "key": "lang", "value": "ru" }], "destination": "/ru", "permanent": false },
+    { "source": "/", "has": [{ "type": "cookie", "key": "lang", "value": "uk" }], "destination": "/uk", "permanent": false },
+    { "source": "/", "missing": [{ "type": "cookie", "key": "lang" }], "has": [{ "type": "header", "key": "accept-language", "value": "^uk.*" }], "destination": "/uk", "permanent": false },
+    { "source": "/", "missing": [{ "type": "cookie", "key": "lang" }], "has": [{ "type": "header", "key": "accept-language", "value": "^ru.*" }], "destination": "/ru", "permanent": false },
     { "source": "/manifesto-v06c-bronze-4", "destination": "/ru", "permanent": false },
     { "source": "/greypaper-v05-bronze-1", "destination": "/greypaper/ru", "permanent": true },
     { "source": "/contributors-v01-bronze-1", "destination": "/contributors/ru", "permanent": true },

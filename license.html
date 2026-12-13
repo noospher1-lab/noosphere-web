@@ -300,7 +300,7 @@ function applyLang(code) {
   const fc = document.getElementById('foot-contributors'); if (fc) fc.href = '/contributors/' + (code === 'ru' || code === 'uk' ? code : 'en');
   const nc = document.getElementById('nav-contributors'); if (nc) nc.href = '/contributors/' + (code === 'ru' || code === 'uk' ? code : 'en');
   select.value = code;
-  try { localStorage.setItem('_lang', code); } catch (e) {}
+  try { localStorage.setItem('_lang', code); document.cookie='lang='+code+';path=/;max-age=31536000;samesite=lax'; } catch (e) {}
 }
 
 select.addEventListener('change', () => applyLang(select.value));

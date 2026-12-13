@@ -92,9 +92,9 @@
       if (L[0] === CUR) o.selected = true;
       sel.appendChild(o);
     });
-    sel.addEventListener('change', function () { window.location.href = this.value; });
+    sel.addEventListener('change', function () { var v = this.value; try { document.cookie='lang='+(/(^|\/)ru(\/|$)/.test(v) ? 'ru' : /(^|\/)uk(\/|$)/.test(v) ? 'uk' : 'en')+';path=/;max-age=31536000;samesite=lax'; } catch (e) {} window.location.href = v; });
   }
-  try { localStorage.setItem('_lang', CUR); } catch (e) {}
+  try { localStorage.setItem('_lang', CUR); document.cookie='lang='+CUR+';path=/;max-age=31536000;samesite=lax'; } catch (e) {}
 })();
 </script>
 <script>(function(){var tr=document.querySelector('.top-right');if(!tr)return;var b=tr.querySelector('.nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=tr.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();</script>
