@@ -234,10 +234,6 @@
 
   <div id="data" hidden>
     <div class="meta" id="meta"></div>
-    <div id="probe" hidden style="margin:16px 0">
-      <div class="h"><h2>Сканер: заходы из США и Нидерландов</h2><span class="note">временно, до 11:30</span></div>
-      <div class="card" id="probe-list" style="font-size:13px;line-height:1.45;word-break:break-all"></div>
-    </div>
 
     <div class="kpis">
       <div class="card kpi">
@@ -466,26 +462,7 @@ function sinceLabel() {
   return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
 }
 
-function renderProbe() {
-  const list = (DATA && DATA.probe) || [];
-  const box = $('probe-list');
-  box.textContent = '';
-  $('probe').hidden = false;
-  if (!list.length) { box.appendChild(el('div', 'note', 'Пока пусто. Поставь пароль на Chrome, открой пару страниц сайта и обнови дашборд.')); return; }
-  list.forEach(r => {
-    const d = el('div');
-    d.style.cssText = 'padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)';
-    const t = new Date(r.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    d.appendChild(el('div', null, `${t} · ${r.country}${r.city ? ' / ' + r.city : ''} · ${r.page}${r.owner ? ' · владелец' : ''}`));
-    d.appendChild(el('div', null, 'IP: ' + r.ip));
-    d.appendChild(el('div', null, 'UA: ' + r.ua));
-    d.appendChild(el('div', null, 'Языки: ' + (r.al || '—') + ' / ' + (r.lang || '—')));
-    box.appendChild(d);
-  });
-}
-
 function render() {
-  renderProbe();
   renderPeriods();
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'местное время';
   $('meta').textContent = `Счёт с ${sinceLabel()} · ${zone} · обновлено ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;

@@ -113,37 +113,8 @@ async function recordOut(page, visitorId, target) {
   await Promise.all(jobs);
 }
 
-// ВРЕМЕННО (20.12.2026): ловим сканер, который открывает страницы вслед за
-// владельцем, когда на Chrome стоит пароль realme. Пишем заходы из US/NL:
-// страна, город, IP, User-Agent. Список живёт 6 часов, запись выключается
-// сама после PROBE_UNTIL. Потом этот блок удалить.
-const PROBE_UNTIL = Date.parse('2026-12-20T09:30:00Z');
-const PROBE_COUNTRIES = new Set(['US', 'NL']);
-async function probe(req, body) {
-  if (Date.now() > PROBE_UNTIL || body.type !== 'visit') return;
-  const h = req.headers;
-  const country = String(h['x-vercel-ip-country'] || '').slice(0, 2).toUpperCase();
-  if (!PROBE_COUNTRIES.has(country)) return;
-  const rec = {
-    t: new Date().toISOString(),
-    country,
-    city: decodeURIComponent(String(h['x-vercel-ip-city'] || '')).slice(0, 60),
-    ip: clientIp(req),
-    ua: String(h['user-agent'] || '').slice(0, 300),
-    al: String(h['accept-language'] || '').slice(0, 80),
-    page: String(body.page || '').slice(0, 40),
-    lang: String(body.lang || '').slice(0, 10),
-    owner: await isOwner(kv, req),
-  };
-  const key = `${PREFIX}probe`;
-  await kv.lpush(key, JSON.stringify(rec));
-  await kv.ltrim(key, 0, 49);
-  await kv.expire(key, 6 * 3600);
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  try { await probe(req, req.body || {}); } catch (e) {}
   if (BOT_UA.test(String(req.headers['user-agent'] || ''))) return res.status(204).end();
 
   const body = req.body || {};

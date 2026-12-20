@@ -274,12 +274,7 @@ export default async function handler(req, res) {
   const outVisitors = await batch(topOut.map(o => ['scard', `${PREFIX}outv:${o.key}`]));
   const outbound = topOut.map((o, i) => ({ key: o.key, clicks: o.count, visitors: num(outVisitors[i]) }));
 
-  // ВРЕМЕННО: записи сканера (см. probe в api/event.js).
-  let probe = [];
-  try { probe = ((await kv.lrange(`${PREFIX}probe`, 0, 49)) || []).map(r => typeof r === 'string' ? JSON.parse(r) : r); } catch (e) {}
-
   res.status(200).json({
-    probe,
     since: since || null,
     nDays,
     approxUniques: u.approx,
