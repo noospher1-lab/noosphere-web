@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Noosphere — проверка счётчика</title>
+<style>
+  body { background:#05060a; color:#e6e8ee; font:16px/1.5 system-ui, sans-serif; margin:0; padding:24px; }
+  h1 { font-size:20px; margin:0 0 16px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid #1c2030; }
+  .k { color:#8a90a2; }
+  .ok { color:#5fd38d; } .bad { color:#ff6b6b; }
+  .v { text-align:right; word-break:break-all; }
+  #verdict { margin-top:20px; font-weight:600; }
+</style>
+</head>
+<body>
+<h1>Проверка: считает ли сайт этот браузер</h1>
+<div id="out"></div>
+<p id="verdict"></p>
+<script>
+// Служебная страница. track.js здесь не подключён — сама проверка в статистику не попадает.
+(function () {
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return 'нет доступа'; } }
+  var out = document.getElementById('out');
+  function row(k, v, good) {
+    var d = document.createElement('div'); d.className = 'row';
+    var a = document.createElement('span'); a.className = 'k'; a.textContent = k;
+    var b = document.createElement('span'); b.className = 'v' + (good === true ? ' ok' : good === false ? ' bad' : ''); b.textContent = v;
+    d.appendChild(a); d.appendChild(b); out.appendChild(d);
+  }
+  var mark = ls('_notrack');
+  row('Адрес', location.hostname, location.hostname === 'noosphere.live');
+  row('Метка в браузере (_notrack)', mark === null ? 'нет' : mark, mark === '1');
+  row('ID посетителя (_nid)', ls('_nid') || 'нет');
+  fetch('/api/notrack', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
+    row('Кука владельца (сервер)', s.cookie ? 'есть' : 'нет', s.cookie);
+    row('Сеть владельца (сервер)', s.ownerNet ? 'совпадает' : 'нет', s.ownerNet);
+    row('Страна по IP', s.country || '—');
+    row('Браузер', s.ua);
+    var safe = mark === '1' || s.cookie || s.ownerNet;
+    var v = document.getElementById('verdict');
+    v.textContent = safe ? 'Этот браузер не считается.' : 'Этот браузер СЧИТАЕТСЯ.';
+    v.className = safe ? 'ok' : 'bad';
+  }).catch(function () { row('Сервер', 'не ответил', false); });
+})();
+</script>
+</body>
+</html>
