@@ -78,7 +78,7 @@
   <li><strong>Decision.</strong> The result of a vote is binding on the members of the community. Those who disagree with the decision choose: live by it, leave, or create a new community together with others who disagree.</li>
 </ol>
 <h3>Supporting parts</h3>
-<ul class="list">
+<ul class="list plain">
   <li><strong>AI.</strong> Helps people write, searches the evidence, sorts arguments. It publishes nothing in its own name.</li>
   <li><strong>Proof of a human.</strong> First a passport, then The Node, a device that confirms a living person by fingerprint. One person, one vote, without KYC. You can write anonymously, under a separate pseudonym in each topic.</li>
   <li><strong>Open and secret vote.</strong> In an open vote, the vote is visible under the participant’s account; in a secret one it is anonymous. In both cases the system does not know the participant’s real name.</li>
@@ -91,36 +91,36 @@
     <section class="section" id="s3">
 <h2>Technical part</h2>
 <h3>Storage and records</h3>
-<ul class="list">
+<ul class="list plain">
   <li>Database: PostgreSQL, text only. Documents are kept as links to the source.</li>
   <li>The event log is append-only. Each entry contains the hash of the previous one; the whole chain is verified with a single command.</li>
   <li>The Merkle root of each batch of events is recorded on Solana. Snapshots of discussions are kept in permanent storage, such as Arweave.</li>
   <li>The opinion map is computed from the log.</li>
 </ul>
 <h3>Analysis</h3>
-<ul class="list">
+<ul class="list plain">
   <li>Similar texts in different languages: embeddings select candidates, AI assesses the similarity.</li>
   <li>The server checks an excerpt from a source against the page.</li>
 </ul>
 <h3>AI</h3>
-<ul class="list">
+<ul class="list plain">
   <li>An open model.</li>
   <li>The conversation before a vote is led by an interlocutor; a judge sums up the result.</li>
 </ul>
 <h3>Identity and anonymity</h3>
-<ul class="list">
+<ul class="list plain">
   <li>The phone reads the chip of a biometric passport over NFC. The zero-knowledge proof is built on the device; passport data does not go to the server.</li>
   <li>Nullifier = hash(secret, eventID). It is built from a person’s lifelong number, so two passports of the same country give one vote.</li>
   <li>Anonymous posts are paid for with blind-signed tokens: the payment does not reveal the author.</li>
   <li>Secret voting runs through a separate ZK flow; the nullifier is not linked to the vote.</li>
 </ul>
 <h3>Access</h3>
-<ul class="list">
+<ul class="list plain">
   <li>Sign-in with keys.</li>
   <li>Clients: web and a native Flutter app, with Android coming first.</li>
 </ul>
 <h3>The Node</h3>
-<ul class="list">
+<ul class="list plain">
   <li>Base: RISC-V and OpenTitan.</li>
   <li>An ultrasonic scanner tells a living finger from a fake.</li>
   <li>The fingerprint is checked against the owner’s fingerprint recorded on the same device at activation. Biometrics stay on the device.</li>
@@ -129,14 +129,14 @@
   <li>One device, one person.</li>
 </ul>
 <h3>Protocol</h3>
-<ul class="list">
+<ul class="list plain">
   <li>Years 0–2: Solana. Years 2–4: a testnet of Noosphere’s own blockchain; years 4–6: its mainnet.</li>
 </ul>
     </section>
 
     <section class="section" id="s4">
 <h2>Threat model</h2>
-<ul class="list">
+<ul class="list plain">
   <li><strong>The state that issues passports.</strong> The main threat. A state can issue any number of genuine biometric passports to front persons. The defence is The Node.</li>
   <li><strong>Coercion.</strong> The defence is The Node. The goal is to make mass coercion too expensive.</li>
   <li><strong>Fraud at registration.</strong> If it is discovered and could have changed the result, the vote is held again.</li>
@@ -151,7 +151,7 @@
 
     <section class="section" id="s5">
 <h2>Open questions</h2>
-<ul class="list">
+<ul class="list plain">
   <li>Who opens a vote, and on what condition: any participant, at a minimum number of people willing, or on the outcome of the discussion.</li>
   <li>How to determine whether an argument has held up in a dispute.</li>
   <li>How to keep a greater weight meaningful if a person’s AI agent can go through the opinion map for them.</li>

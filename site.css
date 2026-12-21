@@ -42,6 +42,9 @@ strong { color: var(--text); font-weight: 600; }
 .list { list-style: none; }
 .list li { position: relative; padding-left: 24px; margin-bottom: 14px; }
 .list li::before { content: ''; position: absolute; left: 2px; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+/* Списки без порядка в грейпейпере: без точек, тот же отступ, что у нумерованных шагов */
+.list.plain li { padding-left: 34px; }
+.list.plain li::before { display: none; }
 ol.list { counter-reset: n; }
 ol.list li { counter-increment: n; padding-left: 34px; }
 ol.list li::before { content: counter(n); width: auto; height: auto; background: none; left: 0; top: 0; font-family: var(--display); color: var(--blue); }
