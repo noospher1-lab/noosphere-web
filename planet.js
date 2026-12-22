@@ -62,22 +62,69 @@ window.NooPlanet = function (canvas, onReady) {
   ' col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*step(.004,col.b+col.r);', // без ступеней на градиенте
   ' gl_FragColor=vec4(max(col,0.),al);}'
   ].join('\n');
+  /* Пыль мысли: тысячи мелких точек рисует видеочип. Вращение, прилёт, отклик
+     на пальцы — та же математика, что у крупных точек на главной; единица
+     длины — радиус сферы R, радиус планеты в ней .4. */
+  var DUST = 17000, dustBuf = null;
+  var DVS = [
+  'precision highp float;attribute vec4 p;attribute vec2 q;varying vec4 c;',
+  'uniform vec2 uA,uTilt;uniform float uT,uFar,uHide,uKeep,uDpr,uTw;uniform vec3 uF[5];',
+  'void main(){',
+  ' float r=length(p.xyz);vec3 w=vec3(p.x*uA.x-p.z*uA.y,p.y,p.x*uA.y+p.z*uA.x);float dz=(w.z/r+1.)*.5;vec2 s=w.xy;',
+  ' float e=clamp((uT-.2-p.w*1.3)/2.4,0.,1.),f=1.-pow(1.-e,3.);s+=normalize(s+1e-5)*uFar*(1.-f);',
+  ' s+=uTilt*.149*(.25+.75*dz);',
+  ' vec2 at=vec2(0.);float ws=0.,am=0.;',                      // к какому пальцу тянется
+  ' for(int i=0;i<5;i++){vec3 F=uF[i];vec2 d=s-F.xy;float k=F.z*exp(-dot(d,d)*14.)+F.z*1e-4;at+=F.xy*k;ws+=k;am=max(am,F.z);}',
+  ' float g=0.;if(am>.002){at/=max(ws,1e-6);vec2 d=s-at;float l=length(d)+1e-4;',
+  '  g=am*pow(max(0.,1.-l/1.2),.35)*(.35+.65*dz);s=mix(s,at+d/l*(.16*(.75+.5*q.x)+l*.12),g);}',
+  ' float a=(.17+.47*dz)*(.25+.75*f)*(.45+.55*q.x)*(.8+.2*sin(uTw*(.6+q.x)+p.w*40.));',
+  ' float in_=step(length(s),.4);a*=1.-in_*(w.z<0.?uHide*(1.-smoothstep(.02,.2,g)):.62*uHide*(1.-g));',
+  ' a*=1.+.5*g;a*=1.-smoothstep(uKeep-.04,uKeep,q.y);',
+  ' vec2 v=s*.94;a*=(1.-smoothstep(.86,1.,abs(v.x)))*(1.-smoothstep(.86,1.,abs(v.y)));', // у края холста — в ноль
+  ' float k=smoothstep(0.,1.,clamp(w.x/r*.9+.5,0.,1.));',
+  ' c=vec4(mix(vec3(1.,.88,.66),vec3(.50,.70,1.),k),a);',
+  ' gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(v.x,-v.y,0.,1.);gl_PointSize=uDpr*(.8+.75*q.x*q.x);}'
+  ].join('\n');
+  var DFS = 'precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb*c.a*(1.-smoothstep(.35,1.,d)),0.);}';
+  /* Пыль лежит не ровно, а лёгкими потоками — как облака или птичьи стаи. */
+  function dustData() {
+    var D = new Float32Array(DUST * 6), n = 0;
+    while (n < DUST) {
+      var u = Math.random() * 2 - 1, a = Math.random() * 6.2831853, s = Math.sqrt(1 - u * u), x = s * Math.cos(a), y = u, z = s * Math.sin(a);
+      var w = Math.sin(5 * x + 3 * Math.sin(3 * y + 1) + 2 * z) + Math.sin(6 * y - 4 * z + 2 * Math.sin(4 * x)) + Math.sin(7 * z + 3 * x * y + 2);
+      if (Math.random() > .22 + .78 / (1 + Math.exp(-2.6 * w))) continue;
+      var r = Math.random() < .86 ? .415 + .30 * Math.pow(Math.random(), 1.9) : .6 + .4 * Math.pow(Math.random(), 1.5);
+      D.set([x * r, y * r, z * r, Math.random(), Math.random(), n / DUST], n * 6); n++;
+    }
+    return D;
+  }
   function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (console.warn(gl.getShaderInfoLog(s)), null); }
-  var U, api = { ready: false, failed: false }, img = new Image();
+  var U, prog, triBuf, dprog = null, DU, pA_, dP, dQ, api = { ready: false, failed: false }, img = new Image();
   function init() {
     var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return false;
-    var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    var pr = prog = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    triBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
-    var a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    pA_ = gl.getAttribLocation(pr, 'a');
     U = {}; ['uRot','uTime','uGlow','uPl','uPx','uK'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, img);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    // пыль: если её шейдер не собрался, остаёмся без неё
+    dprog = null;
+    var dv = sh(gl.VERTEX_SHADER, DVS), df = sh(gl.FRAGMENT_SHADER, DFS);
+    if (dv && df) {
+      var dp = gl.createProgram(); gl.attachShader(dp, dv); gl.attachShader(dp, df); gl.linkProgram(dp);
+      if (gl.getProgramParameter(dp, gl.LINK_STATUS)) {
+        dprog = dp; dustBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, dustData(), gl.STATIC_DRAW);
+        dP = gl.getAttribLocation(dp, 'p'); dQ = gl.getAttribLocation(dp, 'q');
+        DU = {}; ['uA','uTilt','uT','uFar','uHide','uKeep','uDpr','uTw','uF'].forEach(function (k) { DU[k] = gl.getUniformLocation(dp, k); });
+      }
+    }
     return true;
   }
   img.onload = function () { if (init()) api.ready = true; else api.failed = true; if (onReady) onReady(); };
@@ -89,9 +136,29 @@ window.NooPlanet = function (canvas, onReady) {
   api.draw = function (px, t, rot, glow, pl, k) {
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
     gl.viewport(0, 0, px, px);
+    gl.disable(gl.BLEND); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, triBuf); gl.enableVertexAttribArray(pA_); gl.vertexAttribPointer(pA_, 2, gl.FLOAT, false, 0, 0);
     gl.uniform1f(U.uRot, rot); gl.uniform1f(U.uTime, t % 3600); gl.uniform1f(U.uGlow, glow);
     gl.uniform1f(U.uPl, pl); gl.uniform1f(U.uPx, 2 / (px * k)); gl.uniform1f(U.uK, k);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  /* o: co, si — поворот; T — время вступления; far — откуда летят; hide — планета
+     заслоняет; keep — доля точек; dpr — пикселей на точку экрана; tw — мерцание;
+     gx, gy — наклон слоя; F — пальцы */
+  var fv = new Float32Array(15);
+  api.dust = function (o) {
+    if (!dprog) return;
+    gl.useProgram(dprog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    if (pA_ !== dP && pA_ !== dQ) gl.disableVertexAttribArray(pA_);
+    gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
+    gl.enableVertexAttribArray(dP); gl.vertexAttribPointer(dP, 4, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(dQ); gl.vertexAttribPointer(dQ, 2, gl.FLOAT, false, 24, 16);
+    for (var i = 0; i < 5; i++) { fv[i*3] = o.F[i].x; fv[i*3+1] = o.F[i].y; fv[i*3+2] = o.F[i].a; }
+    gl.uniform2f(DU.uA, o.co, o.si); gl.uniform2f(DU.uTilt, o.gx, o.gy); gl.uniform1f(DU.uT, o.T); gl.uniform1f(DU.uFar, o.far);
+    gl.uniform1f(DU.uHide, o.hide); gl.uniform1f(DU.uKeep, o.keep * 1.04); gl.uniform1f(DU.uDpr, o.dpr); gl.uniform1f(DU.uTw, o.tw % 1000);
+    gl.uniform3fv(DU.uF, fv);
+    gl.drawArrays(gl.POINTS, 0, Math.ceil(DUST * Math.min(1, o.keep + .01)));
+    if (dP !== pA_) gl.disableVertexAttribArray(dP); if (dQ !== pA_) gl.disableVertexAttribArray(dQ);
   };
   /* Места для точек вступления: n городов (ярче — чаще) на видимой стороне и
      rim точек по краю планеты. */
