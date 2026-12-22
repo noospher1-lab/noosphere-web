@@ -3,16 +3,20 @@
    атмосфера, тонкий рассвет по краю. Солнце стоит за планетой; лучей нет.
    Если WebGL недоступен, NooPlanet вернёт null, и главная рисует планету
    по-старому, на обычном холсте.
-   Данные earth.webp (сверху суша, снизу огни): Natural Earth (public domain),
-   GeoNames (CC BY 4.0, geonames.org). */
+   Карты: earth.webp — лёгкая, для вступления и слабых телефонов (сверху суша,
+   снизу огни; Natural Earth — public domain, GeoNames — CC BY 4.0, geonames.org).
+   Подробные догружаются следом и плавно её сменяют: earth-day.webp — спутниковый
+   снимок NASA Blue Marble, earth-data.webp — сверху ночные огни NASA, снизу суша
+   и рельеф (снимки NASA — public domain; взяты из пакета three-globe, MIT). */
 window.NooPlanet = function (canvas, onReady) {
   var opt = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' };
   var gl = canvas.getContext('webgl', opt);
   if (!gl) return null;
   var VS = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
   var FS = [
+  '#ifdef GL_OES_standard_derivatives', '#extension GL_OES_standard_derivatives : enable', '#endif',
   '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
-  'varying vec2 v;uniform sampler2D T;uniform float uRot,uTime,uGlow,uPl,uPx,uK;',
+  'varying vec2 v;uniform sampler2D T,D,H;uniform float uHD,uRot,uTime,uGlow,uPl,uPx,uK;',
   'const vec3 GOLD=vec3(1.,.80,.50),BLUE=vec3(.36,.60,1.);',
   'float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}',
   'float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);',
@@ -42,17 +46,28 @@ window.NooPlanet = function (canvas, onReady) {
   '  vec2 uv=vec2(fract(lon/6.2831853+.5),clamp(.5-lat/3.1415927,.002,.998)*.5);',
   '  float land=texture2D(T,uv).r,city=texture2D(T,uv+vec2(0.,.5)).r;',
   '  float cr=cos(uRot),sr=sin(uRot);vec3 g=vec3(m.x*cr+m.z*sr,m.y,m.z*cr-m.x*sr);',      // точка, прибитая к земле
-  '  float rel=fbm(g*7.);',
+  '  float rel=uHD<1.?fbm(g*7.):.5;',
   '  float cl=smoothstep(.50,.78,fbm(g*vec3(2.6,4.2,2.6)+vec3(uTime*.006,0.,0.)+.7*fbm(g*3.)));',
+  '  if(uHD>0.)cl*=mix(1.,.55+.9*fbm(g*13.+uTime*.004),uHD);',
+  // подробная карта: шов на 180-м меридиане прячем выбором развёртки
+  '  vec3 dc=vec3(0.);float hs=1.,hl=0.;',
+  '  if(uHD>0.){float ua=fract(lon/6.2831853+.5),ub=fract(lon/6.2831853)+.5,vv=clamp(.5-lat/3.1415927,.002,.998),us=ua;',
+  '\n#ifdef GL_OES_standard_derivatives\n   if(fwidth(ub)<fwidth(ua)-.0005)us=ub;\n#endif\n',
+  '   vec2 w=vec2(us,vv);dc=texture2D(D,w).rgb;dc*=dc*.45+dc*dc*.75+.12;',
+  '   float ha=texture2D(H,vec2(us,vv*.5+.5)).r,hx=texture2D(H,vec2(us+.0007,vv*.5+.5)).r,hy=texture2D(H,vec2(us,vv*.5+.4993)).r;',
+  '   land=mix(land,smoothstep(.08,.2,ha),uHD);hs=clamp(1.+(ha-hx)*5.+(hy-ha)*-4.,.35,1.9);hs=mix(1.,hs,step(.24,min(ha,min(hx,hy))));',
+  '   hl=texture2D(H,vec2(us,vv*.5)).r;}',
   '  vec3 sea=vec3(.010,.020,.050),gr=vec3(.034,.050,.088)*(.55+.95*rel);',
+  '  if(uHD>0.){float lu=dot(dc,vec3(.3,.55,.15));gr=mix(gr,(vec3(.012,.018,.036)+mix(vec3(lu),dc,.4)*vec3(.17,.21,.33))*hs,uHD);sea=mix(sea,vec3(.007,.015,.038)+dc*vec3(.08,.11,.12),uHD);}',
   '  vec3 base=mix(sea,gr,land);base=mix(base,vec3(.085,.110,.165),cl*.55);',
   '  float moon=.55+.75*max(0.,dot(N,normalize(vec3(-.45,.5,.75))));vec3 c=base*moon;',
   // рассвет: солнце сзади-справа, холодный отсвет сзади-слева
   '  float d1=dot(N,normalize(vec3(.80,.36,-.62))),d2=dot(N,normalize(vec3(-.86,-.20,-.46)));',
   '  float day=smoothstep(-.04,.62,d1),cold=smoothstep(.0,.6,d2);',
-  '  vec3 alb=mix(vec3(.05,.11,.22),vec3(.36,.29,.20)*(.15+1.5*rel*rel),land);alb=mix(alb,vec3(.95),cl*.9);',
+  '  vec3 alb=mix(vec3(.05,.11,.22),vec3(.36,.29,.20)*(.15+1.5*rel*rel),land);alb=mix(alb,dc*vec3(1.15,1.05,1.)*hs+vec3(.02,.035,.06),uHD);alb=mix(alb,vec3(.95),cl*.9);',
   '  c+=alb*vec3(1.,.80,.56)*day*2.1+alb*vec3(.45,.66,1.)*cold*.8;',
   '  float tw=.88+.12*sin(uTime*1.7+h(floor(g*60.))*40.);',
+  '  city=mix(city,hl,uHD);',
   '  c+=(vec3(1.,.70,.34)*city*.95+vec3(1.,.92,.74)*city*city*.9)*(1.-cl*.65)*(1.-day)*tw*smoothstep(.02,.35,z);',
   '  float fr=pow(1.-z,3.2);c+=mix(BLUE,GOLD,side)*fr*.75+vec3(1.,.97,.9)*pow(1.-z,11.)*.55;',
   '  c*=mix(.35,1.,uGlow);',
@@ -108,20 +123,38 @@ window.NooPlanet = function (canvas, onReady) {
     return D;
   }
   function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (console.warn(gl.getShaderInfoLog(s)), null); }
-  var U, prog, triBuf, dprog = null, DU, pA_, dP, dQ, api = { ready: false, failed: false }, img = new Image();
+  var api_hd, U, prog, triBuf, dprog = null, DU, pA_, dP, dQ, api = { ready: false, failed: false }, img = new Image();
+  function tex(unit, im, fmt, mip) {
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, fmt, fmt, gl.UNSIGNED_BYTE, im);
+    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var an = mip && gl.getExtension('EXT_texture_filter_anisotropic');
+    if (an) gl.texParameteri(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); // край планеты без мыла
+  }
+  /* Подробные карты: грузим, когда лёгкая уже показана, меняем плавно. */
+  var hdImg = null, hdOn = false, hdMix = 0, hdAsk = false, hdT = null;
+  function upHD() { tex(1, hdImg[0], gl.RGB, true); tex(2, hdImg[1], gl.LUMINANCE, true); hdOn = true; }
+  api_hd = function () {
+    if (hdAsk) return; hdAsk = true;
+    var n = 0, a = new Image(), b = new Image();
+    function ok() { if (++n === 2) { hdImg = [a, b]; if (onReady) onReady(); } }
+    [a, b].forEach(function (i) { i.onload = function () { i.decode ? i.decode().then(ok, ok) : ok(); }; });
+    a.src = '/earth-day.webp'; b.src = '/earth-data.webp';
+  };
   function init() {
+    gl.getExtension('OES_standard_derivatives');
     var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return false;
     var pr = prog = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
     triBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
     pA_ = gl.getAttribLocation(pr, 'a');
-    U = {}; ['uRot','uTime','uGlow','uPl','uPx','uK'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, img);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    U = {}; ['uRot','uTime','uGlow','uPl','uPx','uK','uHD','T','D','H'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    tex(0, img, gl.LUMINANCE, false);
+    hdOn = false; hdMix = 0;
     // пыль: если её шейдер не собрался, остаёмся без неё
     dprog = null;
     var dv = sh(gl.VERTEX_SHADER, DVS), df = sh(gl.FRAGMENT_SHADER, DFS);
@@ -142,11 +175,17 @@ window.NooPlanet = function (canvas, onReady) {
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); api.ready = false; api.failed = true; });
   canvas.addEventListener('webglcontextrestored', function () { api.ready = init(); api.failed = !api.ready; });
   /* k — радиус планеты в долях половины холста; rot — долгота, обращённая к зрителю */
-  api.draw = function (px, t, rot, glow, pl, k) {
+  api.draw = function (px, t, rot, glow, pl, k, hd, still) {
+    /* hd: 0 — лёгкая карта, 1 — подробную пока только качаем (идёт вступление), 2 — показываем */
+    if (hd) api_hd();
+    if (hd === 2 && hdImg && !hdOn) upHD();
+    if (hdOn) { hdMix = still ? 1 : Math.min(1, hdMix + (hdT === null ? 0 : Math.min(.05, Math.max(0, t - hdT))) / 1.2); }
+    hdT = t;
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
     gl.viewport(0, 0, px, px);
     gl.disable(gl.BLEND); gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, triBuf); gl.enableVertexAttribArray(pA_); gl.vertexAttribPointer(pA_, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1i(U.T, 0); gl.uniform1i(U.D, 1); gl.uniform1i(U.H, 2); gl.uniform1f(U.uHD, hd ? hdMix * hdMix * (3 - 2 * hdMix) : 0);
     gl.uniform1f(U.uRot, rot); gl.uniform1f(U.uTime, t % 3600); gl.uniform1f(U.uGlow, glow);
     gl.uniform1f(U.uPl, pl); gl.uniform1f(U.uPx, 2 / (px * k)); gl.uniform1f(U.uK, k);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
