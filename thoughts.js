@@ -72,16 +72,23 @@ window.NooThoughts = function (P) {
     return F;
   }
 
-  /* Слабый телефон: после вступления меряем полтора десятка кадров в секунду-
-     другую; если их заметно меньше 45 в секунду — плавно убираем часть точек. */
-  var ts = [], last = null, api = { draw: draw, fingers: fingers, weak: false, keep: 1 };
+  /* Слабый телефон: после вступления меряем плавность; если кадров заметно
+     меньше 45 в секунду — мелкие точки плавно уходят, остаются прежние крупные.
+     Телефон запоминается, и в следующий раз страница сразу открывается лёгкой. */
+  var KEY = 'noo-light', known = false;
+  try { known = Date.now() - (+localStorage.getItem(KEY) || 0) < 30 * 864e5; } catch (e) {}
+  var ts = [], sum = 0, done = false, last = null, api = { draw: draw, fingers: fingers, weak: known, keep: known ? 0 : 1 };
   api.measure = function (now, dt) {
-    if (!api.weak && ts.length < 110) {
-      if (last !== null && now - last > 0 && now - last < 250) ts.push(now - last);
-      if (ts.length === 110) { var s = ts.slice(20).sort(function (a, b) { return a - b; }); if (s[s.length >> 1] > 22) api.weak = true; }
-      last = now;
+    if (!api.weak && !done) { // две секунды кадров; долгие паузы (вкладка спала) не считаем
+      var gap = last === null ? 0 : now - last; last = now;
+      if (gap > 0 && gap < 500) { ts.push(gap); sum += gap; }
+      if (sum > 2000 && ts.length > 5) {
+        done = true;
+        var s = ts.sort(function (a, b) { return a - b; });
+        if (s[s.length >> 1] > 22) { api.weak = true; try { localStorage.setItem(KEY, Date.now()); } catch (e) {} }
+      }
     }
-    api.keep += ((api.weak ? .4 : 1) - api.keep) * Math.min(1, dt * 1.2);
+    api.keep += ((api.weak ? 0 : 1) - api.keep) * Math.min(1, dt * 1.2);
   };
   return api;
 };

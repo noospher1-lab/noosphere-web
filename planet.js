@@ -147,7 +147,7 @@ window.NooPlanet = function (canvas, onReady) {
      gx, gy — наклон слоя; F — пальцы */
   var fv = new Float32Array(15);
   api.dust = function (o) {
-    if (!dprog) return;
+    if (!dprog || o.keep < .01) return;
     gl.useProgram(dprog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     if (pA_ !== dP && pA_ !== dQ) gl.disableVertexAttribArray(pA_);
     gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
