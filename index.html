@@ -427,7 +427,7 @@
     const FX = (new URLSearchParams(location.search).get('fx') || 'flow').toLowerCase();
     const inp = { on: false, cx: 0, cy: 0, since: 0, waves: [], tx: 0, ty: 0, gx: 0, gy: 0, a: 0, pts: [] };
     let lastT = null, nowT = 0;
-    for (const p of P) { p.w = 0; p.ph = Math.random(); p.ring = .75 + Math.random() * .5; p.ox = 0; p.oy = 0; p.ten = 0; p.camp = 0; p.camp2 = 0; }
+    for (const p of P) { p.w = 0; p.ph = Math.random(); p.ring = .25 + Math.random() * 1.4; p.ox = 0; p.oy = 0; p.ten = 0; p.camp = 0; p.camp2 = 0; }
     if (!reduceMotion) {
       const zone = canvas.closest('.hero') || canvas;
       const down = (x, y) => {
@@ -736,8 +736,8 @@
               ax = AT[camp][0]; ay = AT[camp][1];
               ten = 1 - Math.min(1, (d2 - d1) / (S * .14));
             }
-            const dx = px - ax, dy = py - ay, d = Math.hypot(dx, dy) || 1, reach = two ? S * .7 : S * .5;
-            const want = inp.on && d < reach ? Math.pow(1 - d / reach, .35) : 0;
+            const dx = px - ax, dy = py - ay, d = Math.hypot(dx, dy) || 1, m4 = Math.pow(d / (R * (two ? 1.15 : .8)), 4);
+            const want = inp.on ? 1 / (1 + m4) : 0; // затухает плавно: у притяжения нет края
             p.w += (want - p.w) * Math.min(1, dt * (want > p.w ? 2.6 : 1.2));
             let ox = 0, oy = 0;
             if (p.w > .001) {

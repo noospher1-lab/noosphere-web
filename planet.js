@@ -76,7 +76,7 @@ window.NooPlanet = function (canvas, onReady) {
   ' vec2 at=vec2(0.);float ws=0.,am=0.;',                      // к какому пальцу тянется
   ' for(int i=0;i<5;i++){vec3 F=uF[i];vec2 d=s-F.xy;float k=F.z*exp(-dot(d,d)*14.)+F.z*1e-4;at+=F.xy*k;ws+=k;am=max(am,F.z);}',
   ' float g=0.;if(am>.002){at/=max(ws,1e-6);vec2 d=s-at;float l=length(d)+1e-4;',
-  '  g=am*pow(max(0.,1.-l/1.2),.35)*(.35+.65*dz);s=mix(s,at+d/l*(.16*(.75+.5*q.x)+l*.12),g);}',
+  '  float m=l/.8;m*=m;g=am/(1.+m*m)*(.35+.65*dz);s=mix(s,at+d/l*(.16*(.2+1.5*q.x)+l*.12),g);}', // затухает плавно: у притяжения нет края,
   // мысль: свет бежит по дуге, точки вспыхивают, когда он проходит, и гаснут
   ' vec3 n=p.xyz/r;float L=0.;',
   ' for(int i=0;i<8;i++){vec4 A=uM[i*3],B=uM[i*3+1],C=uM[i*3+2];if(A.w<0.)continue;',
