@@ -80,6 +80,9 @@
     height: min(88vw, 62svh, 560px);
     display: block;
   }
+  /* планета и корона (planet.js) — под холстом с точками; размер тот же */
+  #planetCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #heroCanvas { position: relative; }
   .hero-word {
     position: absolute; left: 50%; top: 50%; z-index: 2;
     transform: translate(-50%, -50%);
@@ -90,6 +93,7 @@
   }
   .hero-word span {
     color: var(--bg);
+    -webkit-text-stroke: .8px rgba(var(--c),0.9);
     text-shadow: 0 0 1px rgb(var(--c)), 0 0 3px rgba(var(--c),0.95),
                  0 0 var(--g) rgba(var(--c),0.6);
   }
@@ -267,6 +271,7 @@
 
 <div class="hero">
   <div class="hero-orb">
+    <canvas id="planetCanvas" aria-hidden="true"></canvas>
     <canvas id="heroCanvas" aria-hidden="true"></canvas>
     <div class="hero-word" role="img" aria-label="Noosphere"><span style="--c:120,172,255;--g:10px">N</span><span style="--c:140,180,242;--g:12px">O</span><span style="--c:183,197,212;--g:14px">O</span><span style="--c:226,214,183;--g:16px">S</span><span style="--c:246,222,170;--g:18px">P</span><span style="--c:226,214,183;--g:16px">H</span><span style="--c:183,197,212;--g:14px">E</span><span style="--c:140,180,242;--g:12px">R</span><span style="--c:120,172,255;--g:10px">E</span></div>
   </div>
@@ -321,6 +326,8 @@
   <nav><a href="/greypaper/uk">Грейпейпер</a><a href="/contributors/uk">Люди</a><a href="/license">Ліцензія CC BY 4.0</a></nav>
 </footer>
 
+<script src="/planet.js"></script>
+<script src="/brand.js"></script>
 <script>
 (function () {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -343,7 +350,7 @@
       for (let i = 0; i < n; i++) {
         const u = Math.random()*2 - 1, a = Math.random()*6.283, s = Math.sqrt(1 - u*u);
         const r = r0 + (r1 - r0) * Math.pow(Math.random(), pw);
-        P.push({ x: s*Math.cos(a)*r, y: u*r, z: s*Math.sin(a)*r, r, sz: Math.random() < .12 ? 1.8 : 1.2, d: Math.random() });
+        P.push({ x: s*Math.cos(a)*r, y: u*r, z: s*Math.sin(a)*r, r, sz: Math.random() < .05 ? 1.9 : .7 + Math.random() * .6, d: Math.random() });
       }
     };
     /* «Узкий круг» + «Сфера Вернадского», в цикле.
@@ -353,7 +360,7 @@
        затмение и слово. Затем те же два края продолжают своё движение дальше:
        от B к A они уже несут тень, кольцо гаснет. Дойдя до A, они снова несут
        свет. Края никогда не разворачиваются — только идут по кругу. */
-    add(2600, .46, .66, 1); add(420, .66, 1, 1.6);
+    add(2600, .43, .68, 1.5); add(420, .66, 1, 1.6);
     /* Отрисовка пачками: точки раскладываются по корзинам «оттенок × яркость»,
        каждая корзина — одна заливка. Строки цветов готовятся один раз. */
     const KB = 12, AB = 16, BK = [], BKC = [];
@@ -375,6 +382,19 @@
     const RB = [], RBC = [], RL = [[], [], [], []];
     for (let i = 0; i < AB; i++) { RB.push([]); RBC.push('rgba(255,84,66,' + ((i + .5) / AB).toFixed(3) + ')'); }
     const lp = (a, b, c, d, e, f) => { const o = Ln * 6; L[o] = a; L[o+1] = b; L[o+2] = c; L[o+3] = d; L[o+4] = e; L[o+5] = f; Ln++; };
+    /* Точки — мягкие огоньки: ядро и слабый ореол. Заготовки по оттенкам
+       рисуются один раз, дальше только штампуются. */
+    const SPR = 32, spr = [];
+    for (let k = 0; k < KB; k++) {
+      const c = document.createElement('canvas'); c.width = c.height = SPR;
+      const g = c.getContext('2d'), h = SPR / 2, gr = g.createRadialGradient(h, h, 0, h, h, h);
+      gr.addColorStop(0, 'rgba(255,252,244,1)'); gr.addColorStop(.2, mix(k / (KB - 1), 1));
+      gr.addColorStop(.42, mix(k / (KB - 1), .28)); gr.addColorStop(1, mix(k / (KB - 1), 0));
+      g.fillStyle = gr; g.fillRect(0, 0, SPR, SPR); spr.push(c);
+    }
+    const planetEl = document.getElementById('planetCanvas');
+    const planet = window.NooPlanet && planetEl ? window.NooPlanet(planetEl, () => { if (reduceMotion && window.__nooHero) window.__nooHero.frameOnce(); }) : null;
+    let planetIn = 0, planetT = null; // проявление, если карта догрузилась уже после вступления
     const CORE = .14;
     const OPEN = 6, HOLD = 3.5, CLOSE = 6, DARK = 1.2, CYCLE = OPEN + HOLD + CLOSE + DARK;
     const FEATHER = .35, TAU = Math.PI * 2;
@@ -512,7 +532,7 @@
       ctx.setTransform(res, 0, 0, res, 0, 0);
       ctx.clearRect(0, 0, S, S);
       const cx = S / 2, cy = S / 2, R = S * 0.47;
-      const ang = t * .09, co = Math.cos(ang), si = Math.sin(ang);
+      const ang = -t * .07, co = Math.cos(ang), si = Math.sin(ang);
       const pr = R * .4;
       if (t0 === null) t0 = t;
       /* Вступление «слетаются со всех сторон»: точки прилетают из-за краёв
@@ -575,6 +595,13 @@
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0); ctx.restore();
       };
       // свет солнца за планетой — идёт по кругу вместе со стрелкой, ярче, когда видно всё
+      const earth = planet && planet.ready;
+      if (earth) {
+        if (planetT === null) planetT = t;
+        planetIn = reduceMotion ? 1 : ss(Math.min(1, (t - planetT) / .8));
+        planet.draw(Math.round(S * Math.min(res, 2)), t, .42 - t * .035, gI * planetIn, pA * planetIn, pr / (S / 2));
+      }
+      if (!earth) { // запасной вид без WebGL
       const sun = ctx.createRadialGradient(cx, cy, pr * .9, cx, cy, pr * 1.9);
       sun.addColorStop(0, 'rgba(255,240,210,' + ((.5 + .35 * lit) * gI) + ')');
       sun.addColorStop(.12, 'rgba(246,214,160,' + ((.25 + .2 * lit) * gI) + ')');
@@ -595,6 +622,7 @@
       const rim = ctx.createLinearGradient(cx - pr, 0, cx + pr, 0);
       rim.addColorStop(0, 'rgba(120,172,255,' + (.9 * gI) + ')'); rim.addColorStop(.5, 'rgba(255,250,235,' + (.6 * gI) + ')'); rim.addColorStop(1, 'rgba(246,222,170,' + (.9 * gI) + ')');
       sliced((c) => { c.strokeStyle = rim; c.lineWidth = 1.2; c.beginPath(); c.arc(cx, cy, pr, 0, TAU); c.stroke(); });
+      }
       const dt = lastT === null ? 0 : Math.min(.05, Math.max(0, t - lastT)); lastT = t; nowT = t;
       const rcv = canvas.getBoundingClientRect(), kS = rcv.width ? S / rcv.width : 1;
       const sx = (inp.cx - rcv.left) * kS, sy = (inp.cy - rcv.top) * kS;
@@ -688,8 +716,10 @@
         }
         const behind = glow < .05 && fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
         if (behind && pA >= 1) continue;
+        // над планетой слой мысли прозрачнее — видны материки и огни; под пальцем — в полную силу
+        const over = planet && planet.ready && Math.hypot(px - cx, py - cy) < pr ? .42 + .58 * Math.min(1, glow * 2) : 1;
         const vis = .06 + .94 * visAt(Math.atan2(py - cy, px - cx));
-        const alpha = Math.min(1, (al + .35 * glow) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1));
+        const alpha = Math.min(1, (al + .35 * glow) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1) * over);
         if (live && !behind) {
           if ((FX === 'wave' || FX === 'net') && glow > .3 && Ln < 380) lp(px, py, glow, k, 0, 0);
           else if (FX === 'tilt' && (inp.gx || inp.gy) && Ln < LMAX) lp(px, py, 0, k, bx, by);
@@ -704,14 +734,15 @@
           if (p.ph * .8 + .2 > RC) { RB[ab].push(px, py, p.sz); continue; } // ещё во вражде
           UB[Math.floor(p.ph * 3) % 3][ab].push(px, py, p.sz); continue;     // уже понял
         }
-        BK[bi].push(px, py, p.sz);
+        BK[bi].push(px, py, p.sz * (.6 + .4 * dz) * Math.max(.75, Math.min(1, S / 480)));
       }
+      ctx.globalCompositeOperation = 'lighter';
       for (let b = 0; b < BK.length; b++) {
         const s = BK[b]; if (!s.length) continue;
-        ctx.fillStyle = BKC[b]; ctx.beginPath();
-        for (let q = 0; q < s.length; q += 3) ctx.rect(s[q], s[q+1], s[q+2], s[q+2]);
-        ctx.fill();
+        const im = spr[Math.floor(b / AB)]; ctx.globalAlpha = (b % AB + .5) / AB;
+        for (let q = 0; q < s.length; q += 3) { const w = s[q+2] * 3.4; ctx.drawImage(im, s[q] - w / 2, s[q+1] - w / 2, w, w); }
       }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       for (let c = 0; c < 3; c++) for (let b = 0; b < AB; b++) { // точки, пришедшие к пониманию
         const s = UB[c][b]; if (!s.length) continue;
         ctx.fillStyle = 'rgba(' + UC[c][0] + ',' + UC[c][1] + ',' + UC[c][2] + ',' + ((b + .5) / AB).toFixed(3) + ')'; ctx.beginPath();
@@ -861,44 +892,7 @@
     logoCanvas.height = 44 * eff;
     logoCanvas._res = eff;
   })();
-  /* мини-сфера Вернадского для шапки: тёмная планета, корона, ободок и слой
-     точек; крутится только когда шапка видна */
-  function createMiniLogo(canvas) {
-    const ctx = canvas.getContext('2d'), TAU = Math.PI * 2;
-    const G = [246,222,170], B = [120,172,255];
-    const ss = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
-    const P = [];
-    const add = (n, r0, r1) => { for (let i = 0; i < n; i++) {
-      const u = Math.random()*2 - 1, a = Math.random()*TAU, s = Math.sqrt(1 - u*u), r = r0 + (r1 - r0) * Math.random();
-      P.push({ x: s*Math.cos(a)*r, y: u*r, z: s*Math.sin(a)*r, r }); } };
-    add(260, .5, .7); add(50, .7, .98);
-    let raf = null;
-    function frame(now) {
-      const res = canvas._res || 1, S = canvas.width / res, cx = S / 2, cy = S / 2, R = S * .47, pr = R * .4;
-      const t = reduceMotion ? 0 : now / 1000, ang = t * .12, co = Math.cos(ang), si = Math.sin(ang);
-      ctx.setTransform(res, 0, 0, res, 0, 0); ctx.clearRect(0, 0, S, S);
-      ctx.globalCompositeOperation = 'lighter';
-      const sun = ctx.createRadialGradient(cx, cy, pr * .9, cx, cy, pr * 2);
-      sun.addColorStop(0, 'rgba(255,240,210,.9)'); sun.addColorStop(.15, 'rgba(246,214,160,.5)'); sun.addColorStop(1, 'rgba(217,168,95,0)');
-      ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(cx, cy, pr * 2, 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#03050a'; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, TAU); ctx.fill();
-      const rim = ctx.createLinearGradient(cx - pr, 0, cx + pr, 0);
-      rim.addColorStop(0, 'rgba(120,172,255,.95)'); rim.addColorStop(.5, 'rgba(255,250,235,.7)'); rim.addColorStop(1, 'rgba(246,222,170,.95)');
-      ctx.strokeStyle = rim; ctx.lineWidth = .7; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, TAU); ctx.stroke();
-      for (const p of P) {
-        const x = p.x*co - p.z*si, z = p.x*si + p.z*co, px = cx + x*R, py = cy + p.y*R;
-        if (z < 0 && Math.hypot(px - cx, py - cy) < pr) continue;
-        const k = ss((x / p.r) * .9 + .5), a = .45 + .5 * (z / p.r + 1) / 2;
-        ctx.fillStyle = 'rgba(' + Math.round(G[0]+(B[0]-G[0])*k) + ',' + Math.round(G[1]+(B[1]-G[1])*k) + ',' + Math.round(G[2]+(B[2]-G[2])*k) + ',' + a + ')';
-        ctx.fillRect(px - .4, py - .4, .8, .8);
-      }
-      raf = null;
-      if (!reduceMotion && !document.hidden) raf = requestAnimationFrame(frame);
-    }
-    return { start() { if (!raf) raf = requestAnimationFrame(frame); } };
-  }
-  const logo = createMiniLogo(logoCanvas);
+  const logo = window.NooMark(logoCanvas); // общий знак — brand.js
   logo.start();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) logo.start(); });
 
