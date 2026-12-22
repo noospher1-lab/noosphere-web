@@ -122,24 +122,24 @@ window.NooPlanet = function (canvas, onReady) {
     }
     return D;
   }
-  /* Буквы из частиц: собираются из облака, мерцают, по слову пробегает
+  /* Буквы из частиц: летят в одной волне со всеми и садятся сразу на место, мерцают, по слову пробегает
      золотисто-голубой перелив; под пальцем расступаются и сходятся обратно. */
   var WVS = [
   'precision highp float;attribute vec4 p;attribute vec2 q;varying vec4 c;varying float big;',
-  'uniform float uIn,uDpr,uTw,uA,uShade;uniform vec3 uF[5];',
+  'uniform float uT,uFar,uDpr,uTw,uA,uShade;uniform vec3 uF[5];',
   'void main(){',
-  ' float e=clamp(uIn*1.6-p.z*.6,0.,1.),f=1.-pow(1.-e,3.);',
-  ' vec2 from=vec2(cos(q.x),sin(q.x))*(.45+.5*q.y),s=mix(from,p.xy,f);',
+  ' float e=clamp((uT-.2-p.z*1.3)/2.4,0.,1.),f=1.-pow(1.-e,3.);',
+  ' vec2 s=p.xy+vec2(cos(q.x),sin(q.x))*uFar*(1.-f);',
   ' float sw=mod(uTw,5.5)/2.1*3.4-1.7,d=p.x+p.y*.35-sw,gl=exp(-d*d*22.),bl=exp(-(d+.22)*(d+.22)*16.);',        // золото впереди, голубой следом
   ' s+=vec2(sin(uTw*(.7+p.z)+q.x),cos(uTw*(.6+p.w)+q.x*2.))*(.0008+.005*gl*p.w);',
   ' for(int i=0;i<5;i++){vec2 v=s-uF[i].xy;float l2=dot(v,v);s+=v*uF[i].z*(.25+p.w)*.9*exp(-l2*26.);}',
   ' float tw=.72+.28*sin(uTw*(1.+2.5*p.w)+q.x*3.);',
   ' vec3 b=mix(vec3(1.,.93,.80),vec3(.66,.80,1.),smoothstep(.15,.85,abs(p.x)));',
   ' b=mix(b,vec3(1.,.70,.28),min(1.,gl*1.1));b=mix(b,vec3(.28,.55,1.),min(1.,bl*.9)*(1.-gl));',
-  ' float a=(.36+.62*p.w)*tw*(1.+1.1*gl+.6*bl)*(.15+.85*f)*uA*smoothstep(0.,.12,e);',
+  ' float a=(.36+.62*p.w)*tw*(1.+1.1*gl+.6*bl)*(.25+.75*f)*uA;',
   ' big=0.;float z=uDpr*(.62+.5*p.w*p.w*p.w+.35*gl*p.w);',
   ' if(uShade>.5){a=.034*f*uA;z=uDpr*10.;big=1.;}',                       // мягкая тень под буквами, чтобы читались поверх огней
-  ' c=vec4(b,min(1.,a));vec2 v=s*.94;gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(v.x,-v.y,0.,1.);gl_PointSize=max(1.2,z);}'
+  ' c=vec4(b,min(1.,a));vec2 v=s*.94,ed=1.-smoothstep(.86,1.,abs(v));c.a*=mix(ed.x*ed.y,1.,step(.999,f));gl_Position=c.a<.004?vec4(2.,2.,2.,1.):vec4(v.x,-v.y,0.,1.);gl_PointSize=max(1.2,z);}'
   ].join('\n');
   var WFS = 'precision mediump float;uniform mediump float uSh;varying vec4 c;varying float big;void main(){float d=length(gl_PointCoord-.5)*2.,g=max(0.,1.-d);float k=c.a*mix(1.-smoothstep(.45,1.,d),g,big);gl_FragColor=vec4(c.rgb*k*(1.-uSh),k*uSh);}';
   function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (console.warn(gl.getShaderInfoLog(s)), null); }
@@ -193,7 +193,7 @@ window.NooPlanet = function (canvas, onReady) {
       var wp = gl.createProgram(); gl.attachShader(wp, wv); gl.attachShader(wp, wf); gl.linkProgram(wp);
       if (gl.getProgramParameter(wp, gl.LINK_STATUS)) {
         wprog = wp; wP = gl.getAttribLocation(wp, 'p'); wQ = gl.getAttribLocation(wp, 'q');
-        WU = {}; ['uIn','uDpr','uTw','uA','uShade','uSh','uF'].forEach(function (k) { WU[k] = gl.getUniformLocation(wp, k); });
+        WU = {}; ['uT','uFar','uDpr','uTw','uA','uShade','uSh','uF'].forEach(function (k) { WU[k] = gl.getUniformLocation(wp, k); });
       }
     }
     return true;
@@ -251,7 +251,7 @@ window.NooPlanet = function (canvas, onReady) {
     gl.enableVertexAttribArray(wP); gl.vertexAttribPointer(wP, 4, gl.FLOAT, false, 24, 0);
     gl.enableVertexAttribArray(wQ); gl.vertexAttribPointer(wQ, 2, gl.FLOAT, false, 24, 16);
     for (var i = 0; i < 5; i++) { fv[i*3] = o.F[i].x; fv[i*3+1] = o.F[i].y; fv[i*3+2] = o.F[i].a; }
-    gl.uniform1f(WU.uIn, o.inn); gl.uniform1f(WU.uDpr, o.dpr); gl.uniform1f(WU.uTw, o.tw % 990); gl.uniform1f(WU.uA, o.a); gl.uniform3fv(WU.uF, fv);
+    gl.uniform1f(WU.uT, o.T); gl.uniform1f(WU.uFar, o.far); gl.uniform1f(WU.uDpr, o.dpr); gl.uniform1f(WU.uTw, o.tw % 990); gl.uniform1f(WU.uA, o.a); gl.uniform3fv(WU.uF, fv);
     gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform1f(WU.uShade, 1); gl.uniform1f(WU.uSh, 1); gl.drawArrays(gl.POINTS, 0, wordN >> 1);
     gl.blendFunc(gl.ONE, gl.ONE);

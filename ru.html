@@ -555,7 +555,7 @@
          загорелась полностью. Волна у всех точек одна. Один раз, ~4,5 с. */
       const T = t0 === null ? 0 : t - t0, INTRO = !reduceMotion && T < 4.9;
       const gI = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.9) / 2.3))) : 1;   // корона и ободок: разгораются, пока точки садятся
-      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 4) / .9))) : 1;  // слово
+      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.4) / 1.8))) : 1;  // слово
       const pA = gI;   // планета проступает вместе со светом: тёмного круга до него нет
       // во время вступления летящие точки рисуются на отдельном слое во весь
       // экран — так они прилетают из-за краёв телефона, а не из-за краёв квадрата
@@ -675,7 +675,7 @@
       const hide = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.7) / 1))) * (earth ? planetIn : 1) : earth ? planetIn : pA;
       if (earth && mind) planet.dust({ co, si, T: INTRO ? T : 99, far: far / R, hide, keep: mind.keep, M: mind.frame(t, co, si, live && inp.a < .3), calm: 1 - Math.min(1, inp.a * 1.4), dpr: pres, tw: t, gx: FX === 'flow' ? inp.gx : 0, gy: FX === 'flow' ? inp.gy : 0, F: FA });
       { // слово из частиц; на слабом телефоне — обычный текст
-        const on = !!(earth && mind && letters && !mind.weak && planet.word(letters(now), { inn: INTRO ? Math.min(1, Math.max(0, (T - 3.2) / 1.6)) : 1, a: planetIn, dpr: pres, tw: t, F: FA }));
+        const on = !!(earth && mind && letters && !mind.weak && planet.word(letters(now), { T: INTRO ? T : 99, far: far / R, a: planetIn, dpr: pres, tw: t, F: FA }));
         if (on !== wordOn && word) { wordOn = on; word.classList.toggle('dust', on); }
       }
       const fine = earth && mind ? Math.min(1, mind.keep * 4) : 0; // есть мелкие точки — крупные чуть мельче
