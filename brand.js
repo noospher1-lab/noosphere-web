@@ -19,7 +19,7 @@
     var c = S / 2, R = S * .48, pr = R * .58;
     function frame(now) {
       raf = null;
-      var ang = rm ? 0 : -now / 1000 * .12, co = Math.cos(ang), si = Math.sin(ang);
+      var ang = rm ? 0 : now / 1000 * .12, co = Math.cos(ang), si = Math.sin(ang);
       ctx.setTransform(RES, 0, 0, RES, 0, 0); ctx.clearRect(0, 0, S, S);
       if (ok) ctx.drawImage(img, c - pr * 2, c - pr * 2, pr * 4, pr * 4); // планета — половина картинки
       for (var i = 0; i < P.length; i++) {
