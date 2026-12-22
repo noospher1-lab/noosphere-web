@@ -62,13 +62,13 @@ window.NooPlanet = function (canvas, onReady) {
   ' col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*step(.004,col.b+col.r);', // без ступеней на градиенте
   ' gl_FragColor=vec4(max(col,0.),al);}'
   ].join('\n');
-  /* Пыль мысли: тысячи мелких точек рисует видеочип. Вращение, прилёт, отклик
+  /* Пыль мысли: сто тысяч мелких точек рисует видеочип. Вращение, прилёт, отклик
      на пальцы — та же математика, что у крупных точек на главной; единица
      длины — радиус сферы R, радиус планеты в ней .4. */
-  var DUST = 17000, dustBuf = null;
+  var DUST = 97000, dustBuf = null, dustOn = false;
   var DVS = [
-  'precision highp float;attribute vec4 p;attribute vec2 q;varying vec4 c;',
-  'uniform vec2 uA,uTilt;uniform float uT,uFar,uHide,uKeep,uDpr,uTw;uniform vec3 uF[5];',
+  'precision highp float;attribute vec4 p;attribute vec2 q;varying vec4 c;varying float big;',
+  'uniform vec2 uA,uTilt;uniform float uT,uFar,uHide,uKeep,uDpr,uTw;uniform vec3 uF[5];uniform vec4 uM[24];uniform float uCalm;',
   'void main(){',
   ' float r=length(p.xyz);vec3 w=vec3(p.x*uA.x-p.z*uA.y,p.y,p.x*uA.y+p.z*uA.x);float dz=(w.z/r+1.)*.5;vec2 s=w.xy;',
   ' float e=clamp((uT-.2-p.w*1.3)/2.4,0.,1.),f=1.-pow(1.-e,3.);s+=normalize(s+1e-5)*uFar*(1.-f);',
@@ -77,23 +77,32 @@ window.NooPlanet = function (canvas, onReady) {
   ' for(int i=0;i<5;i++){vec3 F=uF[i];vec2 d=s-F.xy;float k=F.z*exp(-dot(d,d)*14.)+F.z*1e-4;at+=F.xy*k;ws+=k;am=max(am,F.z);}',
   ' float g=0.;if(am>.002){at/=max(ws,1e-6);vec2 d=s-at;float l=length(d)+1e-4;',
   '  g=am*pow(max(0.,1.-l/1.2),.35)*(.35+.65*dz);s=mix(s,at+d/l*(.16*(.75+.5*q.x)+l*.12),g);}',
-  ' float a=(.17+.47*dz)*(.25+.75*f)*(.45+.55*q.x)*(.8+.2*sin(uTw*(.6+q.x)+p.w*40.));',
-  ' float in_=step(length(s),.4);a*=1.-in_*(w.z<0.?uHide*(1.-smoothstep(.02,.2,g)):.62*uHide*(1.-g));',
+  // мысль: свет бежит по дуге, точки вспыхивают, когда он проходит, и гаснут
+  ' vec3 n=p.xyz/r;float L=0.;',
+  ' for(int i=0;i<8;i++){vec4 A=uM[i*3],B=uM[i*3+1],C=uM[i*3+2];if(A.w<0.)continue;',
+  '  float ph=atan(dot(n,B.xyz),dot(n,A.xyz));if(ph<0.||ph>B.w)continue;',
+  '  float o=dot(n,C.xyz)-.05*(sin(ph*3.7+C.w)-sin(C.w)),sg=q.x>.955?.034:.019+.08*q.x*q.x*q.x*q.x*q.x,age=A.w-ph/.7;',
+  '  if(age>0.)L+=exp(-o*o/(sg*sg))*(1.25*exp(-age*1.0)+.7*exp(-age*age*14.))*(1.-smoothstep(B.w*.75,B.w,ph));}',
+  ' L=min(L,1.9)*uCalm*(1.-smoothstep(.50,.66,r));',
+  ' float a=.62*(.14+.42*dz)*(.25+.75*f)*(.45+.55*q.x)*(.8+.2*sin(uTw*(.6+q.x)+p.w*40.));',
+  ' float in_=step(length(s),.4);a*=1.-in_*(w.z<0.?uHide*(1.-smoothstep(.02,.2,g)):.72*uHide*(1.-g));',
+  ' a+=L*(.35+.55*dz)*(.4+.6*q.x)*(1.-in_*(w.z<0.?uHide:0.));',
   ' a*=1.+.5*g;a*=1.-smoothstep(uKeep-.04,uKeep,q.y);',
   ' vec2 v=s*.94;a*=(1.-smoothstep(.86,1.,abs(v.x)))*(1.-smoothstep(.86,1.,abs(v.y)));', // у края холста — в ноль
+  ' big=step(.955,q.x)*min(1.,L);a=mix(min(a,.8),a*.085,big);', // каждая двадцатая — широкое мягкое сияние
   ' float k=smoothstep(0.,1.,clamp(w.x/r*.9+.5,0.,1.));',
-  ' c=vec4(mix(vec3(1.,.88,.66),vec3(.50,.70,1.),k),a);',
-  ' gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(v.x,-v.y,0.,1.);gl_PointSize=uDpr*(.8+.75*q.x*q.x);}'
+  ' c=vec4(mix(mix(vec3(1.,.88,.66),vec3(.50,.70,1.),k),vec3(1.,.93,.78),min(.3,L*.2)),a);',
+  ' gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(v.x,-v.y,0.,1.);gl_PointSize=max(1.,uDpr*(.55+.6*q.x*q.x*q.x)*(1.+.22*min(1.4,L))+uDpr*13.*big);}'
   ].join('\n');
-  var DFS = 'precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb*c.a*(1.-smoothstep(.35,1.,d)),0.);}';
+  var DFS = 'precision mediump float;varying vec4 c;varying float big;void main(){float d=length(gl_PointCoord-.5)*2.,g=max(0.,1.-d);gl_FragColor=vec4(c.rgb*c.a*mix(1.-smoothstep(.35,1.,d),g*g*1.6,min(1.,big*3.)),0.);}';
   /* Пыль лежит не ровно, а лёгкими потоками — как облака или птичьи стаи. */
   function dustData() {
     var D = new Float32Array(DUST * 6), n = 0;
     while (n < DUST) {
       var u = Math.random() * 2 - 1, a = Math.random() * 6.2831853, s = Math.sqrt(1 - u * u), x = s * Math.cos(a), y = u, z = s * Math.sin(a);
       var w = Math.sin(5 * x + 3 * Math.sin(3 * y + 1) + 2 * z) + Math.sin(6 * y - 4 * z + 2 * Math.sin(4 * x)) + Math.sin(7 * z + 3 * x * y + 2);
-      if (Math.random() > .22 + .78 / (1 + Math.exp(-2.6 * w))) continue;
-      var r = Math.random() < .86 ? .415 + .30 * Math.pow(Math.random(), 1.9) : .6 + .4 * Math.pow(Math.random(), 1.5);
+      if (Math.random() > .26 + .74 / (1 + Math.exp(-3 * w))) continue;
+      var r = Math.random() < .86 ? .412 + .34 * Math.pow(Math.random(), 1.8) : .6 + .4 * Math.pow(Math.random(), 1.5);
       D.set([x * r, y * r, z * r, Math.random(), Math.random(), n / DUST], n * 6); n++;
     }
     return D;
@@ -120,9 +129,9 @@ window.NooPlanet = function (canvas, onReady) {
       var dp = gl.createProgram(); gl.attachShader(dp, dv); gl.attachShader(dp, df); gl.linkProgram(dp);
       if (gl.getProgramParameter(dp, gl.LINK_STATUS)) {
         dprog = dp; dustBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, dustData(), gl.STATIC_DRAW);
+        dustOn = false; // сами точки готовятся при первом показе: слабому телефону они не нужны
         dP = gl.getAttribLocation(dp, 'p'); dQ = gl.getAttribLocation(dp, 'q');
-        DU = {}; ['uA','uTilt','uT','uFar','uHide','uKeep','uDpr','uTw','uF'].forEach(function (k) { DU[k] = gl.getUniformLocation(dp, k); });
+        DU = {}; ['uA','uTilt','uT','uFar','uHide','uKeep','uDpr','uTw','uF','uM','uCalm'].forEach(function (k) { DU[k] = gl.getUniformLocation(dp, k); });
       }
     }
     return true;
@@ -151,12 +160,13 @@ window.NooPlanet = function (canvas, onReady) {
     gl.useProgram(dprog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     if (pA_ !== dP && pA_ !== dQ) gl.disableVertexAttribArray(pA_);
     gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
+    if (!dustOn) { gl.bufferData(gl.ARRAY_BUFFER, dustData(), gl.STATIC_DRAW); dustOn = true; }
     gl.enableVertexAttribArray(dP); gl.vertexAttribPointer(dP, 4, gl.FLOAT, false, 24, 0);
     gl.enableVertexAttribArray(dQ); gl.vertexAttribPointer(dQ, 2, gl.FLOAT, false, 24, 16);
     for (var i = 0; i < 5; i++) { fv[i*3] = o.F[i].x; fv[i*3+1] = o.F[i].y; fv[i*3+2] = o.F[i].a; }
     gl.uniform2f(DU.uA, o.co, o.si); gl.uniform2f(DU.uTilt, o.gx, o.gy); gl.uniform1f(DU.uT, o.T); gl.uniform1f(DU.uFar, o.far);
     gl.uniform1f(DU.uHide, o.hide); gl.uniform1f(DU.uKeep, o.keep * 1.04); gl.uniform1f(DU.uDpr, o.dpr); gl.uniform1f(DU.uTw, o.tw % 1000);
-    gl.uniform3fv(DU.uF, fv);
+    gl.uniform3fv(DU.uF, fv); gl.uniform4fv(DU.uM, o.M); gl.uniform1f(DU.uCalm, o.calm);
     gl.drawArrays(gl.POINTS, 0, Math.ceil(DUST * Math.min(1, o.keep + .01)));
     if (dP !== pA_) gl.disableVertexAttribArray(dP); if (dQ !== pA_) gl.disableVertexAttribArray(dQ);
   };

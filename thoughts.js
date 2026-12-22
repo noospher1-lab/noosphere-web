@@ -1,68 +1,46 @@
-/* Слой мысли для сферы на главной: вспышки мыслей между точками, отклик
-   мелкой пыли на пальцы и облегчённый режим для слабых телефонов.
+/* Слой мысли для сферы на главной: где и когда по облаку точек бежит мысль,
+   отклик мелких точек на пальцы и подстройка под силу телефона.
+   Линий нет: мысль — это свет, который проходит по самим точкам (planet.js).
    Общий файл для ru.html, uk.html, index.html. */
-window.NooThoughts = function (P) {
-  var list = [], next = null, G = [255,232,186], B = [150,192,255];
-  var HOP = .2, FADE = 1.5; // секунд на один перелёт и на угасание следа
-
-  /* Мысль — ветвящийся путь: импульс идёт от точки к точке, иногда его
-     подхватывают двое. Точки крутятся вместе, поэтому связи не рвутся. */
-  function think(t) {
-    var seed = null, i, c;
-    for (i = 0; i < 60 && !seed; i++) { c = P[Math.random() * P.length | 0]; if (c.on > .3 && c.z3 > -.1 && c.r < .7) seed = c; }
-    if (!seed) return;
-    var used = new Set([seed]), E = [], heads = [{ p: seed, t: t, dx: 0, dy: 0, dz: 0 }], depth = 5 + (Math.random() * 5 | 0);
-    for (var d = 0; d < depth && heads.length && E.length < 22; d++) {
-      var nh = [];
-      heads.forEach(function (h) {
-        var want = d > 0 && Math.random() < .3 ? 2 : 1;
-        for (var n = 0; n < 900 && want; n++) {
-          var q = P[Math.random() * P.length | 0]; if (used.has(q) || q.r > .74) continue;
-          var x = q.x - h.p.x, y = q.y - h.p.y, z = q.z - h.p.z, l = Math.sqrt(x * x + y * y + z * z);
-          if (l < .07 || l > .19) continue;
-          if (d && (x * h.dx + y * h.dy + z * h.dz) / l < .25) continue; // вперёд, без метаний
-          used.add(q); want--;
-          var hop = HOP * (.7 + l * 3);
-          E.push({ a: h.p, b: q, t: h.t, h: hop });
-          nh.push({ p: q, t: h.t + hop, dx: x / l, dy: y / l, dz: z / l });
-        }
-      });
-      heads = nh;
+window.NooThoughts = function () {
+  var N = 8, SPEED = .7, TRAIL = 3.2, slot = [], out = new Float32Array(N * 12), next = null, i;
+  for (i = 0; i < N; i++) slot.push(null);
+  function norm(a) { var l = Math.sqrt(a[0]*a[0] + a[1]*a[1] + a[2]*a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }
+  function cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+  function put(m) { for (var j = 0; j < N; j++) if (!slot[j]) { slot[j] = m; return true; } return false; }
+  /* Путь — дуга по сфере с лёгким изгибом: u — откуда, v — куда, w — вбок. */
+  function path(u, v, t0, len) { return { u: u, v: v, w: cross(u, v), t0: t0, len: len, ph: Math.random() * 6.283 }; }
+  function think(t, co, si) {
+    var a = Math.random() * 6.283, z = .1 + Math.random() * .85, s = Math.sqrt(1 - z * z), X = s * Math.cos(a), Y = s * Math.sin(a);
+    var u = [X * co + z * si, Y, -X * si + z * co]; // видимая сторона → координаты самих точек
+    var v = norm(cross(u, norm([Math.random() - .5, Math.random() - .5, Math.random() - .5])));
+    var m = path(u, v, t, .9 + Math.random() * 1.1);
+    if (!put(m)) return;
+    for (var k = 0, n = Math.random() < .75 ? (Math.random() < .4 ? 2 : 1) : 0; k < n; k++) { // мысль подхватывают
+      var f = m.len * (.25 + .5 * Math.random()), c = Math.cos(f), d = Math.sin(f), o = .05 * (Math.sin(f * 3.7 + m.ph) - Math.sin(m.ph));
+      var bu = norm([0, 1, 2].map(function (j) { return c * m.u[j] + d * m.v[j] + o * m.w[j]; }));
+      var q = (.6 + .5 * Math.random()) * (k ? -1 : 1) * (m.ph > 3 ? 1 : -1);
+      var tg = [0, 1, 2].map(function (j) { return (-d * m.u[j] + c * m.v[j]) * Math.cos(q) + m.w[j] * Math.sin(q); });
+      put(path(bu, norm(cross(cross(bu, tg), bu)), t + f / SPEED, .5 + Math.random() * .6));
     }
-    if (E.length > 2) list.push({ E: E, end: E[E.length - 1].t + HOP * 2 + FADE });
   }
-  function rgb(k, a) { return 'rgba(' + Math.round(G[0] + (B[0] - G[0]) * k) + ',' + Math.round(G[1] + (B[1] - G[1]) * k) + ',' + Math.round(G[2] + (B[2] - G[2]) * k) + ',' + a.toFixed(3) + ')'; }
-  function dot(c, spr, x, y, w, a) { c.globalAlpha = Math.min(1, a); c.drawImage(spr, x - w / 2, y - w / 2, w, w); }
-
-  /* calm: 1 — слой спокоен, 0 — его держит палец (там свои связи) */
-  function draw(c, t, S, spr, calm, weak) {
-    if (next === null) next = t + .3;
-    if (t >= next) { if (calm > .6 && list.length < (weak ? 2 : 6)) think(t); next = t + (weak ? 1.3 : .35) + Math.random() * (weak ? 1 : .6); }
-    if (!list.length) return;
-    list = list.filter(function (m) { return t < m.end; });
-    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    var u = Math.max(.75, Math.min(1.15, S / 440));
-    list.forEach(function (m) { m.E.forEach(function (e) {
-      var q = (t - e.t) / e.h; if (q <= 0) return;
-      var a = e.a, b = e.b, vis = Math.min(a.on, b.on) * calm; if (vis < .02) return;
-      var fade = q < 1 ? 1 : Math.pow(Math.max(0, 1 - (t - e.t - e.h) / FADE), 1.6); if (fade < .01) return;
-      var p = Math.min(1, q), hx = a.px + (b.px - a.px) * p, hy = a.py + (b.py - a.py) * p, k = (a.k + b.k) / 2;
-      c.globalAlpha = 1;
-      c.strokeStyle = rgb(k, .16 * fade * vis); c.lineWidth = 2.6 * u; // мягкий ореол нити
-      c.beginPath(); c.moveTo(a.px, a.py); c.lineTo(hx, hy); c.stroke();
-      c.strokeStyle = rgb(k, .72 * fade * vis); c.lineWidth = .7 * u;
-      c.beginPath(); c.moveTo(a.px, a.py); c.lineTo(hx, hy); c.stroke();
-      var s = spr[Math.round(k * (spr.length - 1))];
-      if (q < 1) dot(c, s, hx, hy, 9 * u, vis);                         // бегущий импульс
-      else dot(c, s, b.px, b.py, (5 + 7 * fade) * u, .95 * fade * vis);  // точка приняла мысль
-      if (e === m.E[0]) dot(c, s, a.px, a.py, (5 + 7 * fade) * u, .95 * fade * vis);
-    }); });
-    c.restore();
+  function frame(t, co, si, on) {
+    if (next === null) next = t + .4;
+    if (on && t >= next) { think(t, co, si); next = t + .7 + Math.random() * .8; }
+    for (var j = 0; j < N; j++) {
+      var m = slot[j], o = j * 12;
+      if (m && t > m.t0 + m.len / SPEED + TRAIL) m = slot[j] = null;
+      if (!m) { out[o + 3] = -1; out[o + 7] = 0; continue; }
+      out[o] = m.u[0]; out[o+1] = m.u[1]; out[o+2] = m.u[2]; out[o+3] = t - m.t0;
+      out[o+4] = m.v[0]; out[o+5] = m.v[1]; out[o+6] = m.v[2]; out[o+7] = m.len;
+      out[o+8] = m.w[0]; out[o+9] = m.w[1]; out[o+10] = m.w[2]; out[o+11] = m.ph;
+    }
+    return out;
   }
 
-  /* Пальцы для пыли: сила и место каждого меняются плавно, без скачков.
+  /* Пальцы: сила и место каждого меняются плавно, без скачков.
      Координаты — в радиусах сферы R от центра, y вниз. */
-  var F = []; for (var i = 0; i < 5; i++) F.push({ x: 0, y: 0, a: 0 });
+  var F = []; for (i = 0; i < 5; i++) F.push({ x: 0, y: 0, a: 0 });
   function fingers(pts, dt) {
     for (var i = 0; i < 5; i++) {
       var f = F[i], p = pts[i];
@@ -72,23 +50,32 @@ window.NooThoughts = function (P) {
     return F;
   }
 
-  /* Слабый телефон: после вступления меряем плавность; если кадров заметно
-     меньше 45 в секунду — мелкие точки плавно уходят, остаются прежние крупные.
-     Телефон запоминается, и в следующий раз страница сразу открывается лёгкой. */
-  var KEY = 'noo-light', known = false;
-  try { known = Date.now() - (+localStorage.getItem(KEY) || 0) < 30 * 864e5; } catch (e) {}
-  var ts = [], sum = 0, done = false, last = null, api = { draw: draw, fingers: fingers, weak: known, keep: known ? 0 : 1 };
+  /* Сила телефона. 0 — все мелкие точки, 1 — четверть, 2 — без них, только
+     прежние крупные. После вступления меряем плавность по две секунды; если
+     кадров заметно меньше 45 в секунду, спускаемся на ступень и меряем снова.
+     Ступень запоминается на месяц, в следующий раз страница начинает с неё. */
+  var KEY = 'noo-level', SHARE = [1, .25, 0], level = 0;
+  try {
+    var sv = (localStorage.getItem(KEY) || '').split(':');
+    if (sv.length === 2 && Date.now() - sv[1] < 30 * 864e5) level = Math.min(2, Math.max(0, +sv[0] || 0));
+    else if (navigator.deviceMemory && navigator.deviceMemory <= 3) level = 1; // мало памяти — начинаем осторожно
+  } catch (e) {}
+  var ts = [], sum = 0, done = false, last = null, skip = 0;
+  var api = { frame: frame, fingers: fingers, level: level, weak: level === 2, keep: SHARE[level] };
   api.measure = function (now, dt) {
-    if (!api.weak && !done) { // две секунды кадров; долгие паузы (вкладка спала) не считаем
+    if (!done && api.level < 2) {
       var gap = last === null ? 0 : now - last; last = now;
-      if (gap > 0 && gap < 500) { ts.push(gap); sum += gap; }
+      if (skip > 0) skip -= gap; // ступень сменилась — даём успокоиться
+      else if (gap > 0 && gap < 500) { ts.push(gap); sum += gap; } // долгие паузы (вкладка спала) не считаем
       if (sum > 2000 && ts.length > 5) {
-        done = true;
-        var s = ts.sort(function (a, b) { return a - b; });
-        if (s[s.length >> 1] > 22) { api.weak = true; try { localStorage.setItem(KEY, Date.now()); } catch (e) {} }
+        ts.sort(function (a, b) { return a - b; });
+        if (ts[ts.length >> 1] > 22) {
+          api.level++; api.weak = api.level === 2; ts = []; sum = 0; skip = 1500;
+          try { localStorage.setItem(KEY, api.level + ':' + Date.now()); } catch (e) {}
+        } else done = true;
       }
     }
-    api.keep += ((api.weak ? 0 : 1) - api.keep) * Math.min(1, dt * 1.2);
+    api.keep += (SHARE[api.level] - api.keep) * Math.min(1, dt * 1.6);
   };
   return api;
 };

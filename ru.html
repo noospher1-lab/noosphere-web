@@ -400,10 +400,7 @@
     const planetEl = document.getElementById('planetCanvas');
     const planet = window.NooPlanet && planetEl ? window.NooPlanet(planetEl, () => { if (reduceMotion && window.__nooHero) window.__nooHero.frameOnce(); }) : null;
     let planetIn = 0, planetT = null; // проявление, если карта догрузилась уже после вступления
-    const mind = window.NooThoughts ? window.NooThoughts(P) : null; // вспышки мыслей, слабые телефоны
-    /* Для сравнения: ?layer=dust — мелкие точки (по умолчанию), ?layer=mind — вспышки
-       мыслей без мелких точек, ?layer=both — вместе. */
-    const LAYER = new URLSearchParams(location.search).get('layer') || 'dust';
+    const mind = window.NooThoughts ? window.NooThoughts() : null; // бег мысли, сила телефона
     let FA = [{x:0,y:0,a:0},{x:0,y:0,a:0},{x:0,y:0,a:0},{x:0,y:0,a:0},{x:0,y:0,a:0}];
     const CORE = .14;
     const OPEN = 6, HOLD = 3.5, CLOSE = 6, DARK = 1.2, CYCLE = OPEN + HOLD + CLOSE + DARK;
@@ -674,8 +671,8 @@
       // планета заслоняет дальние точки, как только на её месте собрались огни;
       // раньше нельзя — в облаке точек был бы виден пустой круг
       const hide = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.7) / 1))) * (earth ? planetIn : 1) : earth ? planetIn : pA;
-      if (earth && LAYER !== 'mind') planet.dust({ co, si, T: INTRO ? T : 99, far: far / R, hide, keep: mind ? mind.keep : 1, dpr: Math.min(res, mind && mind.weak ? 1.35 : 2), tw: t, gx: FX === 'flow' ? inp.gx : 0, gy: FX === 'flow' ? inp.gy : 0, F: FA });
-      const fine = LAYER === 'mind' || !earth ? 0 : mind ? mind.keep : 1; // есть мелкие точки — крупные чуть мельче
+      if (earth && mind) planet.dust({ co, si, T: INTRO ? T : 99, far: far / R, hide, keep: mind.keep, M: mind.frame(t, co, si, live && inp.a < .3), calm: 1 - Math.min(1, inp.a * 1.4), dpr: Math.min(res, mind && mind.weak ? 1.35 : 2), tw: t, gx: FX === 'flow' ? inp.gx : 0, gy: FX === 'flow' ? inp.gy : 0, F: FA });
+      const fine = earth && mind ? Math.min(1, mind.keep * 4) : 0; // есть мелкие точки — крупные чуть мельче
       const NETR = Math.min(S * .42, (t - inp.since) * S * .35);
       Ln = 0; for (let b = 0; b < BK.length; b++) BK[b].length = 0;
       if (oc) {
@@ -694,7 +691,6 @@
       }
       for (let i = 0; i < P.length; i++) {
         const p = P[i];
-        p.on = 0;
         const x = p.x*co - p.z*si, z = p.x*si + p.z*co;
         const dz = (z / (p.r || 1) + 1) / 2;
         const al = p.r < CORE ? .9 : p.r < .42 ? .55 + .35*dz : .35 + .45*dz;
@@ -775,7 +771,6 @@
           else if (FX === 'flow' && (p.w > .08 || inp.gx || inp.gy) && Ln < LMAX) { LC[Ln] = p.camp; lp(px, py, p.w, k, bx, by); }
           if (FX === 'flow' && p.ten > .3 && TTn < TMAX) { const o = TTn * 6; TT[o] = px; TT[o+1] = py; TT[o+2] = p.ten; TT[o+3] = p.camp; TT[o+4] = p.camp2; TT[o+5] = p.ph; TTn++; }
         }
-        p.px = px; p.py = py; p.z3 = z; p.k = k; p.on = behind ? 1 - hide : 1; // для вспышек мыслей
         if (alpha < .02) continue;
         const bi = Math.min(KB - 1, Math.round(k * (KB - 1))) * AB + Math.min(AB - 1, Math.floor(alpha * AB));
         if (p.ten > .25) {
@@ -886,7 +881,6 @@
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, S * .05, 0, TAU); ctx.fill();
         ctx.globalCompositeOperation = 'source-over';
       }
-      if (mind && live && LAYER !== 'dust') mind.draw(ctx, t, S, spr, 1 - Math.min(1, inp.a * 1.4), mind.weak);
       if (reduceMotion) { running = false; return; }
       raf = requestAnimationFrame(frame);
     }
