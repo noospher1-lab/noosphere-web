@@ -79,3 +79,37 @@ window.NooThoughts = function () {
   };
   return api;
 };
+
+/* Слово NOOSPHERE из частиц. Берём настоящие буквы со страницы (шрифт, размер,
+   место), набираем точки внутри них и отдаём видеочипу. Сам текст остаётся в
+   разметке — для поиска, чтения вслух и слабых телефонов. */
+window.NooWord = function (el, canvas) {
+  var key = '', ready = false, checked = 0;
+  if (document.fonts && document.fonts.load) document.fonts.load('400 40px Saira', 'NOSPHER').then(function () { ready = true; }, function () { ready = true; });
+  else ready = true;
+  /* возвращает новые данные, если буквы ещё не набраны или их место изменилось; иначе null */
+  return function (now) {
+    if (!ready || !el || now - checked < 400) return null;
+    checked = now;
+    var rc = canvas.getBoundingClientRect(), sp = el.children, r0 = sp[0].getBoundingClientRect();
+    var fs = parseFloat(getComputedStyle(el).fontSize), k = [rc.width, fs, r0.left - rc.left, r0.top - rc.top].map(Math.round).join();
+    if (!rc.width || k === key) return null;
+    key = k;
+    var q = Math.min(4, 2200 / rc.width), w = Math.round(rc.width * q), top = r0.top - rc.top - fs * .3, h = Math.round(fs * 2 * q);
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d', { willReadFrequently: true }), i;
+    g.font = '400 ' + fs * q + 'px Saira, sans-serif'; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+    var asc = g.measureText('N').fontBoundingBoxAscent || fs * q;
+    for (i = 0; i < sp.length; i++) { var b = sp[i].getBoundingClientRect(); g.fillText(sp[i].textContent.toUpperCase(), (b.left - rc.left) * q, (b.top - rc.top - top) * q + asc); }
+    var d = g.getImageData(0, 0, w, h).data, pix = [];
+    for (i = 0; i < w * h; i++) if (d[i * 4 + 3] > 140) pix.push(i);
+    if (!pix.length) return null;
+    var N = Math.min(26000, Math.round(pix.length / (q * q) * 5.4)); // густота одинаковая на любом экране
+    var D = new Float32Array(N * 6), R = rc.width * .47;
+    for (i = 0; i < N; i++) {
+      var p = pix[Math.random() * pix.length | 0];
+      D.set([((p % w + Math.random()) / q - rc.width / 2) / R, (((p / w | 0) + Math.random()) / q + top - rc.height / 2) / R, Math.random(), Math.random(), Math.random() * 6.283, Math.random()], i * 6);
+    }
+    return D;
+  };
+};

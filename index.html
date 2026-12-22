@@ -91,20 +91,13 @@
     letter-spacing: 0.34em; font-size: clamp(26px, 7.2vw, 54px);
     text-transform: uppercase; line-height: 1; white-space: nowrap;
   }
+  /* Обычно слово рисуют частицы (planet.js), а сам текст прозрачен; этот вид —
+     для слабых телефонов и пока частицы не готовы. */
   .hero-word span {
-    color: var(--bg);
-    -webkit-text-stroke: var(--sw, .8px) rgba(var(--c),var(--sa, .9)); /* контур: в середине, над огнями Земли, ярче; к краям тише */
-    text-shadow: 0 0 1px rgb(var(--c)), 0 0 3px rgba(var(--c),0.95),
-                 0 0 var(--g) rgba(var(--c),0.6);
+    color: #f3f1ec; transition: color .6s, text-shadow .6s;
+    text-shadow: 0 0 2px rgba(3,5,10,0.85), 0 0 12px rgba(3,5,10,0.9), 0 0 24px rgba(150,185,255,0.4);
   }
-  .hero-word span:nth-child(1), .hero-word span:nth-child(9) { --sw: .5px; --sa: .4; }
-  .hero-word span:nth-child(2), .hero-word span:nth-child(8) { --sw: .6px; --sa: .55; }
-  .hero-word span:nth-child(3), .hero-word span:nth-child(7) { --sw: .7px; --sa: .75; }
-  /* ВАРИАНТЫ НАДПИСИ ДЛЯ СРАВНЕНИЯ: ?word=1|2|3, после выбора лишнее убрать */
-  .w1 .hero-word span { color: #f3f1ec; -webkit-text-stroke: 0; text-shadow: 0 0 2px rgba(3,5,10,.85), 0 0 12px rgba(3,5,10,.9), 0 0 24px rgba(150,185,255,.4); }
-  .w2 .hero-word span { --c: 176,206,255 !important; --sw: .8px !important; --sa: .85 !important; }
-  .w2 .hero-word::before { content: ""; position: absolute; left: 28%; right: 28%; top: -35%; bottom: -35%; background: radial-gradient(closest-side, rgba(3,5,10,.8), rgba(3,5,10,0)); z-index: -1; }
-  .w3 .hero-word span { color: rgba(6,10,20,.28); -webkit-text-stroke: .9px rgba(232,238,255,.95); text-shadow: 0 0 10px rgba(140,180,255,.45); }
+  .hero-word.dust span { color: rgba(214,226,255,0.3); text-shadow: none; } /* тихая подложка: держит форму букв под частицами */
   /* мягкий синий ореол вокруг сферы, как фон сцены в макете */
   .hero-orb::before {
     content: ""; position: absolute; inset: -12%; z-index: -1; pointer-events: none;
@@ -335,7 +328,6 @@
   <nav><a href="/greypaper/en">Greypaper</a><a href="/contributors/en">People</a><a href="/license">CC BY 4.0 license</a></nav>
 </footer>
 
-<script>(function(){var w=new URLSearchParams(location.search).get('word');if(/^[123]$/.test(w))document.documentElement.classList.add('w'+w)})();</script>
 <script src="/planet.js"></script>
 <script src="/thoughts.js"></script>
 <script src="/brand.js"></script>
@@ -407,12 +399,14 @@
     const planet = window.NooPlanet && planetEl ? window.NooPlanet(planetEl, () => { if (reduceMotion && window.__nooHero) window.__nooHero.frameOnce(); }) : null;
     let planetIn = 0, planetT = null; // проявление, если карта догрузилась уже после вступления
     const mind = window.NooThoughts ? window.NooThoughts() : null; // бег мысли, сила телефона
+    const word = document.querySelector('.hero-word');
+    const letters = window.NooWord ? window.NooWord(word, canvas) : null; // слово из частиц
+    let wordOn = false;
     let FA = [{x:0,y:0,a:0},{x:0,y:0,a:0},{x:0,y:0,a:0},{x:0,y:0,a:0},{x:0,y:0,a:0}];
     const CORE = .14;
     const OPEN = 6, HOLD = 3.5, CLOSE = 6, DARK = 1.2, CYCLE = OPEN + HOLD + CLOSE + DARK;
     const FEATHER = .35, TAU = Math.PI * 2;
     const STATIC = true; // true — кольцо всегда видно целиком; false — свет и тень ходят по кругу
-    const word = document.querySelector('.hero-word');
     const layer = document.createElement('canvas'), lc = layer.getContext('2d');
     if (word && !reduceMotion) word.style.opacity = 0; // до первого кадра слово не мелькает
     let S_LINK = 400;
@@ -561,7 +555,7 @@
          загорелась полностью. Волна у всех точек одна. Один раз, ~4,5 с. */
       const T = t0 === null ? 0 : t - t0, INTRO = !reduceMotion && T < 4.9;
       const gI = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.9) / 2.3))) : 1;   // корона и ободок: разгораются, пока точки садятся
-      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 3.6) / 1))) : 1;  // слово
+      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 4) / .9))) : 1;  // слово
       const pA = gI;   // планета проступает вместе со светом: тёмного круга до него нет
       // во время вступления летящие точки рисуются на отдельном слое во весь
       // экран — так они прилетают из-за краёв телефона, а не из-за краёв квадрата
@@ -598,7 +592,7 @@
       const A0 = -Math.PI / 2 + t * .1; // точка A медленно плывёт по кругу
       const cov = mode === 0 ? 0 : mode === 2 ? 1 : mode === 1 ? x / Math.PI : 1 - x / Math.PI;
       const lit = ss(Math.min(1, Math.max(0, (cov - .85) / .15)));
-      if (word) word.style.opacity = (.2 + .8 * lit) * wI;
+      if (word) word.style.opacity = (.2 + .8 * lit) * wI * (wordOn ? 1 - .85 * Math.min(1, inp.a) : 1); // под пальцем частицы букв расходятся — подложка гаснет
       const visAt = (a) => {
         if (mode === 2) return 1;
         if (mode === 0) return 0;
@@ -680,6 +674,10 @@
       // раньше нельзя — в облаке точек был бы виден пустой круг
       const hide = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.7) / 1))) * (earth ? planetIn : 1) : earth ? planetIn : pA;
       if (earth && mind) planet.dust({ co, si, T: INTRO ? T : 99, far: far / R, hide, keep: mind.keep, M: mind.frame(t, co, si, live && inp.a < .3), calm: 1 - Math.min(1, inp.a * 1.4), dpr: pres, tw: t, gx: FX === 'flow' ? inp.gx : 0, gy: FX === 'flow' ? inp.gy : 0, F: FA });
+      { // слово из частиц; на слабом телефоне — обычный текст
+        const on = !!(earth && mind && letters && !mind.weak && planet.word(letters(now), { inn: INTRO ? Math.min(1, Math.max(0, (T - 3.2) / 1.6)) : 1, a: planetIn, dpr: pres, tw: t, F: FA }));
+        if (on !== wordOn && word) { wordOn = on; word.classList.toggle('dust', on); }
+      }
       const fine = earth && mind ? Math.min(1, mind.keep * 4) : 0; // есть мелкие точки — крупные чуть мельче
       const NETR = Math.min(S * .42, (t - inp.since) * S * .35);
       Ln = 0; for (let b = 0; b < BK.length; b++) BK[b].length = 0;
