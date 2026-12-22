@@ -247,6 +247,7 @@
     .side-nav.open .side-nav-toggle span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
   }
 </style>
+<link rel="preload" href="/earth.webp" as="image">
 </head>
 <body>
 
@@ -406,7 +407,8 @@
     const layer = document.createElement('canvas'), lc = layer.getContext('2d');
     if (word && !reduceMotion) word.style.opacity = 0; // до первого кадра слово не мелькает
     let S_LINK = 400;
-    let t0 = null, overlay = null;
+    let t0 = null, tw = null, overlay = null;
+    let Q = []; // точки вступления, которые становятся огнями городов и светом по краю
     let running = false, visible = true, tabVisible = true, raf = null;
     /* Отклик слоя мысли на человека. Три варианта, выбор — ?fx=wave|net|tilt:
        wave — касание пускает волну: точки на её фронте вспыхивают и на миг
@@ -537,13 +539,19 @@
       const cx = S / 2, cy = S / 2, R = S * 0.47;
       const ang = t * .07, co = Math.cos(ang), si = Math.sin(ang);
       const pr = R * .4;
-      if (t0 === null) t0 = t;
+      /* Вступление ждёт карту Земли (не дольше 1,2 с): точкам нужны места городов. */
+      if (tw === null) tw = t;
+      if (t0 === null && (reduceMotion || !planet || planet.ready || planet.failed || t - tw > 1.2)) {
+        t0 = t;
+        if (!reduceMotion && planet && planet.ready) Q = planet.seeds(1300, 520);
+      }
       /* Вступление «слетаются со всех сторон»: точки прилетают из-за краёв
-         экрана и оседают слоем вокруг планеты; когда собрались почти все,
-         загораются корона, ободок и слово. Один раз, ~3,5 с. */
-      const T = t - t0, INTRO = !reduceMotion && T < 4;
-      const gI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.3) / 1))) : 1;   // корона и ободок
-      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.8) / .8))) : 1;  // слово
+         экрана сразу на свои места. Часть садится на города и на край планеты
+         и сама становится их светом, поэтому Земля разгорается вместе с
+         посадкой, без отдельного шага. Один раз, ~3,5 с. */
+      const T = t0 === null ? 0 : t - t0, INTRO = !reduceMotion && T < 4;
+      const gI = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.3) / 1.7))) : 1;   // корона и ободок: разгораются, пока точки садятся
+      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.4) / 1))) : 1;  // слово
       const pA = gI;   // планета проступает вместе со светом: тёмного круга до него нет
       // во время вступления летящие точки рисуются на отдельном слое во весь
       // экран — так они прилетают из-за краёв телефона, а не из-за краёв квадрата
@@ -647,6 +655,23 @@
       inp.gy += ((live ? inp.ty : 0) - inp.gy) * Math.min(1, dt * 2.5);
       const NETR = Math.min(S * .42, (t - inp.since) * S * .35);
       Ln = 0; for (let b = 0; b < BK.length; b++) BK[b].length = 0;
+      // планета заслоняет дальние точки, как только на её месте собрались огни;
+      // раньше нельзя — в облаке точек был бы виден пустой круг
+      const hide = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.1) / .7))) * (earth ? planetIn : 1) : earth ? planetIn : pA;
+      if (oc) {
+        oc.globalCompositeOperation = 'lighter';
+        const rot = .42 - t * .035, qs = Math.max(.75, Math.min(1, S / 480));
+        for (const q of Q) {
+          const e = Math.min(1, Math.max(0, (T - .1 - q.d * .8) / 1.4)); if (e <= 0) continue;
+          const g = planet.project(q, rot), f = 1 - Math.pow(1 - e, 3);
+          const tx = g.x * pr, ty = g.y * pr, l = Math.hypot(tx, ty) || 1, r = far * (1 - f);
+          const a = (.2 + .6 * f) * (1 - ss(Math.min(1, Math.max(0, (T - 1.8 - q.d * .7) / 1.1)))) * Math.min(1, g.z * 6 + (q.rim ? 1 : 0));
+          if (a < .02) continue;
+          const w = q.sz * qs * 3.4 * (1 - .25 * f);
+          oc.globalAlpha = a;
+          oc.drawImage(spr[q.rim ? Math.round(ss(Math.min(1, Math.max(0, .5 - g.x * .9))) * (KB - 1)) : 1], ox + cx + tx + tx / l * r - w / 2, oy + cy + ty + ty / l * r - w / 2, w, w);
+        }
+      }
       for (let i = 0; i < P.length; i++) {
         const p = P[i];
         const x = p.x*co - p.z*si, z = p.x*si + p.z*co;
@@ -717,12 +742,12 @@
             glow = 0;
           }
         }
-        const behind = glow < .05 && fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
-        if (behind && pA >= 1) continue;
+        const behind = glow < .05 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
+        if (behind && hide >= 1) continue;
         // над планетой слой мысли прозрачнее — видны материки и огни; под пальцем — в полную силу
-        const over = planet && planet.ready && Math.hypot(px - cx, py - cy) < pr ? 1 - .58 * pA * (1 - Math.min(1, glow * 2)) : 1;
+        const over = planet && planet.ready && Math.hypot(px - cx, py - cy) < pr ? 1 - .58 * hide * (1 - Math.min(1, glow * 2)) : 1;
         const vis = .06 + .94 * visAt(Math.atan2(py - cy, px - cx));
-        const alpha = Math.min(1, (al + .35 * glow) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1) * over);
+        const alpha = Math.min(1, (al + .35 * glow) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - hide : 1) * over);
         if (live && !behind) {
           if ((FX === 'wave' || FX === 'net') && glow > .3 && Ln < 380) lp(px, py, glow, k, 0, 0);
           else if (FX === 'tilt' && (inp.gx || inp.gy) && Ln < LMAX) lp(px, py, 0, k, bx, by);
@@ -731,13 +756,17 @@
         }
         if (alpha < .02) continue;
         const bi = Math.min(KB - 1, Math.round(k * (KB - 1))) * AB + Math.min(AB - 1, Math.floor(alpha * AB));
-        if (oc && fly < 1) { oc.fillStyle = BKC[bi]; oc.fillRect(ox + px, oy + py, p.sz, p.sz); continue; }
         if (p.ten > .25) {
           const ab = Math.min(AB - 1, Math.floor(Math.min(1, alpha * (1 + p.ten)) * AB));
           if (p.ph * .8 + .2 > RC) { RB[ab].push(px, py, p.sz); continue; } // ещё во вражде
           UB[Math.floor(p.ph * 3) % 3][ab].push(px, py, p.sz); continue;     // уже понял
         }
-        BK[bi].push(px, py, p.sz * (.6 + .4 * dz) * Math.max(.75, Math.min(1, S / 480)));
+        const psz = p.sz * (.6 + .4 * dz) * Math.max(.75, Math.min(1, S / 480));
+        if (oc && fly < 1) { // в полёте точка выглядит ровно так же, как на месте
+          const w = psz * 3.4; oc.globalAlpha = (bi % AB + .5) / AB;
+          oc.drawImage(spr[Math.floor(bi / AB)], ox + px - w / 2, oy + py - w / 2, w, w); continue;
+        }
+        BK[bi].push(px, py, psz);
       }
       ctx.globalCompositeOperation = 'lighter';
       for (let b = 0; b < BK.length; b++) {

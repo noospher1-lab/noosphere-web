@@ -93,5 +93,31 @@ window.NooPlanet = function (canvas, onReady) {
     gl.uniform1f(U.uPl, pl); gl.uniform1f(U.uPx, 2 / (px * k)); gl.uniform1f(U.uK, k);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+  /* Места для точек вступления: n городов (ярче — чаще) на видимой стороне и
+     rim точек по краю планеты. */
+  api.seeds = function (n, rim) {
+    var out = [], c = document.createElement('canvas'), w = 512, h = 256, i, d;
+    try {
+      c.width = w; c.height = h; var g = c.getContext('2d');
+      g.drawImage(img, 0, img.naturalHeight / 2, img.naturalWidth, img.naturalHeight / 2, 0, 0, w, h);
+      d = g.getImageData(0, 0, w, h).data;
+      for (i = 0; i < n * 400 && out.length < n; i++) {
+        var x = Math.random() * w, y = Math.random() * h;
+        if (d[((y | 0) * w + (x | 0)) * 4] / 255 < .12 + Math.random() * .8) continue;
+        var q = { lon: (x / w - .5) * 6.2831853, lat: (.5 - y / h) * 3.1415927, d: Math.random(), sz: .6 + Math.random() * .5 };
+        if (api.project(q, .42).z > .05) out.push(q);
+      }
+    } catch (e) {}
+    for (i = 0; i < rim; i++) out.push({ rim: true, a: Math.random() * 6.2831853, d: Math.random(), sz: .6 + Math.random() * .5 });
+    return out;
+  };
+  /* Та же проекция, что в шейдере: x вправо, y вниз, в радиусах планеты. */
+  var ca = Math.cos(-.30), sa = Math.sin(-.30), cb = Math.cos(.52), sb = Math.sin(.52);
+  api.project = function (q, rot) {
+    if (q.rim) return { x: Math.cos(q.a), y: Math.sin(q.a), z: 0 };
+    var cl = Math.cos(q.lat), mx = cl * Math.sin(q.lon - rot), my = Math.sin(q.lat), mz = cl * Math.cos(q.lon - rot);
+    var y = cb * my - sb * mz, z = sb * my + cb * mz;
+    return { x: ca * mx + sa * y, y: -(-sa * mx + ca * y), z: z };
+  };
   return api;
 };
