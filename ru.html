@@ -93,10 +93,13 @@
   }
   .hero-word span {
     color: var(--bg);
-    -webkit-text-stroke: .8px rgba(var(--c),0.9);
+    -webkit-text-stroke: var(--sw, .8px) rgba(var(--c),var(--sa, .9)); /* контур: в середине, над огнями Земли, ярче; к краям тише */
     text-shadow: 0 0 1px rgb(var(--c)), 0 0 3px rgba(var(--c),0.95),
                  0 0 var(--g) rgba(var(--c),0.6);
   }
+  .hero-word span:nth-child(1), .hero-word span:nth-child(9) { --sw: .5px; --sa: .4; }
+  .hero-word span:nth-child(2), .hero-word span:nth-child(8) { --sw: .6px; --sa: .55; }
+  .hero-word span:nth-child(3), .hero-word span:nth-child(7) { --sw: .7px; --sa: .75; }
   /* мягкий синий ореол вокруг сферы, как фон сцены в макете */
   .hero-orb::before {
     content: ""; position: absolute; inset: -12%; z-index: -1; pointer-events: none;
