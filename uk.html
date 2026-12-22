@@ -555,19 +555,26 @@
       const pA = gI;   // планета проступает вместе со светом: тёмного круга до него нет
       // во время вступления летящие точки рисуются на отдельном слое во весь
       // экран — так они прилетают из-за краёв телефона, а не из-за краёв квадрата
-      let oc = null, ox = 0, oy = 0, far = S * .9;
+      let oc = null, far = S * .9;
       if (INTRO) {
         if (!overlay) {
           overlay = document.createElement('canvas');
           overlay.setAttribute('aria-hidden', 'true');
-          overlay.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:3';
+          overlay.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:3';
           document.body.appendChild(overlay);
         }
-        const od = Math.min(window.devicePixelRatio || 1, 2), vw = window.innerWidth, vh = window.innerHeight;
-        if (overlay.width !== Math.round(vw * od) || overlay.height !== Math.round(vh * od)) { overlay.width = Math.round(vw * od); overlay.height = Math.round(vh * od); }
-        oc = overlay.getContext('2d'); oc.setTransform(od, 0, 0, od, 0, 0); oc.clearRect(0, 0, vw, vh);
-        const rc = canvas.getBoundingClientRect(); ox = rc.left; oy = rc.top;
-        far = Math.hypot(vw, vh) * .6;
+        /* Размер слоя — в пикселях, а не в 100vh: на телефоне 100vh больше видимой
+           высоты на адресную строку, слой растягивался, и точки садились мимо
+           планеты. Положение планеты каждый кадр берём измерением, рисуем в её
+           собственных координатах. */
+        const od = Math.min(window.devicePixelRatio || 1, 2), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+        const ow = Math.round(vw * od), oh = Math.round(vh * od);
+        if (overlay.width !== ow || overlay.height !== oh) { overlay.width = ow; overlay.height = oh; overlay.style.width = vw + 'px'; overlay.style.height = vh + 'px'; }
+        const rc = canvas.getBoundingClientRect(), ro = overlay.getBoundingClientRect();
+        const qx = ow / (ro.width || vw), qy = oh / (ro.height || vh), u = (rc.width || S) / S;
+        oc = overlay.getContext('2d'); oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, ow, oh);
+        oc.setTransform(qx * u, 0, 0, qy * u, (rc.left - ro.left) * qx, (rc.top - ro.top) * qy);
+        far = Math.hypot(vw, vh) * .6 / u;
       } else if (overlay) { overlay.remove(); overlay = null; }
       const el = (t - t0) % CYCLE;
       // mode: 1 — свет расходится от A к B, 2 — всё видно, 3 — тень идёт от B к A, 0 — темно
@@ -669,7 +676,7 @@
           if (a < .02) continue;
           const w = q.sz * qs * 3.4 * (1 - .25 * f);
           oc.globalAlpha = a;
-          oc.drawImage(spr[q.rim ? Math.round(ss(Math.min(1, Math.max(0, .5 - g.x * .9))) * (KB - 1)) : 1], ox + cx + tx + tx / l * r - w / 2, oy + cy + ty + ty / l * r - w / 2, w, w);
+          oc.drawImage(spr[q.rim ? Math.round(ss(Math.min(1, Math.max(0, .5 - g.x * .9))) * (KB - 1)) : 1], cx + tx + tx / l * r - w / 2, cy + ty + ty / l * r - w / 2, w, w);
         }
       }
       for (let i = 0; i < P.length; i++) {
@@ -764,7 +771,7 @@
         const psz = p.sz * (.6 + .4 * dz) * Math.max(.75, Math.min(1, S / 480));
         if (oc && fly < 1) { // в полёте точка выглядит ровно так же, как на месте
           const w = psz * 3.4; oc.globalAlpha = (bi % AB + .5) / AB;
-          oc.drawImage(spr[Math.floor(bi / AB)], ox + px - w / 2, oy + py - w / 2, w, w); continue;
+          oc.drawImage(spr[Math.floor(bi / AB)], px - w / 2, py - w / 2, w, w); continue;
         }
         BK[bi].push(px, py, psz);
       }
