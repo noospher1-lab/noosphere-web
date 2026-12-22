@@ -541,7 +541,7 @@
       const T = t - t0, INTRO = !reduceMotion && T < 4;
       const gI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.3) / 1))) : 1;   // корона и ободок
       const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.8) / .8))) : 1;  // слово
-      const pA = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.9) / 1))) : 1;   // планета: проступает, когда точки почти собрались
+      const pA = gI;   // планета проступает вместе со светом: тёмного круга до него нет
       // во время вступления летящие точки рисуются на отдельном слое во весь
       // экран — так они прилетают из-за краёв телефона, а не из-за краёв квадрата
       let oc = null, ox = 0, oy = 0, far = S * .9;
@@ -601,7 +601,7 @@
         planetIn = reduceMotion ? 1 : ss(Math.min(1, (t - planetT) / .8));
         planet.draw(Math.round(S * Math.min(res, 2)), t, .42 - t * .035, gI * planetIn, pA * planetIn, pr / (S / 2));
       }
-      if (!earth) { // запасной вид без WebGL
+      if (!planet || planet.failed) { // запасной вид — только если WebGL нет; пока карта грузится, круга не рисуем
       const sun = ctx.createRadialGradient(cx, cy, pr * .9, cx, cy, pr * 1.9);
       sun.addColorStop(0, 'rgba(255,240,210,' + ((.5 + .35 * lit) * gI) + ')');
       sun.addColorStop(.12, 'rgba(246,214,160,' + ((.25 + .2 * lit) * gI) + ')');
@@ -609,7 +609,7 @@
       ctx.globalCompositeOperation = 'lighter';
       sliced((c) => {
         c.globalCompositeOperation = 'lighter';
-        c.fillStyle = sun; c.beginPath(); c.arc(cx, cy, pr * 1.9, 0, TAU); c.fill();
+        c.fillStyle = sun; c.beginPath(); c.arc(cx, cy, pr * 1.9, 0, TAU); c.arc(cx, cy, pr - .5, 0, TAU, true); c.fill();
       });
       ctx.globalCompositeOperation = 'source-over';
       // планета
@@ -717,7 +717,7 @@
         const behind = glow < .05 && fly > .98 && z < 0 && Math.hypot(px - cx, py - cy) < pr; // за планетой
         if (behind && pA >= 1) continue;
         // над планетой слой мысли прозрачнее — видны материки и огни; под пальцем — в полную силу
-        const over = planet && planet.ready && Math.hypot(px - cx, py - cy) < pr ? .42 + .58 * Math.min(1, glow * 2) : 1;
+        const over = planet && planet.ready && Math.hypot(px - cx, py - cy) < pr ? 1 - .58 * pA * (1 - Math.min(1, glow * 2)) : 1;
         const vis = .06 + .94 * visAt(Math.atan2(py - cy, px - cx));
         const alpha = Math.min(1, (al + .35 * glow) * 1.25 * vis * (.25 + .75 * fly) * (behind ? 1 - pA : 1) * over);
         if (live && !behind) {

@@ -56,14 +56,14 @@ window.NooPlanet = function (canvas, onReady) {
   '  c+=(vec3(1.,.70,.34)*city*.95+vec3(1.,.92,.74)*city*city*.9)*(1.-cl*.65)*(1.-day)*tw*smoothstep(.02,.35,z);',
   '  float fr=pow(1.-z,3.2);c+=mix(BLUE,GOLD,side)*fr*.75+vec3(1.,.97,.9)*pow(1.-z,11.)*.55;',
   '  c*=mix(.35,1.,uGlow);',
-  '  col=mix(col,c,disc);al=disc*uPl;col*=mix(1.,uPl,disc);',
+  '  col=mix(col,c*uPl,disc);al=disc*uPl;',
   ' }',
   ' col=1.-exp(-col*1.25);',
   ' col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*step(.004,col.b+col.r);', // без ступеней на градиенте
   ' gl_FragColor=vec4(max(col,0.),al);}'
   ].join('\n');
   function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (console.warn(gl.getShaderInfoLog(s)), null); }
-  var U, api = { ready: false }, img = new Image();
+  var U, api = { ready: false, failed: false }, img = new Image();
   function init() {
     var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return false;
     var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
@@ -80,10 +80,11 @@ window.NooPlanet = function (canvas, onReady) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return true;
   }
-  img.onload = function () { if (init()) { api.ready = true; if (onReady) onReady(); } };
+  img.onload = function () { if (init()) api.ready = true; else api.failed = true; if (onReady) onReady(); };
+  img.onerror = function () { api.failed = true; if (onReady) onReady(); };
   img.src = '/earth.webp';
-  canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); api.ready = false; });
-  canvas.addEventListener('webglcontextrestored', function () { api.ready = init(); });
+  canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); api.ready = false; api.failed = true; });
+  canvas.addEventListener('webglcontextrestored', function () { api.ready = init(); api.failed = !api.ready; });
   /* k — радиус планеты в долях половины холста; rot — долгота, обращённая к зрителю */
   api.draw = function (px, t, rot, glow, pl, k) {
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
