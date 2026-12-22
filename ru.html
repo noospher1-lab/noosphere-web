@@ -100,6 +100,11 @@
   .hero-word span:nth-child(1), .hero-word span:nth-child(9) { --sw: .5px; --sa: .4; }
   .hero-word span:nth-child(2), .hero-word span:nth-child(8) { --sw: .6px; --sa: .55; }
   .hero-word span:nth-child(3), .hero-word span:nth-child(7) { --sw: .7px; --sa: .75; }
+  /* ВАРИАНТЫ НАДПИСИ ДЛЯ СРАВНЕНИЯ: ?word=1|2|3, после выбора лишнее убрать */
+  .w1 .hero-word span { color: #f3f1ec; -webkit-text-stroke: 0; text-shadow: 0 0 2px rgba(3,5,10,.85), 0 0 12px rgba(3,5,10,.9), 0 0 24px rgba(150,185,255,.4); }
+  .w2 .hero-word span { --c: 176,206,255 !important; --sw: .8px !important; --sa: .85 !important; }
+  .w2 .hero-word::before { content: ""; position: absolute; left: 28%; right: 28%; top: -35%; bottom: -35%; background: radial-gradient(closest-side, rgba(3,5,10,.8), rgba(3,5,10,0)); z-index: -1; }
+  .w3 .hero-word span { color: rgba(6,10,20,.28); -webkit-text-stroke: .9px rgba(232,238,255,.95); text-shadow: 0 0 10px rgba(140,180,255,.45); }
   /* мягкий синий ореол вокруг сферы, как фон сцены в макете */
   .hero-orb::before {
     content: ""; position: absolute; inset: -12%; z-index: -1; pointer-events: none;
@@ -330,6 +335,7 @@
   <nav><a href="/greypaper/ru">Грейпейпер</a><a href="/contributors/ru">Люди</a><a href="/license">Лицензия CC BY 4.0</a></nav>
 </footer>
 
+<script>(function(){var w=new URLSearchParams(location.search).get('word');if(/^[123]$/.test(w))document.documentElement.classList.add('w'+w)})();</script>
 <script src="/planet.js"></script>
 <script src="/thoughts.js"></script>
 <script src="/brand.js"></script>
