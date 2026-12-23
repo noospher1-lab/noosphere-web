@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Noosphere — инструмент прямой демократии</title>
-<meta name="description" content="Демократия — это не про выборы. Это про ответственность за свою жизнь, за будущее наших детей и всей планеты. Разбираешься в проблеме целиком, видишь все позиции, голосуешь.">
+<meta name="description" content="Noosphere — открытая карта аргументов, на которой люди разбирают общие проблемы и голосуют за решения. Демократия — это не про выборы. Это про ответственность за свою жизнь и будущее наших детей.">
 <link rel="canonical" href="https://noosphere.live/ru">
 <link rel="alternate" hreflang="ru" href="https://noosphere.live/ru">
 <link rel="alternate" hreflang="uk" href="https://noosphere.live/uk">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Noosphere">
 <meta property="og:url" content="https://noosphere.live/ru">
 <meta property="og:title" content="Noosphere — инструмент прямой демократии">
-<meta property="og:description" content="Демократия — это не про выборы. Это про ответственность за свою жизнь, за будущее наших детей и всей планеты. Разбираешься в проблеме целиком, видишь все позиции, голосуешь.">
+<meta property="og:description" content="Noosphere — открытая карта аргументов, на которой люди разбирают общие проблемы и голосуют за решения. Демократия — это не про выборы. Это про ответственность за свою жизнь и будущее наших детей.">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:image" content="https://noosphere.live/og-ru.png">
 <meta property="og:image:width" content="1200">
@@ -75,7 +75,7 @@
   /* Затмение: надпись лежит на экваторе сферы. Буквы — тёмные силуэты на
      фоне ядра, подсвеченные по краю цветом той части сферы, перед которой
      стоят: слева голубым, у шва белым, справа бронзой. */
-  .hero-orb { position: relative; margin-bottom: -4vh; }
+  .hero-orb { position: relative; margin-bottom: -11vh; } /* внизу холста только редкие точки — текст подходит ближе к планете */
   #heroCanvas {
     width: min(88vw, 62svh, 560px);
     height: min(88vw, 62svh, 560px);
@@ -118,12 +118,18 @@
     font-size: clamp(15px, 2.1vw, 19px); line-height: 1.55;
     color: var(--body);
   }
+  /* Что это такое — одной фразой. Светлее строки над ней: её читают второй. */
+  .hero-what {
+    margin: 20px 0 0; max-width: 46ch;
+    font-size: clamp(16px, 2.1vw, 20px); line-height: 1.5; color: var(--text); text-wrap: balance;
+  }
   /* Низкие окна: под сферой теперь стоит текст, а не одна строка. Размер
      сферы не трогаем — сжимаем типографику, а указатель прокрутки убираем
      там, где он всё равно упёрся бы в текст. */
   @media (max-height: 780px) {
     .hero-line { font-size: clamp(22px, 3.2vw, 30px); margin-top: 18px; }
-    .hero-sub { font-size: clamp(14px, 1.9vw, 16px); margin-top: 12px; max-width: 62ch; }
+    .hero-sub { font-size: clamp(14px, 1.9vw, 16px); margin-top: 10px; max-width: 62ch; }
+    .hero-what { font-size: clamp(15px, 1.9vw, 17px); margin-top: 14px; }
   }
   /* Узкие экраны: трекинг в 0.34em растягивает лого почти во всю ширину, и
      заголовок под ним слипается с ним даже при том же отступе, что на
@@ -140,7 +146,7 @@
     .hero {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
-      grid-template-rows: minmax(54px, 1fr) auto auto auto minmax(8px, 1fr);
+      grid-template-rows: minmax(50px, 1fr) auto auto auto auto minmax(6px, 1fr);
       column-gap: 4vw;
       align-items: start;
       text-align: left;
@@ -155,30 +161,38 @@
       margin: 0;
     }
     .hero-word { font-size: min(clamp(16px, 2.6vw, 26px), calc(var(--orb, 999px) * 0.106)); letter-spacing: 0.28em; padding-left: 0.28em; }
-    .hero-line { grid-column: 2; grid-row: 2; margin: 0; font-size: clamp(19px, 2.9vw, 28px); }
+    .hero-line { grid-column: 2; grid-row: 2; margin: 0; font-size: clamp(17px, 2.35vw, 26px); }
     .hero-sub { grid-column: 2; grid-row: 3; margin: 10px 0 0; font-size: clamp(13px, 1.8vw, 16px); line-height: 1.5; }
+    .hero-what { grid-column: 2; grid-row: 4; margin: 10px 0 0; font-size: clamp(14px, 1.9vw, 17px); text-wrap: pretty; }
   }
-  .hero-cta { margin: 32px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative; z-index: 1; }
+  .hero-cta { margin: 28px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative; z-index: 1; }
   .hero-cta .btn { min-width: 260px; }
   .cta-alt { margin: 0; font-size: 16px; color: var(--body); }
-  .hero-line, .hero-sub { position: relative; z-index: 1; }
+  .hero-line, .hero-sub, .hero-what { position: relative; z-index: 1; }
   /* Пока не началось вступление — чистая темнота: ни слова, ни фраз раньше сферы.
      Класс lit ставит сфера, когда почти собралась. Не поставила за 8 с (скрипт не
      загрузился) — текст проступает сам. */
   .js .hero-word { opacity: 0; }
-  .js .hero-line, .js .hero-sub, .js .hero-cta, .js .ticker { opacity: 0; animation: hero-in 1.2s 8s ease forwards; }
-  .js.lit .hero-line, .js.lit .hero-sub, .js.lit .hero-cta, .js.lit .ticker { animation: hero-in 1.3s cubic-bezier(.35,0,.3,1) .1s both; }
-  .js.lit .hero-sub { animation-delay: .4s; } .js.lit .hero-cta { animation-delay: .7s; } .js.lit .ticker { animation-delay: 1s; }
+  .js .hero-line, .js .hero-sub, .js .hero-what, .js .hero-cta, .js .ticker { opacity: 0; animation: hero-in 1.2s 8s ease forwards; }
+  .js.lit .hero-line, .js.lit .hero-sub, .js.lit .hero-what, .js.lit .hero-cta, .js.lit .ticker { animation: hero-in 1.3s cubic-bezier(.35,0,.3,1) .1s both; }
+  .js.lit .hero-sub { animation-delay: .4s; } .js.lit .hero-what { animation-delay: .7s; } .js.lit .hero-cta { animation-delay: .9s; } .js.lit .ticker { animation-delay: 1s; }
   @keyframes hero-in { from { opacity: 0; } to { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .js .hero-line, .js .hero-sub, .js .hero-cta, .js .ticker { animation: none !important; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .js .hero-line, .js .hero-sub, .js .hero-what, .js .hero-cta, .js .ticker { animation: none !important; opacity: 1; } }
   /* ---------- бегущая строка вопросов ---------- */
   .ticker {
-    align-self: stretch; margin: 44px -22px 0; position: relative; z-index: 1;
+    align-self: stretch; margin: 34px -22px 0; position: relative; z-index: 1;
     overflow: hidden; padding: 18px 0;
     border-top: 1px solid rgba(183,197,212,.12); border-bottom: 1px solid rgba(183,197,212,.12);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
             mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
+  /* лента вопросов должна попадать на первый экран: на низком экране ужимаем сферу и отступы */
+  @media (max-height: 780px) {
+    .hero-cta { margin-top: 22px; }
+    .ticker { margin-top: 26px; padding: 15px 0; }
+  }
+  @media (min-height: 501px) and (max-height: 780px) and (min-width: 641px) { #heroCanvas { width: min(88vw, 55svh, 560px); height: min(88vw, 55svh, 560px); } }
+  @media (max-height: 680px) and (max-width: 640px) { #heroCanvas { width: min(80vw, 46svh); height: min(80vw, 46svh); } }
   .ticker { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
   .ticker.dragging { cursor: grabbing; }
   .ticker-track { display: flex; width: max-content; will-change: transform; }
@@ -193,11 +207,11 @@
     background: #f6deaa; box-shadow: 0 0 8px rgba(246,222,170,.6);
   }
   @media (orientation: landscape) and (max-height: 500px) {
-    .ticker { grid-column: 2; grid-row: 5; margin: 14px 0 0; padding: 10px 0; }
+    .ticker { grid-column: 2; grid-row: 6; margin: 14px 0 0; padding: 8px 0; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
-    .hero-cta { grid-column: 2; grid-row: 4; align-items: flex-start; margin-top: 16px; gap: 10px; }
-    .hero-cta .btn { min-height: 46px; min-width: 0; padding: 0 34px; }
+    .hero-cta { grid-column: 2; grid-row: 5; align-items: flex-start; margin-top: 14px; gap: 10px; }
+    .hero-cta .btn { min-height: 44px; min-width: 0; padding: 0 34px; }
     .cta-alt { font-size: 14px; }
   }
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
@@ -287,10 +301,11 @@
     <canvas id="heroCanvas" aria-hidden="true"></canvas>
     <div class="hero-word" role="img" aria-label="Noosphere"><span style="--c:120,172,255;--g:10px">N</span><span style="--c:140,180,242;--g:12px">O</span><span style="--c:183,197,212;--g:14px">O</span><span style="--c:226,214,183;--g:16px">S</span><span style="--c:246,222,170;--g:18px">P</span><span style="--c:226,214,183;--g:16px">H</span><span style="--c:183,197,212;--g:14px">E</span><span style="--c:140,180,242;--g:12px">R</span><span style="--c:120,172,255;--g:10px">E</span></div>
   </div>
-  <h1 class="hero-line">Демократия&nbsp;— это не&nbsp;про&nbsp;<em>выборы.</em></h1>
-  <p class="hero-sub">Это про ответственность за свою жизнь, за будущее наших детей и всей планеты.</p>
+  <h1 class="hero-line">Демократия&nbsp;— это не&nbsp;про&nbsp;выборы.<br>Это про&nbsp;<em>ответственность</em></h1>
+  <p class="hero-sub">за свою жизнь, за&nbsp;будущее наших детей и&nbsp;всей планеты.</p>
+  <p class="hero-what">Noosphere&nbsp;— открытая карта аргументов. На&nbsp;ней люди разбирают общие проблемы и&nbsp;голосуют за&nbsp;решения.</p>
   <div class="hero-cta">
-    <a class="btn" href="/greypaper/ru">Читать грейпейпер</a>
+    <a class="btn" href="#how">Как это работает</a>
   </div>
   <div class="ticker" role="region" aria-label="Вопросы">
     <div class="ticker-track">
@@ -303,26 +318,86 @@
 <main class="page home">
 
   <section class="section" id="about">
-    <p class="lead">Решение в Пекине меняет цены в Нью-Йорке. Решение в Вашингтоне бьёт по экономике Европы. Война в Европе оставляет без хлеба Африку. А голодные дети в Конго спускаются в шахты за кобальтом для смартфона, который ты сейчас держишь в руках.</p>
-    <p class="lead">Система, где за нас решают представители, больше не работает. Пора брать ответственность за наше будущее в свои руки.</p>
-    <p class="statement">Noosphere — базовый инструмент прямой осведомлённой демократии для миллиардов людей.</p>
+    <p class="lead">Решение в&nbsp;Пекине меняет цены в&nbsp;Нью-Йорке. Решение в&nbsp;Вашингтоне бьёт по&nbsp;экономике Европы. Война в&nbsp;Европе оставляет без&nbsp;хлеба Африку. А&nbsp;голодные дети в&nbsp;Конго спускаются в&nbsp;шахты за&nbsp;кобальтом для смартфона, который ты&nbsp;сейчас держишь в&nbsp;руках.</p>
+    <p class="lead">Система, где за&nbsp;нас решают представители, больше не&nbsp;работает. Пора брать ответственность за&nbsp;наше будущее в&nbsp;свои руки.</p>
+    <p class="statement">Noosphere&nbsp;— базовый инструмент <em class="c-blue">прямой</em> <em class="c-gold">осведомлённой</em> демократии для миллиардов людей.</p>
+    <dl class="terms">
+      <div><dt class="c-blue">Прямая</dt><dd>Решают люди, которых это касается. Участвует каждый, кто хочет.</dd></div>
+      <div><dt class="c-gold">Осведомлённая</dt><dd>Разбираешься в&nbsp;проблеме целиком, видишь все позиции и&nbsp;только потом голосуешь.</dd></div>
+    </dl>
+    <p class="lead">Наша гипотеза: такие решения будут качественнее, чем в&nbsp;любой из&nbsp;существующих систем.</p>
   </section>
 
   <section class="section" id="opens">
     <h2>Какие возможности это открывает</h2>
     <ul class="list big">
-      <li>Остановить войны решением людей, которых они касаются, без политиков.</li>
-      <li>Радикально снизить коррупцию: каждое решение и его основания видны всем.</li>
-      <li>Самим принимать законы и менять те, которые не работают.</li>
-      <li>Договориться с теми, кого политики назначили твоими врагами.</li>
-      <li>Понять, где ошибался ты сам.</li>
+      <li>Остановить войны решением людей, которых они касаются, без&nbsp;политиков.</li>
+      <li>Радикально снизить коррупцию: каждое решение и&nbsp;его основания видны всем.</li>
+      <li>Самим принимать законы и&nbsp;менять те, которые не&nbsp;работают.</li>
+      <li>Договориться с&nbsp;теми, кого политики назначили твоими врагами.</li>
+      <li>Понять, где ошибался ты&nbsp;сам.</li>
     </ul>
   </section>
 
   <section class="section" id="how">
-    <h2>Как</h2>
-    <p class="lead">Разбираешься в проблеме целиком, видишь все позиции, голосуешь.</p>
-    <p class="lead">Код платформы будет открытым. Как устроена система — в <a href="/greypaper/ru">грейпейпере</a>.</p>
+    <h2>Как это работает</h2>
+    <ol class="list steps">
+      <li>Рассказываешь, что думаешь, голосом или текстом. Твоего имени система не&nbsp;знает.</li>
+      <li>ИИ&#8209;фасилитатор спрашивает и&nbsp;уточняет. Он не&nbsp;спорит и&nbsp;не&nbsp;торопит. На&nbsp;карту попадает только то, что ты подтвердил.</li>
+      <li>Видишь, какие возражения уже есть против твоей мысли и&nbsp;на&nbsp;чём держатся другие позиции. Мнение можно изменить в&nbsp;любой момент.</li>
+      <li>Голосуешь за&nbsp;решение.</li>
+    </ol>
+    <figure class="amap" aria-labelledby="map-q">
+      <figcaption>
+        <h3>Открытая карта аргументов</h3>
+        <p>Пример. В&nbsp;новой версии доводы будут добавлять участники.</p>
+      </figcaption>
+      <p class="amap-q" id="map-q">Могут ли обычные люди сами принимать решения, которые сейчас принимают политики?</p>
+      <div class="amap-cols">
+      <section class="pos">
+        <h4>Да, если видят вопрос целиком</h4>
+        <div class="fold"><ul class="args" id="pos-1">
+          <li class="k-for"><b>За</b>Жить с&nbsp;последствиями им самим, поэтому и&nbsp;ошибиться страшнее.</li>
+          <li class="k-fact"><b>Факт</b>29&nbsp;ноября 2026&nbsp;года граждане Швейцарии голосовали, смягчать&nbsp;ли правила продажи оружия другим странам. Согласились 54% проголосовавших. <a href="https://popular-votes.admin.ch/en/details?proposalId=6930" target="_blank" rel="noopener">admin.ch</a></li>
+          <li class="k-con"><b>Против</b>Побеждает тот, у&nbsp;кого больше денег на&nbsp;рекламу. По&nbsp;словам швейцарских «зелёных», чашу весов склонила многомиллионная кампания оружейной отрасли. <a href="https://www.swissinfo.ch/eng/swiss-democracy/swiss-voters-agree-to-loosen-arms-export-rules/92443538" target="_blank" rel="noopener">swissinfo.ch</a></li>
+          <li class="k-ans"><b>Ответ</b>Поэтому рядом с&nbsp;каждой позицией должно быть видно, кто за&nbsp;ней стоит и&nbsp;кто за&nbsp;неё платит.</li>
+        </ul></div>
+      </section>
+      <section class="pos">
+        <h4>Нет, это работа специалистов</h4>
+        <div class="fold"><ul class="args" id="pos-2">
+          <li class="k-for"><b>За</b>В&nbsp;энергетике или медицине без подготовки легко ошибиться, и&nbsp;ошибка обойдётся дорого.</li>
+          <li class="k-con"><b>Против</b>Специалист посчитает, чем закончится каждый вариант. Какой выбрать, зависит от&nbsp;того, как люди хотят жить.</li>
+          <li class="k-for"><b>За</b>Большинство не&nbsp;придёт, и&nbsp;решать будут самые активные.</li>
+          <li class="k-fact"><b>Факт</b>В&nbsp;Швейцарии на&nbsp;одно голосование в&nbsp;среднем приходит меньше половины избирателей. Но&nbsp;за&nbsp;двадцать голосований хотя&nbsp;бы раз пришли больше 90%. <a href="https://www.swissinfo.ch/eng/yes-no-or-sometimes-_most-swiss-do-actually-vote/41963568" target="_blank" rel="noopener">swissinfo.ch</a></li>
+        </ul></div>
+      </section>
+      <section class="pos">
+        <h4>Да, но только в своём городе</h4>
+        <div class="fold"><ul class="args" id="pos-3">
+          <li class="k-for"><b>За</b>Свою улицу и&nbsp;школу люди знают сами. Про оборону они знают то, что им показали.</li>
+          <li class="k-con"><b>Против</b>Война и&nbsp;налоги касаются каждого не&nbsp;меньше, чем ремонт улицы.</li>
+          <li class="k-open"><b>Пока без ответа</b>Кто определит, какой вопрос местный, а&nbsp;какой общий?</li>
+        </ul></div>
+      </section>
+      </div>
+      <p class="amap-you">Твоего варианта нет? <a href="https://t.me/noosphere1">Напиши его</a></p>
+    </figure>
+    <p class="lead">Читать карту сможет любой, без&nbsp;регистрации.</p>
+    <a class="btn" href="/greypaper/ru">Читать грейпейпер</a>
+  </section>
+
+  <section class="section" id="noosphere">
+    <h2>Что такое ноосфера</h2>
+    <p class="lead">Ноосфера значит «сфера разума». В&nbsp;1944&nbsp;году, посреди мировой войны, Владимир Вернадский писал, что люди становятся силой, способной перестроить Землю в&nbsp;интересах всего свободно мыслящего человечества.</p>
+    <p class="lead">Тогда никто не&nbsp;смог&nbsp;бы выслушать миллион человек. Теперь это возможно. ИИ может поговорить с&nbsp;каждым на&nbsp;его языке и&nbsp;собрать похожие мысли вместе. Телефон может подтвердить по&nbsp;паспорту, что за&nbsp;голосом стоит один настоящий человек, и&nbsp;не&nbsp;раскрыть его имени. Записи можно хранить в&nbsp;открытом журнале, где подмену увидит любой.</p>
+    <blockquote class="statement">«Оно в&nbsp;наших руках. Мы&nbsp;его не&nbsp;выпустим».<cite>Владимир Вернадский о&nbsp;будущем, 1944</cite></blockquote>
+  </section>
+
+  <section class="section" id="now">
+    <h2>Где мы сейчас</h2>
+    <p class="lead">Первый прототип подсказал, какой должна быть новая версия. Сейчас мы её делаем: разговор с&nbsp;ИИ&#8209;фасилитатором и&nbsp;открытую карту аргументов. Код платформы будет открытым.</p>
+    <p class="lead">Нам нужны <a href="/contributors/ru">технический сооснователь, советники и&nbsp;критики</a>.</p>
   </section>
 
 </main>
@@ -1049,6 +1124,7 @@
   measure();
 })();
 </script>
+<script src="/map.js"></script>
 <script src="/track.js"></script>
 </body>
 </html>

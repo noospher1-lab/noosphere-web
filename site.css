@@ -63,7 +63,6 @@ ol.list li::before { content: counter(n); width: auto; height: auto; background:
 .toc a { display: block; padding: 7px 0; font-family: var(--display); font-size: 16px; line-height: 1.35; color: var(--muted); text-decoration: none; transition: color .25s; }
 .toc a:hover, .toc a.active { color: var(--text); }
 .page.home { padding-top: 40px; }
-@media (min-width: 760px) { #how .lead { font-size: 19px; } #how .lead:first-of-type { white-space: nowrap; } } /* первая фраза — в одну строку */
 /* Главная на широком экране: колонка и шрифт крупнее, длина строки та же (~65–70 знаков) */
 @media (min-width: 1200px) {
   .page.home, .contact { max-width: 860px; }
@@ -71,8 +70,74 @@ ol.list li::before { content: counter(n); width: auto; height: auto; background:
   .page.home .statement { font-size: 36px; }
   .page.home h2 { font-size: 44px; }
   .page.home .list.big li { font-size: 23px; }
-  #how .lead { font-size: 21px; }
 }
+/* ---------- главная: что такое Noosphere ---------- */
+.statement em { font-style: normal; }
+.statement cite { display: block; margin-top: 12px; font-family: var(--sans); font-style: normal; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.c-blue { color: #8ab6ff; }
+.c-gold { color: #f6deaa; }
+.terms { margin: 30px 0 34px; display: grid; gap: 22px 44px; }
+.terms dt { font-family: var(--display); font-size: 21px; line-height: 1.3; margin-bottom: 4px; }
+.terms dd { color: #d3dbe6; text-wrap: pretty; }
+.list.steps { margin: 4px 0 0; }
+.list.steps li { font-size: clamp(17px, 2vw, 19px); line-height: 1.55; color: #d3dbe6; margin-bottom: 16px; }
+#how > .btn { margin-top: 10px; }
+@media (min-width: 760px) { .terms { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1200px) { .terms dt { font-size: 24px; } .terms dd { font-size: 19px; line-height: 1.6; } .page.home .list.steps li { font-size: 21px; } }
+
+/* ---------- главная: пример карты аргументов ----------
+   Вопрос, от него позиции, под каждой доводы. Нити между ними рисует map.js
+   частицами, как на сфере; без него видны тонкие линии. На телефоне позиции
+   раскрываются нажатием. --nx, --ny — где стоит точка узла, map.js берёт их
+   отсюда же. */
+.amap { position: relative; margin: 64px 0 56px; --nx: 5px; --ny: 13px; }
+.amap > canvas { position: absolute; pointer-events: none; }
+.amap > *:not(canvas) { position: relative; }
+.amap figcaption { margin-bottom: 34px; }
+.amap figcaption h3 { margin: 0 0 4px; font-size: clamp(22px, 3vw, 28px); font-weight: 400; }
+.amap figcaption p { margin: 0; font-size: 15px; color: var(--muted); }
+.amap-q { margin: 0; padding-bottom: 30px; font-family: var(--display); font-size: clamp(21px, 2.6vw, 28px); line-height: 1.3; color: var(--text); text-wrap: balance; }
+.amap .pos { position: relative; }
+.amap .pos h4 { display: flow-root; position: relative; margin: 0; font-family: var(--display); color: var(--text); text-wrap: balance; padding: 0 0 18px 28px; font-size: 20px; line-height: 27px; font-weight: 500; }
+.amap .pos h4 button { display: block; position: relative; width: calc(100% + 28px); margin: -12px 0 -12px -28px; padding: 12px 34px 12px 28px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.amap .pos h4 button::after { content: ''; position: absolute; right: 8px; top: 20px; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .35s, border-color .25s; }
+.amap .pos h4 button[aria-expanded="true"]::after { transform: translateY(5px) rotate(-135deg); }
+.amap .pos h4 button:hover::after { border-color: var(--text); }
+.amap .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .55s cubic-bezier(.35,0,.2,1); }
+.amap .fold > ul { min-height: 0; overflow: hidden; }
+.amap .shut .fold { grid-template-rows: 0fr; }
+.amap .shut .fold > ul { visibility: hidden; transition: visibility 0s .55s; }
+.amap .args { list-style: none; }
+.amap .args li { position: relative; padding: 0 0 20px 28px; font-size: 16.5px; line-height: 1.52; color: #d3dbe6; text-wrap: pretty; }
+.amap .args b { display: block; font-family: var(--display); font-weight: 500; font-size: 15px; line-height: 26px; letter-spacing: .02em; color: var(--c); }
+.amap .args a, .amap-you a { color: var(--text); text-decoration: none; padding-bottom: 1px; background: var(--eclipse) 0 100% / 100% 1px no-repeat; }
+.amap .args a { font-size: 15px; color: #b7c5d4; }
+.amap .args a, .amap-you a { white-space: nowrap; }
+.amap .args a:hover, .amap-you a:hover { color: #fff; }
+.amap-you { margin: 0; padding: 2px 0 0 28px; font-size: 17px; color: var(--body); }
+.k-for { --c: #8ab6ff; } .k-con { --c: #ff9a88; } .k-fact { --c: #f6deaa; } .k-ans { --c: #7fe0cf; } .k-open { --c: #bda6ff; }
+/* узлы */
+.amap .pos h4::before, .amap .args li::before, .amap-you::before { content: ''; position: absolute; border-radius: 50%; }
+.amap .pos h4::before { left: calc(var(--nx) - 5px); top: calc(var(--ny) - 5px); width: 10px; height: 10px; background: #eef2f8; }
+.amap .args li::before { left: calc(var(--nx) - 3.5px); top: calc(var(--ny) - 3.5px); width: 7px; height: 7px; background: var(--c); }
+.amap .args .k-open::before, .amap-you::before { background: var(--bg); box-shadow: 0 0 0 1.5px var(--c); }
+.amap-you::before { --c: #b7c5d4; left: calc(var(--nx) - 4px); top: calc(var(--ny) - 2px); width: 8px; height: 8px; }
+/* линии, пока нет частиц */
+.amap:not(.live) .pos::after { content: ''; position: absolute; left: var(--nx); top: var(--ny); bottom: 0; width: 1px; background: rgba(138,182,255,.28); z-index: -1; }
+/* появление: узлы и слова проступают, когда до них доходит свет */
+.amap .wait { opacity: 0; }
+.amap .in { opacity: 1; transition: opacity .7s ease; }
+@media (min-width: 960px) {
+  .amap { width: min(1120px, calc(100vw - 72px)); left: 50%; transform: translateX(-50%); margin: 84px 0 76px; }
+  .amap figcaption { margin-bottom: 44px; }
+  .amap-q { max-width: 25em; padding-bottom: 104px; }
+  .amap-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 48px; }
+  .amap .pos h4 { font-size: 21px; min-height: 72px; }
+  .amap-you { padding-top: 30px; }
+  .amap-you::before { top: calc(var(--ny) + 26px); }
+}
+@media (prefers-reduced-motion: reduce) { .amap .fold, .amap .fold > ul, .amap .in { transition: none !important; } }
+
 .contact { max-width: var(--maxw); margin: 0 auto; padding: 30px 22px 0; text-align: center; }
 .contact h2 { margin-bottom: 14px; }
 .contact p { margin-bottom: 30px; }
