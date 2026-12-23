@@ -548,7 +548,7 @@
       const light = mind && mind.weak; // слабому телефону подробная карта не нужна
       const primed = !planet || planet.failed || light || planet.prime();
       if (t0 === null && (reduceMotion || !planet || planet.failed || (planet.ready && primed) || t - tw > (planet.ready ? 3 : 4))) {
-        t0 = t;
+        t0 = t; window.__nooT0 = now; // знак в шапке летит в той же волне
         if (!reduceMotion && planet && planet.ready) Q = planet.seeds(1300, 520);
       }
       /* Вступление «слетаются со всех сторон»: точки прилетают из-за краёв
