@@ -161,29 +161,17 @@
   .hero-cta .btn { min-width: 260px; }
   .cta-alt { margin: 0; font-size: 16px; color: var(--body); }
   .hero-line, .hero-sub { position: relative; z-index: 1; }
-  /* ---------- бегущая строка вопросов ---------- */
-  .ticker {
-    align-self: stretch; margin: 44px -22px 0; position: relative; z-index: 1;
-    overflow: hidden; padding: 18px 0;
-    border-top: 1px solid rgba(183,197,212,.12); border-bottom: 1px solid rgba(183,197,212,.12);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  /* ---------- вопросы из дымки (questions.js) ---------- */
+  .asks {
+    align-self: stretch; margin: 52px 0 0; position: relative; z-index: 1; min-height: 64px;
+    font-family: var(--display); font-weight: 400; font-size: clamp(21px, 2.2vw, 27px); line-height: 1.36;
+    color: var(--text); text-align: center; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   }
-  .ticker { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-  .ticker.dragging { cursor: grabbing; }
-  .ticker-track { display: flex; width: max-content; will-change: transform; }
-  .ticker-list { display: flex; list-style: none; margin: 0; padding: 0; }
-  .ticker-list li {
-    display: flex; align-items: center; white-space: nowrap;
-    font-family: var(--display); font-weight: 400; font-size: clamp(17px, 2vw, 22px);
-    color: var(--text); padding: 0 0 0 28px;
-  }
-  .ticker-list li::after {
-    content: ""; width: 5px; height: 5px; border-radius: 50%; margin-left: 28px;
-    background: #f6deaa; box-shadow: 0 0 8px rgba(246,222,170,.6);
-  }
+  .asks ul { list-style: none; margin: 0; padding: 0; }
+  .asks.live ul { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .asks canvas { position: absolute; pointer-events: none; max-width: none; }
   @media (orientation: landscape) and (max-height: 500px) {
-    .ticker { grid-column: 2; grid-row: 5; margin: 14px 0 0; padding: 10px 0; }
+    .asks { grid-column: 2; grid-row: 5; margin: 26px 0 0; font-size: 18px; min-height: 50px; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
     .hero-cta { grid-column: 2; grid-row: 4; align-items: flex-start; margin-top: 16px; gap: 10px; }
@@ -282,11 +270,8 @@
   <div class="hero-cta">
     <a class="btn" href="/greypaper/en">Read the greypaper</a>
   </div>
-  <div class="ticker" role="region" aria-label="Questions">
-    <div class="ticker-track">
-      <ul class="ticker-list"><li>Who decides when the war ends?</li><li>Who decides where your taxes go?</li><li>Who writes the laws you live by?</li><li>Who decides where you’re allowed to go?</li><li>Who decides what your life is worth?</li><li>Who decides what your children are taught?</li><li>Who decides what you must keep quiet about?</li></ul>
-      <ul class="ticker-list" aria-hidden="true"><li>Who decides when the war ends?</li><li>Who decides where your taxes go?</li><li>Who writes the laws you live by?</li><li>Who decides where you’re allowed to go?</li><li>Who decides what your life is worth?</li><li>Who decides what your children are taught?</li><li>Who decides what you must keep quiet about?</li></ul>
-    </div>
+  <div class="asks" role="region" aria-label="Questions">
+    <ul><li>Who decides when the war ends?</li><li>Who decides where your taxes go?</li><li>Who writes the laws you live by?</li><li>Who decides where you’re allowed to go?</li><li>Who decides what your life is worth?</li><li>Who decides what your children are taught?</li><li>Who decides what you must keep quiet about?</li></ul>
   </div>
 </div>
 
@@ -988,55 +973,7 @@
 <script>
 (function(){var n=document.querySelector('.side-nav');if(!n)return;var b=n.querySelector('.side-nav-toggle');if(!b)return;b.addEventListener('click',function(e){e.stopPropagation();var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(n.classList.contains('open')&&!n.contains(e.target)){n.classList.remove('open');b.setAttribute('aria-expanded','false');}});})();
 </script>
-<script>
-/* Бегущая строка вопросов: едет сама, её можно потянуть мышкой или пальцем
-   назад и вперёд; отпустил — через пару секунд поехала дальше. Наведение
-   мышкой останавливает. При «меньше анимации» сама не едет, только тянется. */
-(() => {
-  const box = document.querySelector('.ticker');
-  if (!box) return;
-  const track = box.querySelector('.ticker-track');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SPEED = 40; // px в секунду
-  let x = 0, half = 0, last = 0, drag = null, hover = false, resumeAt = 0;
-  const measure = () => { half = track.scrollWidth / 2; };
-  const wrap = () => { if (!half) return; x %= half; if (x > 0) x -= half; };
-  const paint = () => { track.style.transform = 'translate3d(' + x + 'px,0,0)'; };
-  const tick = (t) => {
-    const dt = last ? Math.min(t - last, 100) / 1000 : 0; last = t;
-    if (!drag && !hover && !still && t >= resumeAt) { x -= SPEED * dt; wrap(); paint(); }
-    requestAnimationFrame(tick);
-  };
-  // Касания строки не должны трогать сферу: обработчики героя висят на .hero.
-  ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove'].forEach((ev) =>
-    box.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
-  box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
-  box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hover = false; });
-  box.addEventListener('pointerdown', (e) => {
-    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x0: x, on: false };
-  });
-  box.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-    if (!drag.on) {
-      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 6) { drag = null; return; } // это прокрутка страницы
-      if (Math.abs(dx) < 4) return;
-      drag.on = true; box.classList.add('dragging');
-      try { box.setPointerCapture(e.pointerId); } catch (_) {}
-    }
-    x = drag.x0 + dx; wrap(); paint();
-  });
-  const end = (e) => {
-    if (!drag || (e && e.pointerId !== drag.id)) return;
-    drag = null; box.classList.remove('dragging'); resumeAt = performance.now() + 1800;
-  };
-  box.addEventListener('pointerup', end);
-  box.addEventListener('pointercancel', end);
-  window.addEventListener('resize', () => { measure(); wrap(); paint(); });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); requestAnimationFrame(tick); });
-  measure();
-})();
-</script>
+<script src="/questions.js"></script>
 <script src="/track.js"></script>
 </body>
 </html>
