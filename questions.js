@@ -9,7 +9,7 @@
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, weak = false;
   try { weak = (localStorage.getItem('noo-level') || '')[0] === '2'; } catch (e) {}
   var M = 46, IN = 2.1, HOLD = 3.1, OUT = 1.9, LAP = .95, TAU = Math.PI * 2;
-  var cv = document.createElement('canvas'), g = cv.getContext('2d'), W = 0, H = 0, r = 1, fs = 0, lh = 0, font = '', raf = null, seen = true, hover = false;
+  var cv = document.createElement('canvas'), g = cv.getContext('2d'), W = 0, H = 0, r = 1, fs = 0, lh = 0, font = '', side = false, raf = null, seen = true, hover = false;
   cv.setAttribute('aria-hidden', 'true'); box.appendChild(cv); box.classList.add('live');
   var cur = null, old = [], idx = 0, last = null, began = false;
   function ss(k) { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }
@@ -31,6 +31,7 @@
     var cs = getComputedStyle(box), w = box.clientWidth; if (!w) return false;
     if (w === W && fs === parseFloat(cs.fontSize)) return true;
     W = w; fs = parseFloat(cs.fontSize); lh = Math.round(fs * 1.36); font = cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+    side = cs.textAlign === 'left' || cs.textAlign === 'start'; // телефон боком: текст стоит справа от сферы, по левому краю
     g.setTransform(1, 0, 0, 1, 0, 0);
     H = lh * Math.max.apply(null, Q.map(function (t) { return lines(t).length; })); // место под самый длинный: страница не прыгает
     box.style.height = H + 'px'; r = Math.min(weak ? 2 : 3, window.devicePixelRatio || 1);
@@ -42,8 +43,8 @@
   function make(i) {
     var L = lines(Q[i]), y0 = (H - L.length * lh) / 2 + lh / 2, c = document.createElement('canvas'), k = 2;
     c.width = W * k; c.height = H * k; var x = c.getContext('2d', { willReadFrequently: true });
-    x.scale(k, k); x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
-    L.forEach(function (l, j) { x.fillText(l, W / 2, y0 + j * lh); });
+    x.scale(k, k); x.font = font; x.textAlign = side ? 'left' : 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+    L.forEach(function (l, j) { x.fillText(l, side ? 0 : W / 2, y0 + j * lh); });
     var d = x.getImageData(0, 0, c.width, c.height).data, px = [], P = [], n, a = c.width, lo = 1e9, hi = 0;
     for (n = 0; n < d.length; n += 4) if (d[n + 3] > 110) { px.push(n / 4); }
     for (n = 0; n < px.length; n += 7) { var q = px[n] % a; if (q < lo) lo = q; if (q > hi) hi = q; }
@@ -77,9 +78,9 @@
     }
     g.globalAlpha = 1;
     if (base > .01) { // тихая основа держит форму букв
-      g.globalCompositeOperation = 'source-over'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.globalCompositeOperation = 'source-over'; g.font = font; g.textAlign = side ? 'left' : 'center'; g.textBaseline = 'middle';
       g.fillStyle = 'rgba(232,240,250,' + (base * (weak ? .95 : .62)).toFixed(3) + ')';
-      o.L.forEach(function (l, j) { g.fillText(l, W / 2, o.y0 + j * lh); });
+      o.L.forEach(function (l, j) { g.fillText(l, side ? 0 : W / 2, o.y0 + j * lh); });
       g.globalCompositeOperation = 'lighter';
     }
     for (n = 0; n < o.P.length; n++) {
