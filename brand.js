@@ -166,3 +166,66 @@
   };
   document.querySelectorAll('.logo-canvas').forEach(function (c) { window.NooMark(c); });
 })();
+
+/* Кнопка меню из тех же частиц: три нити, слева голубые, справа золотые, по ним
+   навстречу бежит свет. При открытии частицы перелетают в крестик и обратно.
+   Обычные полоски остаются в разметке — на случай, если скрипт не загрузится. */
+(function () {
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, M = 14, TAU = Math.PI * 2;
+  var st = document.createElement('style');
+  st.textContent = '.noo-menu{position:relative;overflow:visible!important}.noo-menu>span{opacity:0!important}.noo-menu>canvas{position:absolute;pointer-events:none}';
+  document.head.appendChild(st);
+  function ss(k) { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }
+  document.querySelectorAll('.side-nav-toggle, .nav-toggle').forEach(function (b) {
+    var sp = b.querySelectorAll('span'); if (sp.length < 3) return;
+    var c = document.createElement('canvas'), g = c.getContext('2d'), P = [], box = null, m = 0, last = null, born = null, raf = null;
+    c.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 210; i++) P.push({ l: i % 3, u: Math.random(), v: (Math.random() + Math.random() - 1), h: Math.random() < .5, a: Math.random() * TAU, d: Math.random(), s: Math.random() });
+    function size() { // место и ширина полосок — из самой вёрстки; на широком экране кнопки нет
+      var w = b.clientWidth, h = b.clientHeight; if (!w || !h) { box = null; return; }
+      var y = [sp[0], sp[1], sp[2]].map(function (e) { return e.offsetTop + e.offsetHeight / 2; });
+      var k = w + '/' + h + '/' + y.join(); if (box && box.k === k) return;
+      var r = Math.min(3, window.devicePixelRatio || 1);
+      box = { k: k, w: w, h: h, x: sp[0].offsetLeft, L: sp[0].offsetWidth, y: y, r: r };
+      c.width = Math.round((w + M * 2) * r); c.height = Math.round((h + M * 2) * r);
+      c.style.cssText = 'left:' + (-M) + 'px;top:' + (-M) + 'px;width:' + (w + M * 2) + 'px;height:' + (h + M * 2) + 'px';
+    }
+    function at(p, q) { // место частицы: q = 0 — нити, 1 — крестик
+      var x0 = box.x + p.u * box.L, y0 = box.y[p.l], D = box.L * .36, cx = box.x + box.L / 2, cy = box.y[1], up = p.l === 0 || (p.l === 1 && p.h) ? 1 : -1;
+      var z = (p.u * 2 - 1) * D; return [x0 + (cx + z - x0) * q, y0 + (cy + z * up - y0) * q];
+    }
+    function frame(now) {
+      raf = null; size();
+      if (!box) { last = null; return; } // кнопка скрыта — не рисуем; проснёмся на resize
+      if (born === null) born = now;
+      var open = b.getAttribute('aria-expanded') === 'true', dt = last === null ? 0 : Math.min(.05, (now - last) / 1000); last = now;
+      m = rm ? +open : Math.min(1, Math.max(0, m + (open ? 1 : -1) * dt / .75));
+      var t = rm ? 3 : now / 1000, T = rm ? 9 : (now - born) / 1000, s1 = .5 + .75 * Math.sin(t * .9), s2 = 1 - s1; // два огня: туда и обратно, навстречу
+      g.setTransform(box.r, 0, 0, box.r, M * box.r, M * box.r); g.clearRect(-M, -M, box.w + M * 2, box.h + M * 2);
+      g.globalCompositeOperation = 'lighter';
+      // тихая основа, чтобы кнопка читалась сразу
+      var q0 = ss(m); g.lineWidth = 1; g.lineCap = 'round';
+      for (var l = 0; l < 3; l++) for (var hh = 0; hh < (l === 1 ? 2 : 1); hh++) {
+        var A = at({ u: 0, l: l, h: !hh }, q0), B = at({ u: 1, l: l, h: !hh }, q0), gr = g.createLinearGradient(A[0], 0, B[0], 0), al = (l === 1 ? .21 : .42) * (1 - .75 * Math.sin(q0 * Math.PI));
+        gr.addColorStop(0, 'rgba(150,190,255,' + al + ')'); gr.addColorStop(1, 'rgba(255,218,150,' + al + ')');
+        g.strokeStyle = gr; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
+      }
+      for (var i = 0; i < P.length; i++) {
+        var p = P[i], q = ss((m * 1.45 - p.d * .45)), e = 1 - Math.pow(1 - Math.min(1, Math.max(0, (T - p.d * .5) / 1.1)), 3), o = at(p, q);
+        var fl = Math.sin(q * Math.PI) * (3 + 6 * p.s) + (1 - e) * 13, w = p.v * (1.25 + .9 * p.s);
+        var x = o[0] + Math.cos(p.a + q * 2.4) * fl + Math.cos(t * (.5 + p.s) + p.a) * .25, y = o[1] + Math.sin(p.a + q * 2.4) * fl + w + Math.sin(t * (.6 + p.s) + p.a) * .25;
+        var d1 = p.u - s1, d2 = p.u - s2, g1 = Math.exp(-d1 * d1 * 26), g2 = Math.exp(-d2 * d2 * 26), li = Math.min(1, g1 + g2), k = ss(p.u);
+        k += ((g1 / (g1 + g2 + 1e-4)) - k) * li; var wh = Math.max(.12 * (1 - li), Math.min(1, g1 * g2 * 1.4)); // k: 0 — голубой, 1 — золото
+        var R = 120 + 135 * k, G = 172 + 36 * k, Bl = 255 - 125 * k, z = .38 + .55 * p.s * p.s * p.s + .2 * li;
+        g.fillStyle = 'rgba(' + Math.round(R + (255 - R) * wh) + ',' + Math.round(G + (250 - G) * wh) + ',' + Math.round(Bl + (242 - Bl) * wh) + ',' + ((.26 + .34 * p.s + .25 * li) * e * (1 - Math.abs(p.v) * .45)).toFixed(2) + ')';
+        g.beginPath(); g.arc(x, y, z / 2 + .1, 0, TAU); g.fill();
+      }
+      if (!rm && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+    b.classList.add('noo-menu'); b.appendChild(c);
+    new MutationObserver(wake).observe(b, { attributes: true, attributeFilter: ['aria-expanded'] });
+    window.addEventListener('resize', wake); document.addEventListener('visibilitychange', function () { last = null; wake(); });
+    wake();
+  });
+})();
