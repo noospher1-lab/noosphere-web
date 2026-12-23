@@ -542,9 +542,12 @@
       const cx = S / 2, cy = S / 2, R = S * 0.47;
       const ang = t * .07, co = Math.cos(ang), si = Math.sin(ang);
       const pr = R * .4;
-      /* Вступление ждёт карту Земли (не дольше 1,2 с): точкам нужны места городов. */
+      /* Вступление ждёт карты Земли, чтобы она сразу проступила с океанами;
+         на медленном интернете — не дольше 3–4 с. */
       if (tw === null) tw = t;
-      if (t0 === null && (reduceMotion || !planet || planet.ready || planet.failed || t - tw > 1.2)) {
+      const light = mind && mind.weak; // слабому телефону подробная карта не нужна
+      const primed = !planet || planet.failed || light || planet.prime();
+      if (t0 === null && (reduceMotion || !planet || planet.failed || (planet.ready && primed) || t - tw > (planet.ready ? 3 : 4))) {
         t0 = t;
         if (!reduceMotion && planet && planet.ready) Q = planet.seeds(1300, 520);
       }

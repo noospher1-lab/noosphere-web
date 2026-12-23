@@ -155,14 +155,22 @@ window.NooPlanet = function (canvas, onReady) {
     if (an) gl.texParameteri(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); // край планеты без мыла
   }
   /* Подробные карты: грузим, когда лёгкая уже показана, меняем плавно. */
-  var hdImg = null, hdOn = false, hdMix = 0, hdAsk = false, hdT = null;
+  var hdImg = null, hdOn = false, hdMix = 0, hdAsk = false, hdT = null, hdFail = false;
   function upHD() { tex(1, hdImg[0], gl.RGB, true); tex(2, hdImg[1], gl.LUMINANCE, true); hdOn = true; }
   api_hd = function () {
     if (hdAsk) return; hdAsk = true;
     var n = 0, a = new Image(), b = new Image();
     function ok() { if (++n === 2) { hdImg = [a, b]; if (onReady) onReady(); } }
-    [a, b].forEach(function (i) { i.onload = function () { i.decode ? i.decode().then(ok, ok) : ok(); }; });
+    [a, b].forEach(function (i) { i.onload = function () { i.decode ? i.decode().then(ok, ok) : ok(); }; i.onerror = function () { hdFail = true; }; });
     a.src = '/earth-day.webp'; b.src = '/earth-data.webp';
+  };
+  /* До вступления: качаем подробные карты сразу и отдаём их видеочипу, чтобы
+     Земля проступила уже с океанами. true — готово. Не успели — вступление
+     идёт на лёгкой карте, подробная плавно сменит её потом. */
+  api.prime = function () {
+    api_hd();
+    if (api.ready && hdImg && !hdOn) { upHD(); hdMix = 1; }
+    return hdOn || hdFail;
   };
   function init() {
     gl.getExtension('OES_standard_derivatives');
