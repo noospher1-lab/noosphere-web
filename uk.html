@@ -30,7 +30,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Inter:wght@400;500;600&family=Saira:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+/* Текст проступает вместе со сферой (класс lit). Если она так и не ответила — например,
+   скрипт не загрузился, — через 8 с он проступает сам. */
+(function (h) {
+  h.classList.add('js');
+  function go() { document.hidden ? document.addEventListener('visibilitychange', function () { setTimeout(go, 4000); }, { once: true }) : h.classList.add('lit'); }
+  setTimeout(go, 8000);
+})(document.documentElement);
+</script>
 <style>
   /* главная: «потянуть вниз — обновить» мешает жестам со сферой */
   html, body { overscroll-behavior-y: none; }
@@ -52,15 +60,9 @@
     -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   }
   #logoCanvas { width: 44px; height: 44px; display: block; }
-  /* бренд в шапке: мини-сфера Вернадского + слово в цветах затмения
-     (золото в центре, голубой к краям). Клик — наверх. */
+  /* бренд в шапке: мини-сфера Вернадского, без слова — оно уже есть внутри большой
+     сферы. Клик — наверх. */
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-  .header-word {
-    font-family: 'Saira', sans-serif; font-weight: 400;
-    letter-spacing: 0.3em; font-size: 14px; text-transform: uppercase;
-    background: linear-gradient(90deg, #78acff 0%, #b7c5d4 28%, #f6deaa 50%, #b7c5d4 72%, #78acff 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
 
   /* ---------- hero ---------- */
   .hero {
@@ -162,15 +164,16 @@
   .hero-cta .btn { min-width: 260px; }
   .cta-alt { margin: 0; font-size: 16px; color: var(--body); }
   .hero-line, .hero-sub { position: relative; z-index: 1; }
-  /* Пока не началось вступление — чистая темнота: ни слова, ни фраз раньше сферы.
-     Класс lit ставит сфера, когда почти собралась. Не поставила за 8 с (скрипт не
-     загрузился) — текст проступает сам. */
-  .js .hero-word { opacity: 0; }
-  .js .hero-line, .js .hero-sub, .js .hero-cta, .js .ticker { opacity: 0; animation: hero-in 1.2s 8s ease forwards; }
-  .js.lit .hero-line, .js.lit .hero-sub, .js.lit .hero-cta, .js.lit .ticker { animation: hero-in 1.3s cubic-bezier(.35,0,.3,1) .1s both; }
-  .js.lit .hero-sub { animation-delay: .4s; } .js.lit .hero-cta { animation-delay: .7s; } .js.lit .ticker { animation-delay: 1s; }
-  @keyframes hero-in { from { opacity: 0; } to { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .js .hero-line, .js .hero-sub, .js .hero-cta, .js .ticker { animation: none !important; opacity: 1; } }
+  /* До вступления — чистая темнота: ни слова раньше сферы. Полетели точки — вместе
+     с ними проступает и текст, медленно, все четыре секунды, пока она собирается.
+     Класс lit ставит сфера в момент старта (запасной путь — в начале страницы). */
+  .js .hero-word, .js .hero-line, .js .hero-sub, .js .hero-cta, .js .ticker, .js .top-nav { opacity: 0; }
+  .js.lit .hero-line, .js.lit .hero-sub, .js.lit .hero-cta, .js.lit .ticker, .js.lit .top-nav { opacity: 1; animation: rise-in 4s cubic-bezier(.42,.08,.58,.92) .1s backwards; }
+  .js.lit .hero-sub { animation-delay: .25s; } .js.lit .hero-cta { animation-delay: .4s; } .js.lit .ticker { animation-delay: .55s; }
+  @keyframes rise-in { from { opacity: 0; } to { opacity: 1; } }
+  /* на телефоне в шапке одна кнопка меню — она сама собирается из частиц (brand.js) */
+  @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) { .js.lit .top-nav { animation-duration: .5s; } }
+  @media (prefers-reduced-motion: reduce) { .js .hero-line, .js .hero-sub, .js .hero-cta, .js .ticker, .js .top-nav { animation: none !important; opacity: 1; } }
   /* ---------- бегущая строка вопросов ---------- */
   .ticker {
     align-self: stretch; margin: 44px -22px 0; position: relative; z-index: 1;
@@ -202,18 +205,12 @@
   }
   @media (max-width: 620px), (orientation: landscape) and (max-height: 500px) {
     header { min-height: 64px; padding: 10px 16px; }
-    .header-word { font-size: 13px; letter-spacing: 0.22em; }
-  }
-  /* узкий телефон: слово не помещается рядом с кнопками входа — в шапке
-     остаётся только знак */
-  @media (max-width: 520px) {
-    .header-word { display: none; }
   }
   /* ---------- шапка: привычный порядок (закон Джейкоба) ----------
      Слева за логотипом — разделы; справа язык и крайней — «Связаться» в рамке.
      На телефоне крайним — меню. */
   .top-nav {
-    position: fixed; top: 0; left: 236px; right: 22px; height: 72px; z-index: 120;
+    position: fixed; top: 0; left: 94px; right: 22px; height: 72px; z-index: 120;
     display: flex; align-items: center; gap: 26px; pointer-events: none;
   }
   .top-nav > * { pointer-events: auto; }
@@ -262,7 +259,6 @@
 <header id="siteHeader">
   <a class="brand" href="#" aria-label="Noosphere — нагору" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
     <canvas id="logoCanvas" width="88" height="88" aria-hidden="true"></canvas>
-    <span class="header-word">Noosphere</span>
   </a>
 </header>
 
@@ -421,6 +417,7 @@
     if (word && !reduceMotion) word.style.opacity = 0; // до первого кадра слово не мелькает
     let S_LINK = 400;
     let textOn = false;
+    const showText = () => { if (!textOn) { textOn = true; document.documentElement.classList.add('lit'); } };
     let t0 = null, tw = null, overlay = null;
     let Q = []; // точки вступления, которые становятся огнями городов и светом по краю
     let running = false, visible = true, tabVisible = true, raf = null;
@@ -543,6 +540,41 @@
       c.globalCompositeOperation = 'source-over';
     }
 
+    /* Слой планеты кладём на сетку, где целы и CSS-пиксели, и пиксели экрана: браузер его
+       не растягивает, Земля чёткая, и смена размера слоя в конце вступления не видна.
+       wide — пока точки летят: слой шире самой сферы, мелкая пыль слетается со всего
+       экрана и проступает по кругу, из темноты; иначе она видна только внутри квадрата
+       холста. Нижний край — там, где пыль уже сошла на нет, поэтому и при прокрутке прямой
+       границы нет. Больше 6 млн пикселей не берём: на широком экране круг чуть меньше. */
+    let grid = 1, gridFor = '', laid = '', wideOn = false;
+    function lay(pres, wide) {
+      const D = window.devicePixelRatio || 1, rc = canvas.getBoundingClientRect(), W = document.documentElement.clientWidth;
+      const n = rc.width || 1, ox = rc.left, oy = rc.top + window.scrollY, h = n / 2, cx = ox + h, cy = oy + h;
+      if (gridFor !== D + '/' + pres) {
+        gridFor = D + '/' + pres;
+        for (let g = 1, best = 9; g <= 32 && best > .02; g++) {
+          const e = Math.abs(g * D - Math.round(g * D)) + Math.abs(g * pres - Math.round(g * pres));
+          if (e < best - 1e-6) { best = e; grid = g; }
+        }
+      }
+      let l = h, r = h, u = h, d = h, far = 0;
+      if (wide) {
+        far = Math.max(window.innerHeight - cy, h * 1.6);
+        for (;;) {
+          l = Math.max(h, Math.min(far, cx)); r = Math.max(h, Math.min(far, W - cx)); u = Math.max(h, Math.min(far, cy));
+          if ((l + r) * (u + far) * pres * pres <= 6e6 || far < h * 1.3) break;
+          far *= .96;
+        }
+        d = far;
+      }
+      const g = grid, x0 = Math.floor((cx - l) / g + .01) * g, y0 = Math.floor((cy - u) / g + .01) * g;
+      const x1 = Math.min(Math.ceil((cx + r) / g - .01), Math.floor(W / g)) * g, y1 = Math.ceil((cy + d) / g - .01) * g;
+      const st = 'left:' + (x0 - ox).toFixed(3) + 'px;top:' + (y0 - oy).toFixed(3) + 'px;width:' + (x1 - x0) + 'px;height:' + (y1 - y0) + 'px';
+      if (st !== laid) planetEl.style.cssText = laid = st;
+      wideOn = wide;
+      return { w: Math.round((x1 - x0) * pres), h: Math.round((y1 - y0) * pres), x: (ox - x0) * pres, y: (oy - y0) * pres, n: n * pres, far: far / (n * .47) };
+    }
+
     function frame(now) {
       if (!running) return;
       const t = reduceMotion ? 0 : now / 1000;
@@ -568,9 +600,10 @@
          посадкой: первые точки сели — первый свет, последние сели — она
          загорелась полностью. Волна у всех точек одна. Один раз, ~4,5 с. */
       const T = t0 === null ? 0 : t - t0, INTRO = !reduceMotion && T < 4.9;
-      if (!textOn && (!INTRO || T > 2.9)) { textOn = true; document.documentElement.classList.add('lit'); } // пора проступать тексту
+      if (t0 !== null || !INTRO) showText(); // точки полетели — вместе с ними проступает и текст
       const gI = INTRO ? ss(Math.min(1, Math.max(0, (T - 1.9) / 2.3))) : 1;   // корона и ободок: разгораются, пока точки садятся
-      const wI = INTRO ? ss(Math.min(1, Math.max(0, (T - 2.4) / 1.8))) : 1;  // слово
+      const plain = !planet || planet.failed || light; // слово обычным текстом, без частиц: проступает вместе с остальным текстом
+      const wI = INTRO ? ss(Math.min(1, Math.max(0, plain ? T / 4 : (T - 2.4) / 1.8))) : 1;  // слово
       const pA = gI;   // планета проступает вместе со светом: тёмного круга до него нет
       // во время вступления летящие точки рисуются на отдельном слое во весь
       // экран — так они прилетают из-за краёв телефона, а не из-за краёв квадрата
@@ -638,7 +671,7 @@
       if (earth) {
         if (planetT === null) planetT = t;
         planetIn = reduceMotion ? 1 : ss(Math.min(1, (t - planetT) / .8));
-        planet.draw(Math.round(S * pres), t, .42 - t * .035, gI * planetIn, pA * planetIn, pr / (S / 2), mind && mind.weak ? 0 : INTRO ? 1 : 2, reduceMotion);
+        planet.draw(lay(pres, !!(INTRO && mind && !mind.weak)), t, .42 - t * .035, gI * planetIn, pA * planetIn, pr / (S / 2), mind && mind.weak ? 0 : INTRO ? 1 : 2, reduceMotion);
       }
       if (!planet || planet.failed) { // запасной вид — только если WebGL нет; пока карта грузится, круга не рисуем
       const sun = ctx.createRadialGradient(cx, cy, pr * .9, cx, cy, pr * 1.9);
@@ -914,9 +947,10 @@
       running = false; if (raf) cancelAnimationFrame(raf);
       // ушли с героя посреди вступления — не оставлять застывшие точки поверх текста
       if (overlay) { overlay.remove(); overlay = null; }
+      if (wideOn) { wideOn = false; planetEl.style.cssText = laid = ''; planetEl.width = 1; } // очистить: первый же кадр нарисует заново
     }
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? start() : stop(); }, { threshold: 0.01 }).observe(canvas);
+      new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? start() : stop(); if (!visible) showText(); }, { threshold: 0.01 }).observe(canvas); // открыли не с начала страницы — текст сферу не ждёт
     }
     document.addEventListener('visibilitychange', () => { tabVisible = !document.hidden; tabVisible ? start() : stop(); });
     return { start, stop, frameOnce: () => { running = true; frame(performance.now()); if (reduceMotion) running = false; } };

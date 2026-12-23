@@ -12,7 +12,7 @@ window.NooPlanet = function (canvas, onReady) {
   var opt = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' };
   var gl = canvas.getContext('webgl', opt);
   if (!gl) return null;
-  var VS = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
+  var VS = 'attribute vec2 a;uniform vec4 uQ;varying vec2 v;void main(){v=a;gl_Position=vec4(a*uQ.xy+uQ.zw,0.,1.);}'; // uQ — где на холсте квадрат сферы
   var FS = [
   '#ifdef GL_OES_standard_derivatives', '#extension GL_OES_standard_derivatives : enable', '#endif',
   '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
@@ -83,7 +83,7 @@ window.NooPlanet = function (canvas, onReady) {
   var DUST = 97000, dustBuf = null, dustOn = false;
   var DVS = [
   'precision highp float;attribute vec4 p;attribute vec2 q;varying vec4 c;varying float big;',
-  'uniform vec2 uA,uTilt;uniform float uT,uFar,uHide,uKeep,uDpr,uTw;uniform vec3 uF[5];uniform vec4 uM[24];uniform float uCalm;',
+  'uniform vec2 uA,uTilt;uniform vec4 uV;uniform float uB,uT,uFar,uHide,uKeep,uDpr,uTw;uniform vec3 uF[5];uniform vec4 uM[24];uniform float uCalm;',
   'void main(){',
   ' float r=length(p.xyz);vec3 w=vec3(p.x*uA.x-p.z*uA.y,p.y,p.x*uA.y+p.z*uA.x);float dz=(w.z/r+1.)*.5;vec2 s=w.xy;',
   ' float e=clamp((uT-.2-p.w*1.3)/2.4,0.,1.),f=1.-pow(1.-e,3.);s+=normalize(s+1e-5)*uFar*(1.-f);',
@@ -103,11 +103,13 @@ window.NooPlanet = function (canvas, onReady) {
   ' float in_=step(length(s),.4);a*=1.-in_*(w.z<0.?uHide*(1.-smoothstep(.02,.2,g)):.72*uHide*(1.-g));',
   ' a+=L*(.35+.55*dz)*(.4+.6*q.x)*(1.-in_*(w.z<0.?uHide:0.));',
   ' a*=1.+.5*g;a*=1.-smoothstep(uKeep-.04,uKeep,q.y);',
-  ' vec2 v=s*.94;a*=(1.-smoothstep(.86,1.,abs(v.x)))*(1.-smoothstep(.86,1.,abs(v.y)));', // у края холста — в ноль
+  ' vec2 v=abs(s*.94);float ed=(1.-smoothstep(.86,1.,v.x))*(1.-smoothstep(.86,1.,v.y));', // у края холста — в ноль
+  // в полёте холст шире: пыль проступает из темноты по мере приближения, по кругу, прямых краёв нет
+  ' if(uB>0.)ed=mix((1.-smoothstep(1.,uB,length(s)))*smoothstep(0.,.12,e),ed,smoothstep(.98,1.,f));a*=ed;',
   ' big=step(.955,q.x)*min(1.,L);a=mix(min(a,.8),a*.085,big);', // каждая двадцатая — широкое мягкое сияние
   ' float k=smoothstep(0.,1.,clamp(w.x/r*.9+.5,0.,1.));',
   ' c=vec4(mix(mix(vec3(1.,.88,.66),vec3(.50,.70,1.),k),vec3(1.,.93,.78),min(.3,L*.2)),a);',
-  ' gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(v.x,-v.y,0.,1.);gl_PointSize=max(1.,uDpr*(.55+.6*q.x*q.x*q.x)*(1.+.22*min(1.4,L))+uDpr*13.*big);}'
+  ' gl_Position=a<.004?vec4(2.,2.,2.,1.):vec4(s*uV.xy+uV.zw,0.,1.);gl_PointSize=max(1.,uDpr*(.55+.6*q.x*q.x*q.x)*(1.+.22*min(1.4,L))+uDpr*13.*big);}'
   ].join('\n');
   var DFS = 'precision mediump float;varying vec4 c;varying float big;void main(){float d=length(gl_PointCoord-.5)*2.,g=max(0.,1.-d);gl_FragColor=vec4(c.rgb*c.a*mix(1.-smoothstep(.35,1.,d),g*g*1.6,min(1.,big*3.)),0.);}';
   /* Пыль лежит не ровно, а лёгкими потоками — как облака или птичьи стаи. */
@@ -126,7 +128,7 @@ window.NooPlanet = function (canvas, onReady) {
      золотисто-голубой перелив; под пальцем расступаются и сходятся обратно. */
   var WVS = [
   'precision highp float;attribute vec4 p;attribute vec2 q;varying vec4 c;varying float big;',
-  'uniform float uT,uFar,uDpr,uTw,uA,uShade;uniform vec3 uF[5];',
+  'uniform vec4 uV;uniform float uB,uT,uFar,uDpr,uTw,uA,uShade;uniform vec3 uF[5];',
   'void main(){',
   ' float e=clamp((uT-.2-p.z*1.3)/2.4,0.,1.),f=1.-pow(1.-e,3.);',
   ' vec2 s=p.xy+vec2(cos(q.x),sin(q.x))*uFar*(1.-f);',
@@ -138,8 +140,8 @@ window.NooPlanet = function (canvas, onReady) {
   ' b=mix(b,vec3(1.,.70,.28),min(1.,gl*1.1));b=mix(b,vec3(.28,.55,1.),min(1.,bl*.9)*(1.-gl));',
   ' float a=(.36+.62*p.w)*tw*(1.+1.1*gl+.6*bl)*(.25+.75*f)*uA;',
   ' big=0.;float z=uDpr*(.62+.5*p.w*p.w*p.w+.35*gl*p.w);',
-  ' if(uShade>.5){a=.034*f*uA;z=uDpr*10.;big=1.;}',                       // мягкая тень под буквами, чтобы читались поверх огней
-  ' c=vec4(b,min(1.,a));vec2 v=s*.94,ed=1.-smoothstep(.86,1.,abs(v));c.a*=mix(ed.x*ed.y,1.,step(.999,f));gl_Position=c.a<.004?vec4(2.,2.,2.,1.):vec4(v.x,-v.y,0.,1.);gl_PointSize=max(1.2,z);}'
+  ' if(uShade>.5){a=.034*smoothstep(.97,1.,f)*uA;z=uDpr*10.;big=1.;}',     // мягкая тень под севшими буквами, чтобы читались поверх огней
+  ' c=vec4(b,min(1.,a));vec2 ed=1.-smoothstep(.86,1.,abs(s*.94));float fa=uB>0.?(1.-smoothstep(1.,uB,length(s)))*smoothstep(0.,.12,e):ed.x*ed.y;c.a*=mix(fa,1.,step(.999,f));gl_Position=c.a<.004?vec4(2.,2.,2.,1.):vec4(s*uV.xy+uV.zw,0.,1.);gl_PointSize=max(1.2,z);}'
   ].join('\n');
   var WFS = 'precision mediump float;uniform mediump float uSh;varying vec4 c;varying float big;void main(){float d=length(gl_PointCoord-.5)*2.,g=max(0.,1.-d);float k=c.a*mix(1.-smoothstep(.45,1.,d),g,big);gl_FragColor=vec4(c.rgb*k*(1.-uSh),k*uSh);}';
   function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (console.warn(gl.getShaderInfoLog(s)), null); }
@@ -180,7 +182,7 @@ window.NooPlanet = function (canvas, onReady) {
     triBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
     pA_ = gl.getAttribLocation(pr, 'a');
-    U = {}; ['uRot','uTime','uGlow','uPl','uPx','uK','uHD','T','D','H'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    U = {}; ['uQ','uRot','uTime','uGlow','uPl','uPx','uK','uHD','T','D','H'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     tex(0, img, gl.LUMINANCE, false);
     hdOn = false; hdMix = 0;
     // пыль: если её шейдер не собрался, остаёмся без неё
@@ -192,7 +194,7 @@ window.NooPlanet = function (canvas, onReady) {
         dprog = dp; dustBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
         dustOn = false; // сами точки готовятся при первом показе: слабому телефону они не нужны
         dP = gl.getAttribLocation(dp, 'p'); dQ = gl.getAttribLocation(dp, 'q');
-        DU = {}; ['uA','uTilt','uT','uFar','uHide','uKeep','uDpr','uTw','uF','uM','uCalm'].forEach(function (k) { DU[k] = gl.getUniformLocation(dp, k); });
+        DU = {}; ['uA','uTilt','uV','uB','uT','uFar','uHide','uKeep','uDpr','uTw','uF','uM','uCalm'].forEach(function (k) { DU[k] = gl.getUniformLocation(dp, k); });
       }
     }
     wprog = null; wordBuf = null;
@@ -201,7 +203,7 @@ window.NooPlanet = function (canvas, onReady) {
       var wp = gl.createProgram(); gl.attachShader(wp, wv); gl.attachShader(wp, wf); gl.linkProgram(wp);
       if (gl.getProgramParameter(wp, gl.LINK_STATUS)) {
         wprog = wp; wP = gl.getAttribLocation(wp, 'p'); wQ = gl.getAttribLocation(wp, 'q');
-        WU = {}; ['uT','uFar','uDpr','uTw','uA','uShade','uSh','uF'].forEach(function (k) { WU[k] = gl.getUniformLocation(wp, k); });
+        WU = {}; ['uV','uB','uT','uFar','uDpr','uTw','uA','uShade','uSh','uF'].forEach(function (k) { WU[k] = gl.getUniformLocation(wp, k); });
       }
     }
     return true;
@@ -211,21 +213,27 @@ window.NooPlanet = function (canvas, onReady) {
   img.src = '/earth.webp';
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); api.ready = false; api.failed = true; });
   canvas.addEventListener('webglcontextrestored', function () { api.ready = init(); api.failed = !api.ready; });
-  /* k — радиус планеты в долях половины холста; rot — долгота, обращённая к зрителю */
-  api.draw = function (px, t, rot, glow, pl, k, hd, still) {
+  /* b — размер холста (w, h), где на нём квадрат сферы (x, y, сторона n; можно дробные)
+     и far — во вступлении: на каком расстоянии пыль сходит на нет, в радиусах сферы;
+     k — радиус планеты в долях половины квадрата; rot — долгота, обращённая к зрителю */
+  var view = [.94, -.94, 0, 0], fadeAt = 0;
+  api.draw = function (b, t, rot, glow, pl, k, hd, still) {
     /* hd: 0 — лёгкая карта, 1 — подробную пока только качаем (идёт вступление), 2 — показываем */
     if (hd) api_hd();
     if (hd === 2 && hdImg && !hdOn) upHD();
     if (hdOn) { hdMix = still ? 1 : Math.min(1, hdMix + (hdT === null ? 0 : Math.min(.05, Math.max(0, t - hdT))) / 1.2); }
     hdT = t;
-    if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
-    gl.viewport(0, 0, px, px);
+    if (canvas.width !== b.w || canvas.height !== b.h) { canvas.width = b.w; canvas.height = b.h; }
+    var q = [b.n / b.w, b.n / b.h, (2 * b.x + b.n) / b.w - 1, 1 - (2 * b.y + b.n) / b.h];
+    view = [.94 * q[0], -.94 * q[1], q[2], q[3]]; fadeAt = b.far;
+    gl.viewport(0, 0, b.w, b.h);
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(b.x), Math.floor(b.h - b.y - b.n), Math.ceil(b.n) + 1, Math.ceil(b.n) + 1); // планету считаем только в её квадрате
     gl.disable(gl.BLEND); gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, triBuf); gl.enableVertexAttribArray(pA_); gl.vertexAttribPointer(pA_, 2, gl.FLOAT, false, 0, 0);
     gl.uniform1i(U.T, 0); gl.uniform1i(U.D, 1); gl.uniform1i(U.H, 2); gl.uniform1f(U.uHD, hd ? hdMix * hdMix * (3 - 2 * hdMix) : 0);
     gl.uniform1f(U.uRot, rot); gl.uniform1f(U.uTime, t % 3600); gl.uniform1f(U.uGlow, glow);
-    gl.uniform1f(U.uPl, pl); gl.uniform1f(U.uPx, 2 / (px * k)); gl.uniform1f(U.uK, k);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(U.uPl, pl); gl.uniform1f(U.uPx, 2 / (b.n * k)); gl.uniform1f(U.uK, k); gl.uniform4fv(U.uQ, q);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
   };
   /* o: co, si — поворот; T — время вступления; far — откуда летят; hide — планета
      заслоняет; keep — доля точек; dpr — пикселей на точку экрана; tw — мерцание;
@@ -234,6 +242,7 @@ window.NooPlanet = function (canvas, onReady) {
   api.dust = function (o) {
     if (!dprog || o.keep < .01) return;
     gl.useProgram(dprog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform4fv(DU.uV, view); gl.uniform1f(DU.uB, fadeAt);
     if (pA_ !== dP && pA_ !== dQ) gl.disableVertexAttribArray(pA_);
     gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
     if (!dustOn) { gl.bufferData(gl.ARRAY_BUFFER, dustData(), gl.STATIC_DRAW); dustOn = true; }
@@ -254,6 +263,7 @@ window.NooPlanet = function (canvas, onReady) {
     if (!wordBuf) { wordBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, wordBuf); gl.bufferData(gl.ARRAY_BUFFER, wordData, gl.STATIC_DRAW); wordN = wordData.length / 6; }
     if (o.a < .01) return true;
     gl.useProgram(wprog); gl.enable(gl.BLEND);
+    gl.uniform4fv(WU.uV, view); gl.uniform1f(WU.uB, fadeAt);
     gl.disableVertexAttribArray(pA_);
     gl.bindBuffer(gl.ARRAY_BUFFER, wordBuf);
     gl.enableVertexAttribArray(wP); gl.vertexAttribPointer(wP, 4, gl.FLOAT, false, 24, 0);
