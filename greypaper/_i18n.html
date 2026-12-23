@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How Noosphere works: greypaper v0.7</title>
+<title>How Noosphere works: greypaper v0.8</title>
 <meta name="description" content="Noosphere is an open system in which people work through a problem and settle it by voting. The system, the technical part, the threat model and open questions.">
 <link rel="canonical" href="https://noosphere.live/greypaper/en">
 <link rel="alternate" hreflang="ru" href="https://noosphere.live/greypaper/ru">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noosphere">
 <meta property="og:url" content="https://noosphere.live/greypaper/en">
-<meta property="og:title" content="How Noosphere works: greypaper v0.7">
+<meta property="og:title" content="How Noosphere works: greypaper v0.8">
 <meta property="og:description" content="Noosphere is an open system in which people work through a problem and settle it by voting. The system, the technical part, the threat model and open questions.">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://noosphere.live/og-en.png">
@@ -43,7 +43,7 @@
 <div class="page with-toc">
   <div class="page-head">
     <h1>How Noosphere <em>works</em></h1>
-    <p class="meta-line">Version 0.7, draft. December 2026</p>
+    <p class="meta-line">Version 0.8, draft. December 2026</p>
   </div>
 
   <nav class="toc" aria-label="Contents">
@@ -62,7 +62,7 @@
     <section class="section" id="s1">
 <h2>Problem and hypothesis</h2>
 <p>Decisions that millions live by are made by a narrow circle of people. Most do not work through the whole question and see only part of the picture: the part their channel showed them, presented the way it was shown. Many things they are not told about at all. The project’s hypothesis: if everyone can take part in decisions at any level and receive complete and reliable information while doing so, decisions will be better than in any existing system. This will radically reduce corruption, make the economy more efficient and speed up the development of society.</p>
-<p>Noosphere is an open system in which people work through a problem and settle it by voting. Its goal is to become a basic tool of direct democracy.</p>
+<p>Noosphere is an open system in which people work through a problem and settle it by voting. Its goal is to become a foundational tool of direct, informed democracy.</p>
     </section>
 
     <section class="section" id="s2">
@@ -70,17 +70,20 @@
 <h3>From problem to decision</h3>
 <ol class="list">
   <li><strong>Problem.</strong> Any participant describes a problem or asks a question. Problems are linked as causes and effects.</li>
-  <li><strong>Discussion.</strong> A reply is given to a specific thought or a fragment of it, and has a type: for, against, clarification, question. Any thought can be marked “agree” or “disagree”. All publications are paid: each one is assessed by AI.</li>
-  <li><strong>Registry of solutions and evidence.</strong> Under every problem: what has been tried, where, when and with what outcome. Next to it: laws, media reports and personal experience, each with a source and a verbatim excerpt.</li>
-  <li><strong>Opinion map.</strong> Everything said is stored in the discussion graph, while the participant sees a map: several positions on the question, how many supporters each has, where errors were found, which questions are unanswered. A position forms by itself out of participants’ agreement with specific thoughts. The map is the main interface.</li>
+  <li><strong>Conversation.</strong> A participant says what they think, by voice or in text. An AI facilitator asks questions, clarifies and retells what it has understood. It does not argue and does not rush anyone. Only what the participant has confirmed goes further.</li>
+  <li><strong>Discussion.</strong> A reply is given to a specific thought or a fragment of it, and has a type: for, against, clarification, question. AI suggests where the reply belongs; the author decides. All publications are paid: each one is assessed by AI.</li>
+  <li><strong>Registry of solutions and evidence.</strong> Under every problem: what has been tried, where, when and with what outcome. Next to it: laws, documents and media reports, each with a source and a verbatim excerpt. Separately: participants’ personal experience. Data is kept apart from interpretation, and an interpretation shows who stands behind it and who funds it.</li>
+  <li><strong>Map of arguments.</strong> Everything confirmed is stored in the discussion graph, while the participant sees a map: the positions on the question, the arguments for and against, where errors were found, which questions are unanswered. Anyone can read the map without registering. The map is the main interface.</li>
+  <li><strong>Position.</strong> AI gathers similar thoughts into one position. Only those who have confirmed it themselves count as its supporters. You can join a position in full or with an objection, and if your own option is not on the map, you can add it. Positions appear in random order; the number of supporters is shown after you choose. You can change your mind at any time: the change is recorded together with the reason, if you gave one.</li>
   <li><strong>Voting.</strong> People vote on a question. Anyone can propose their own option or an addition to someone else’s. Everyone has a vote.</li>
-  <li><strong>Voting weight.</strong> Before voting, a participant can go through the opinion map: AI takes them through the strongest argument of each position and shows what they have missed. Those who have gone through the map get a greater voting weight.</li>
+  <li><strong>Voting weight.</strong> Before voting, a participant can go through the map of arguments: AI takes them through the strongest argument of each position and shows what they have missed. Those who have gone through the map get a greater voting weight.</li>
   <li><strong>Decision.</strong> The result of a vote is binding on the members of the community. Those who disagree with the decision choose: live by it, leave, or create a new community together with others who disagree.</li>
 </ol>
 <h3>Supporting parts</h3>
 <ul class="list plain">
-  <li><strong>AI.</strong> Helps people write, searches the evidence, sorts arguments. It publishes nothing in its own name.</li>
-  <li><strong>Proof of a human.</strong> First a passport, then The Node, a device that confirms a living person by fingerprint. One person, one vote, without KYC. You can write anonymously, under a separate pseudonym in each topic.</li>
+  <li><strong>AI.</strong> Helps people put a thought into words, searches the evidence, sorts arguments. If a fact is wrong, it shows the source; the participant decides. It labels its own suggestions. It publishes nothing in its own name.</li>
+  <li><strong>Privacy of the conversation.</strong> The conversation itself is not published, and the project team does not see it. The memory of past conversations is kept on the participant’s device, where it can be viewed and erased.</li>
+  <li><strong>Proof of a human.</strong> First a passport, then The Node, a device that confirms a living person by fingerprint. One person votes once, without KYC. You can write anonymously, under a separate pseudonym in each topic.</li>
   <li><strong>Open and secret vote.</strong> In an open vote, the vote is visible under the participant’s account; in a secret one it is anonymous. In both cases the system does not know the participant’s real name.</li>
   <li><strong>Log.</strong> A published text is not edited. All actions go into an immutable log whose fingerprints are recorded on a blockchain.</li>
   <li><strong>Communities.</strong> Groups of participants with their own rules on top of the shared graph: what counts as a decision, when to open a vote, what weight multiplier to use.</li>
@@ -95,22 +98,23 @@
   <li>Database: PostgreSQL, text only. Documents are kept as links to the source.</li>
   <li>The event log is append-only. Each entry contains the hash of the previous one; the whole chain is verified with a single command.</li>
   <li>The Merkle root of each batch of events is recorded on Solana. Snapshots of discussions are kept in permanent storage, such as Arweave.</li>
-  <li>The opinion map is computed from the log.</li>
+  <li>The discussion graph and the map of arguments are computed from the log.</li>
 </ul>
 <h3>Analysis</h3>
 <ul class="list plain">
-  <li>Similar texts in different languages: embeddings select candidates, AI assesses the similarity.</li>
-  <li>The server checks an excerpt from a source against the page.</li>
+  <li>Similar texts in different languages: embeddings select candidates, AI assesses the similarity, the author confirms the link.</li>
+  <li>The server checks an excerpt from a source against the page and keeps a snapshot of that page.</li>
 </ul>
 <h3>AI</h3>
 <ul class="list plain">
   <li>An open model.</li>
-  <li>The conversation before a vote is led by an interlocutor; a judge sums up the result.</li>
+  <li>The conversation is led by the facilitator. Whether a participant has gone through the map before a vote is determined by a separate model.</li>
+  <li>Voice is transcribed on the platform’s own server; the recording is not kept.</li>
 </ul>
 <h3>Identity and anonymity</h3>
 <ul class="list plain">
-  <li>The phone reads the chip of a biometric passport over NFC. The zero-knowledge proof is built on the device; passport data does not go to the server.</li>
-  <li>Nullifier = hash(secret, eventID). It is built from a person’s lifelong number, so two passports of the same country give one vote.</li>
+  <li>The phone reads the chip of a biometric passport over NFC. The zero-knowledge proof is built on the device, based on ZKPassport; passport data does not go to the server.</li>
+  <li>Nullifier = hash(secret, eventID). It is built from a person’s lifelong number, so two passports of the same country give one vote. The chip field for this number is optional, and not every country fills it in.</li>
   <li>Anonymous posts are paid for with blind-signed tokens: the payment does not reveal the author.</li>
   <li>Secret voting runs through a separate ZK flow; the nullifier is not linked to the vote.</li>
 </ul>
@@ -122,15 +126,16 @@
 <h3>The Node</h3>
 <ul class="list plain">
   <li>Base: RISC-V and OpenTitan.</li>
-  <li>An ultrasonic scanner tells a living finger from a fake.</li>
-  <li>The fingerprint is checked against the owner’s fingerprint recorded on the same device at activation. Biometrics stay on the device.</li>
+  <li>An ultrasonic fingerprint scanner with a check that the finger is alive.</li>
+  <li>At activation the owner records their fingerprints, and the network checks once that they are not registered on another device. For this check the fingerprints are split into shares held by independent operators: nobody sees them whole.</li>
+  <li>After that the finger is checked on the device itself; only a proof goes to the network.</li>
   <li>Attestation through a Secure Element. The Groth16 proof is built on the device (arkworks, Rust).</li>
-  <li>The check that a person is not registered on another device is done once, at activation.</li>
+  <li>Production is open: several independent parties check every stage, and the record shows who was responsible for what.</li>
   <li>One device, one person.</li>
 </ul>
 <h3>Protocol</h3>
 <ul class="list plain">
-  <li>Years 0–2: Solana. Years 2–4: a testnet of Noosphere’s own blockchain; years 4–6: its mainnet.</li>
+  <li>Years 0–2: log fingerprints on Solana. Years 2–4: a testnet of Noosphere’s own blockchain; years 4–6: its mainnet.</li>
 </ul>
     </section>
 
@@ -140,26 +145,32 @@
   <li><strong>The state that issues passports.</strong> The main threat. A state can issue any number of genuine biometric passports to front persons. The defence is The Node.</li>
   <li><strong>Coercion.</strong> The defence is The Node. The goal is to make mass coercion too expensive.</li>
   <li><strong>Fraud at registration.</strong> If it is discovered and could have changed the result, the vote is held again.</li>
+  <li><strong>A tampered device.</strong> A factory or a supplier can build in a backdoor. The defence is an open design and open production.</li>
   <li><strong>Capture of the platform.</strong> The defence is exit: participants take all the discussions and continue elsewhere. A disputed voting result is resolved the same way.</li>
   <li><strong>Blocking.</strong> An account is a key on the participant’s device; it is not tied to a server. The data is open and can be stored on independent servers; if the main one is blocked, the app connects to another.</li>
   <li><strong>Tampering with records.</strong> The defence is a log with fingerprints on a blockchain: anyone can check for tampering.</li>
   <li><strong>Trusted parties.</strong> The infrastructure does not depend on people who have to be trusted with keys.</li>
+  <li><strong>AI fabrications.</strong> AI can make up a fact or a quote. The defence is a check against the source: an excerpt is shown together with the text around it, a second model checks the meaning, and anyone can dispute it.</li>
   <li><strong>Illegal content.</strong> Child sexual abuse material, the sale of drugs and weapons, and other illegal content are prohibited. Any problem can be discussed, including these. There are no forbidden opinions.</li>
-  <li><strong>Spam.</strong> The defence is payment for publication and sorting: weak content sinks, identical thoughts are merged.</li>
+  <li><strong>Spam.</strong> The defence is payment for publication and sorting: weak content sinks, identical arguments are merged into one and keep every signature.</li>
 </ul>
     </section>
 
     <section class="section" id="s5">
 <h2>Open questions</h2>
 <ul class="list plain">
+  <li>Who opens a discussion, and how: the wording of a question shapes the answers.</li>
   <li>Who opens a vote, and on what condition: any participant, at a minimum number of people willing, or on the outcome of the discussion.</li>
   <li>How to determine whether an argument has held up in a dispute.</li>
-  <li>How to keep a greater weight meaningful if a person’s AI agent can go through the opinion map for them.</li>
+  <li>How to keep a greater weight meaningful if a person’s AI agent can go through the map of arguments for them.</li>
   <li>What weight multiplier is reasonable by default. We are looking for the answer by simulation with hundreds of agents.</li>
   <li>On what condition the result of a vote is binding, and who determines that.</li>
   <li>Which votes to make open and which secret, and who decides.</li>
+  <li>How to build the nullifier so that a state, which knows its citizens’ numbers, cannot work out who took part. The candidate is a secret split between independent nodes (vOPRF).</li>
+  <li>How to reliably tell a living finger from a copy: ultrasonic phone scanners have already been fooled by a printed fingerprint.</li>
+  <li>How to process a conversation with AI on a server so that the operator cannot see it.</li>
   <li>How to hide a participant’s IP address.</li>
-  <li>Who runs the independent servers.</li>
+  <li>Who runs the independent servers and holds the fingerprint shares.</li>
   <li>Who finds and removes illegal content if the platform has no centre, and how to remove it from an immutable log.</li>
   <li>Whether AI understands participants equally well in different languages.</li>
   <li>How to pay for the work of AI and use several models, so that no single one is the only judge.</li>
@@ -168,14 +179,14 @@
 
     <section class="section" id="s6">
 <h2>Status</h2>
-<p>Pre-seed stage, one founder. The first prototype has been closed; a new version is in preparation. There is no blockchain or token yet. $NOS is conceived as a utility token; the tokenomics will be published before launch; taking part in the prototype gives no right to tokens or rewards. The code is open under AGPL-3.0; the Noosphere name and logo are trademarks and are not covered by the code licence.</p>
+<p>Pre-seed stage, one founder. The first prototype has been closed; a new version is in preparation: a conversation with an AI facilitator and an open map of arguments. In the first tests the project pays for the AI, and the team can see the conversations, to check how the facilitator works. There is no blockchain or token yet. $NOS is conceived as a utility token; the tokenomics will be published before launch; taking part in the prototype gives no right to tokens or rewards. The code of the first prototype is open under AGPL-3.0, and the code of the new version will be open too; the Noosphere name and logo are trademarks and are not covered by the code licence.</p>
     </section>
 
   </main>
 </div>
 
 <section class="contact" id="contact">
-  <h2>Telegram or <em>email.</em></h2>
+  <h2>Get in touch</h2>
   <p>Write who you are and what you can offer.</p>
   <a class="btn" href="https://t.me/noosphere1">Telegram</a>
   <p class="mail"><a href="mailto:contact@noosphere.live">contact@noosphere.live</a></p>
