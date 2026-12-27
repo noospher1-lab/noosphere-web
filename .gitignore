@@ -14,6 +14,7 @@ mvp-en.html
 *.png
 !/og-ru.png
 !/og-en.png
+!/og-earth-*.png
 # иконки сайта — нужны в корне
 !/icon-192.png
 !/icon-512.png
